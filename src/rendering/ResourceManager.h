@@ -10,10 +10,10 @@
 #include <stdexcept>
 
 enum class GeometryResource {
-    TerrainCube, Bullet, TankBody, TankTurret, TankCannon, Item,
+    TerrainCube, Bullet, TankBody, TankTurret, Item,
     HorizontalQuad, HorizontalOutline, TankBodyExtruded,
-    TankTurretExtruded, TankCannonExtruded, TankBodyEdges,
-    TankTurretEdges, TankCannonEdges, EnemyBody, EnemyBarrel, EnemyTurret, DebugLine, UIQuad, UIOutline
+    TankTurretExtruded, TankBodyEdges,
+    TankTurretEdges, EnemyBody, EnemyBarrel, EnemyTurret, DebugLine, UIQuad, UIOutline
 };
 
 enum class MaterialResource { RingOverlay, StarOverlay };
@@ -87,7 +87,6 @@ private:
     GeometryAsset bulletGeometry;
     GeometryAsset bodyGeometry;
     GeometryAsset turretGeometry;
-    GeometryAsset cannonGeometry;
     GeometryAsset itemGeometry;
     GeometryAsset horizontalQuad;
     GeometryAsset horizontalOutline;
@@ -95,10 +94,8 @@ private:
     // Extended geometry resources for different tank types
     GeometryAsset bodyExtruded;
     GeometryAsset turretExtruded;
-    GeometryAsset cannonExtruded;
     GeometryAsset bodyEdges;
     GeometryAsset turretEdges;
-    GeometryAsset cannonEdges;
     
     GeometryAsset uiQuad;
     GeometryAsset uiOutline;
@@ -115,7 +112,6 @@ private:
     // Mesh data (moved from GraphicsTask private members)
     igtl_QGLMesh bodyMesh;
     igtl_QGLMesh turretMesh;
-    igtl_QGLMesh cannonMesh;
     igtl_QGLMesh itemMesh;
     
     // Initialization state tracking

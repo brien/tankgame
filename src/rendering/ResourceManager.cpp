@@ -82,7 +82,6 @@ bool ResourceManager::InitializeMeshes() {
         // Load mesh files (moved from GraphicsTask)
         PrepareMesh(bodyMesh, "nowbody.gsm");
         PrepareMesh(turretMesh, "nowturret.gsm");
-        PrepareMesh(cannonMesh, "cannon.gsm");
         PrepareMesh(itemMesh, "body.gsm");
         
         meshesLoaded = true;
@@ -143,22 +142,15 @@ void ResourceManager::BuildTankGeometry() {
         // turretExtruded - enhanced turret
         turretExtruded.SetGeometry(turretMesh.CreateTriangleExtrudedGeometry(.01f));
         
-        // cannonExtruded - enhanced cannon
-        cannonExtruded.SetGeometry(cannonMesh.CreateTriangleExtrudedGeometry(.01f));
-        
-        // Standard body, turret, cannon geometry (simplified versions)
+        // Standard body and turret geometry
         bodyGeometry.SetGeometry(bodyMesh.CreateTriangleGeometry());
         
         turretGeometry.SetGeometry(turretMesh.CreateTriangleGeometry());
         
-        cannonGeometry.SetGeometry(cannonMesh.CreateTriangleGeometry());
-        
-        // Extended variants (bodyEdges, turretEdges, cannonEdges)
+        // Extended body and turret variants
         bodyEdges.SetGeometry(bodyMesh.CreateEdgeExtrudedGeometry(.01f));
         
         turretEdges.SetGeometry(turretMesh.CreateEdgeExtrudedGeometry(.01f));
-        
-        cannonEdges.SetGeometry(cannonMesh.CreateEdgeExtrudedGeometry(.01f));
     }
 }
 
@@ -195,10 +187,10 @@ void ResourceManager::CleanupGeometry() {
     terrainDraws = TerrainDrawBatches{};
     terrainGeometry.Clear();
     terrainCube = GeometryAsset{}; bulletGeometry = GeometryAsset{};
-    bodyGeometry = GeometryAsset{}; turretGeometry = GeometryAsset{}; cannonGeometry = GeometryAsset{}; itemGeometry = GeometryAsset{};
+    bodyGeometry = GeometryAsset{}; turretGeometry = GeometryAsset{}; itemGeometry = GeometryAsset{};
     horizontalQuad = GeometryAsset{}; horizontalOutline = GeometryAsset{};
-    bodyExtruded = GeometryAsset{}; turretExtruded = GeometryAsset{}; cannonExtruded = GeometryAsset{};
-    bodyEdges = GeometryAsset{}; turretEdges = GeometryAsset{}; cannonEdges = GeometryAsset{};
+    bodyExtruded = GeometryAsset{}; turretExtruded = GeometryAsset{};
+    bodyEdges = GeometryAsset{}; turretEdges = GeometryAsset{};
     uiQuad = GeometryAsset{}; uiOutline = GeometryAsset{};
     debugLine = GeometryAsset{};
     enemyBody = GeometryAsset{}; enemyBarrel = GeometryAsset{}; enemyTurret = GeometryAsset{};
@@ -228,16 +220,13 @@ GeometryAsset& ResourceManager::GetGeometry(GeometryResource resource) {
     case GeometryResource::Bullet: return bulletGeometry;
     case GeometryResource::TankBody: return bodyGeometry;
     case GeometryResource::TankTurret: return turretGeometry;
-    case GeometryResource::TankCannon: return cannonGeometry;
     case GeometryResource::Item: return itemGeometry;
     case GeometryResource::HorizontalQuad: return horizontalQuad;
     case GeometryResource::HorizontalOutline: return horizontalOutline;
     case GeometryResource::TankBodyExtruded: return bodyExtruded;
     case GeometryResource::TankTurretExtruded: return turretExtruded;
-    case GeometryResource::TankCannonExtruded: return cannonExtruded;
     case GeometryResource::TankBodyEdges: return bodyEdges;
     case GeometryResource::TankTurretEdges: return turretEdges;
-    case GeometryResource::TankCannonEdges: return cannonEdges;
     }
     throw std::out_of_range("unknown geometry resource");
 }

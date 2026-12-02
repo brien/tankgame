@@ -70,7 +70,7 @@ if(EMSCRIPTEN)
         "${CMAKE_SOURCE_DIR}/web/shell.html" ${BROWSER_LEVEL_FILES} ${BROWSER_STATIC_ASSETS}
         "${CMAKE_SOURCE_DIR}/runtime/settings.txt"
         "${CMAKE_SOURCE_DIR}/runtime/nowbody.gsm" "${CMAKE_SOURCE_DIR}/runtime/nowturret.gsm"
-        "${CMAKE_SOURCE_DIR}/runtime/cannon.gsm" "${CMAKE_SOURCE_DIR}/runtime/body.gsm")
+        "${CMAKE_SOURCE_DIR}/runtime/body.gsm")
 
     # Resource recovery uses C++ exceptions to report shader/upload failures.
     target_compile_options(${EXECUTABLE_NAME} PRIVATE "-fexceptions")
@@ -84,7 +84,6 @@ if(EMSCRIPTEN)
         "--preload-file=${BROWSER_LEVEL_ASSETS}@/levels"
         "--preload-file=${CMAKE_SOURCE_DIR}/runtime/nowbody.gsm@/nowbody.gsm"
         "--preload-file=${CMAKE_SOURCE_DIR}/runtime/nowturret.gsm@/nowturret.gsm"
-        "--preload-file=${CMAKE_SOURCE_DIR}/runtime/cannon.gsm@/cannon.gsm"
         "--preload-file=${CMAKE_SOURCE_DIR}/runtime/body.gsm@/body.gsm"
         "-sALLOW_MEMORY_GROWTH=1"
         # SceneData contains 128 KiB of terrain maps, and BuildScene also
