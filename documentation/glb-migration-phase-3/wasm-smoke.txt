@@ -1,0 +1,6 @@
+player-body: 912 vertices
+player-turret: 444 vertices
+item: 240 vertices
+enemy-body: 36 vertices
+enemy-barrel: 36 vertices
+enemy-turret: 24 vertices

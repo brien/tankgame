@@ -1,0 +1,26 @@
+Running main() from /home/deck/Dropbox/work/Programming/tankgame/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = GlbLoader.*
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from GlbLoader
+[ RUN      ] GlbLoader.LoadsAllExportedAssets
+[       OK ] GlbLoader.LoadsAllExportedAssets (5 ms)
+[ RUN      ] GlbLoader.PreservesAttributesAndUnsignedIndexOrder
+[       OK ] GlbLoader.PreservesAttributesAndUnsignedIndexOrder (8 ms)
+[ RUN      ] GlbLoader.AcceptsInterleavedAttributes
+[       OK ] GlbLoader.AcceptsInterleavedAttributes (1 ms)
+[ RUN      ] GlbLoader.RejectsTruncatedAndIncorrectFraming
+[       OK ] GlbLoader.RejectsTruncatedAndIncorrectFraming (31 ms)
+[ RUN      ] GlbLoader.RejectsOutOfBoundsAndMisalignedAccessors
+[       OK ] GlbLoader.RejectsOutOfBoundsAndMisalignedAccessors (18 ms)
+[ RUN      ] GlbLoader.RejectsUnsupportedSceneAndMeshFeatures
+[       OK ] GlbLoader.RejectsUnsupportedSceneAndMeshFeatures (15 ms)
+[ RUN      ] GlbLoader.RejectsNonFiniteAttributesAndInvalidNormals
+[       OK ] GlbLoader.RejectsNonFiniteAttributesAndInvalidNormals (5 ms)
+[ RUN      ] GlbLoader.EnemyAssetsMatchProductionGeometryWithDocumentedWinding
+[       OK ] GlbLoader.EnemyAssetsMatchProductionGeometryWithDocumentedWinding (1 ms)
+[----------] 8 tests from GlbLoader (88 ms total)
+
+[----------] Global test environment tear-down
+[==========] 8 tests from 1 test suite ran. (88 ms total)
+[  PASSED  ] 8 tests.

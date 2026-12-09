@@ -2,7 +2,8 @@
 
 Status: Phase 1 complete (local Linux native comparison and browser smoke checks).
 Phase 2 complete: six validated GLB assets and reproducible offline exporter.
-Phases 3–6 not started. See phase evidence for coverage limits.
+Phase 3 complete: validated GLB loader, browser packaging, native/browser builds
+and rendering smoke checks. Phases 4–6 not started. See phase evidence for coverage limits.
 
 ## Objective and scope
 
@@ -60,6 +61,8 @@ format conversions preserve geometry and shading directions.
 
 Gate: meaningful valid/malformed/unsupported input tests pass; desktop and
 Emscripten builds succeed; existing rendering continues to work.
+
+Phase 3 results: [loader contract and validation evidence](glb-migration-phase-3.md).
 
 ## Phase 4 — Switch player and item models
 
