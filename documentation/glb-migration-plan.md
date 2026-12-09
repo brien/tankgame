@@ -3,7 +3,9 @@
 Status: Phase 1 complete (local Linux native comparison and browser smoke checks).
 Phase 2 complete: six validated GLB assets and reproducible offline exporter.
 Phase 3 complete: validated GLB loader, browser packaging, native/browser builds
-and rendering smoke checks. Phases 4–6 not started. See phase evidence for coverage limits.
+and rendering smoke checks.
+Phase 4 complete: player/item GLB integration, native/browser reference comparisons
+and no-GSM runtime checks. Phases 5–6 not started. See phase evidence for coverage limits.
 
 ## Objective and scope
 
@@ -72,6 +74,8 @@ Phase 3 results: [loader contract and validation evidence](glb-migration-phase-3
 
 Gate: desktop/browser reference comparisons cover turret rotation, pickups,
 and overlays; game runs without the corresponding GSM files present.
+
+Phase 4 results: [integration and visual comparison evidence](glb-migration-phase-4.md).
 
 ## Phase 5 — Switch enemy models
 

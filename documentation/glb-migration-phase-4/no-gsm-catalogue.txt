@@ -1,0 +1,12 @@
+Note: Google Test filter = VideoStartupTest.GlbModelCatalogueUploadsAndReinitializes
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from VideoStartupTest
+[ RUN      ] VideoStartupTest.GlbModelCatalogueUploadsAndReinitializes
+VideoTask::Start: graphics context ready at 1280x720.
+[       OK ] VideoStartupTest.GlbModelCatalogueUploadsAndReinitializes (708 ms)
+[----------] 1 test from VideoStartupTest (708 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (708 ms total)
+[  PASSED  ] 1 test.

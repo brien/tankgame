@@ -69,8 +69,10 @@ them. The Khronos validator reports UNUSED_OBJECT information for unused UVs;
 there are no errors or warnings. UVs must not be discarded by the future loader.
 
 Phase 3 adds the validated `GlbLoader` adapter and browser preloads; see the
-[loader contract](../../documentation/glb-migration-phase-3.md). Runtime consumers
-still use legacy geometry until Phases 4 and 5. During Phase 6, retire the source-dependent
+[loader contract](../../documentation/glb-migration-phase-3.md). Phase 4 switches
+player body, turret and item consumers to GLB; see the
+[integration evidence](../../documentation/glb-migration-phase-4.md). Enemy
+consumers retain fixed geometry until Phase 5. During Phase 6, retire the source-dependent
 oracle with the legacy builders, or preserve an explicit offline snapshot if
 historical regeneration is still needed. The GLBs and source hashes remain the
 migration artifacts, not a requirement to keep legacy code in the game.

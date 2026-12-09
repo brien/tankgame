@@ -2,6 +2,7 @@
 #include "RenderContext.h"
 #include "GpuTexture.h"
 #include "../Logger.h"
+#include "../GlbLoader.h"
 ResourceManager::ResourceManager() 
     : isInitialized(false)
     , geometryReady(false)
@@ -79,14 +80,15 @@ bool ResourceManager::InitializeTextures() {
 
 bool ResourceManager::InitializeMeshes() {
     try {
-        // Load mesh files (moved from GraphicsTask)
-        PrepareMesh(bodyMesh, "nowbody.gsm");
-        PrepareMesh(turretMesh, "nowturret.gsm");
-        PrepareMesh(itemMesh, "body.gsm");
+        // Preserve model-local coordinates and gameplay-controlled materials.
+        bodyMesh = GlbLoader::Load("models/player-body.glb");
+        turretMesh = GlbLoader::Load("models/player-turret.glb");
+        itemMesh = GlbLoader::Load("models/item.glb");
         
         meshesLoaded = true;
-    } catch (...) {
-        meshesLoaded = false;
+    } catch (const std::exception& error) {
+        Logger::Get().Write("Model initialization failed: %s\n", error.what());
+        CleanupMeshes();
     }
     
     return meshesLoaded;
@@ -134,29 +136,16 @@ void ResourceManager::BuildTankGeometry() {
     enemyBarrel.SetGeometry(SimpleGeometry::CreateEnemyBarrel());
     enemyTurret.SetGeometry(SimpleGeometry::CreateEnemyTurret());
 
-    // Build tank body geometry resources using loaded meshes
     if (meshesLoaded) {
-        // bodyExtruded - enhanced body
-        bodyExtruded.SetGeometry(bodyMesh.CreateTriangleExtrudedGeometry(.01f));
-        
-        // turretExtruded - enhanced turret
-        turretExtruded.SetGeometry(turretMesh.CreateTriangleExtrudedGeometry(.01f));
-        
-        // Standard body and turret geometry
-        bodyGeometry.SetGeometry(bodyMesh.CreateTriangleGeometry());
-        
-        turretGeometry.SetGeometry(turretMesh.CreateTriangleGeometry());
-        
-        // Extended body and turret variants
-        bodyEdges.SetGeometry(bodyMesh.CreateEdgeExtrudedGeometry(.01f));
-        
-        turretEdges.SetGeometry(turretMesh.CreateEdgeExtrudedGeometry(.01f));
+        bodyGeometry.SetGeometry(bodyMesh);
+        turretGeometry.SetGeometry(turretMesh);
     }
 }
 
 void ResourceManager::BuildItemGeometry() {
     if (meshesLoaded) {
-        itemGeometry.SetGeometry(itemMesh.CreateTriangleExtrudedGeometry(.01f));
+        // The exporter already baked the legacy 0.01 face-normal extrusion.
+        itemGeometry.SetGeometry(itemMesh);
     } else {
         itemGeometry.SetGeometry(SimpleGeometry::CreateItemFallback());
     }
@@ -169,16 +158,6 @@ void ResourceManager::BuildQuadGeometry() {
     horizontalOutline = GeometryAsset{};
     horizontalOutline.SetGeometry(SimpleGeometry::CreateHorizontalSquare(
         0.5f, PrimitiveTopology::LINE_LOOP));
-}
-
-void ResourceManager::PrepareMesh(igtl_QGLMesh& mesh, const char* fileName) {
-    FILE* input = fopen(fileName, "rb");
-    if (!input)
-        throw std::runtime_error(std::string("cannot open mesh: ") + fileName);
-    const bool loaded = mesh.LoadGSM(input);
-    fclose(input);
-    if (!loaded)
-        throw std::runtime_error(std::string("cannot decode mesh: ") + fileName);
 }
 
 void ResourceManager::CleanupGeometry() {
@@ -204,7 +183,9 @@ void ResourceManager::CleanupTextures() {
 }
 
 void ResourceManager::CleanupMeshes() {
-    // Mesh cleanup is handled by destructors
+    bodyMesh = Geometry{};
+    turretMesh = Geometry{};
+    itemMesh = Geometry{};
     meshesLoaded = false;
 }
 

@@ -3,7 +3,6 @@
 #include "IRenderer.h"
 #include "GeometryAsset.h"
 #include "../TextureHandler.h"
-#include "../igtl_qmesh.h"
 #include "ModernRenderer.h"
 #include "TerrainGeometry.h"
 #include "FontAtlas.h"
@@ -91,7 +90,7 @@ private:
     GeometryAsset horizontalQuad;
     GeometryAsset horizontalOutline;
     
-    // Extended geometry resources for different tank types
+    // Unused legacy catalogue entries retained until Phase 6 cleanup.
     GeometryAsset bodyExtruded;
     GeometryAsset turretExtruded;
     GeometryAsset bodyEdges;
@@ -109,10 +108,10 @@ private:
     BasicMaterial ringMaterial;
     BasicMaterial starMaterial;
     
-    // Mesh data (moved from GraphicsTask private members)
-    igtl_QGLMesh bodyMesh;
-    igtl_QGLMesh turretMesh;
-    igtl_QGLMesh itemMesh;
+    // Validated CPU geometry loaded from GLB before GPU upload.
+    Geometry bodyMesh;
+    Geometry turretMesh;
+    Geometry itemMesh;
     
     // Initialization state tracking
     bool isInitialized;
@@ -131,9 +130,6 @@ private:
     void BuildTankGeometry();
     void BuildItemGeometry();
     void BuildQuadGeometry();
-    
-    // Mesh processing methods (moved from GraphicsTask)
-    void PrepareMesh(igtl_QGLMesh& mesh, const char* fileName);
     
     // Cleanup methods
     void CleanupGeometry();

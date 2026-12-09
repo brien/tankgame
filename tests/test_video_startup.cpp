@@ -338,3 +338,33 @@ TEST_F(CoreRendererTest, ModernGraphicsStartupFramesAndRecreationAvoidFixedFunct
 }
 
 #endif
+
+TEST_F(VideoStartupTest, GlbModelCatalogueUploadsAndReinitializes)
+{
+    ResourceManager resources;
+    const GeometryResource models[] = {GeometryResource::TankBody,
+        GeometryResource::TankTurret, GeometryResource::Item};
+    const std::size_t counts[] = {912, 444, 240};
+    for (int cycle = 0; cycle < 2; ++cycle)
+    {
+        ASSERT_TRUE(resources.Initialize());
+        EXPECT_TRUE(resources.AreMeshesLoaded());
+        EXPECT_TRUE(resources.IsGeometryReady());
+        for (unsigned i = 0; i < 3; ++i)
+        {
+            const auto& geometry = resources.GetGeometry(models[i]).GetGpuGeometry();
+            EXPECT_EQ(geometry.VertexCount(), counts[i]);
+            EXPECT_EQ(geometry.DrawMode(), GeometryDrawMode::TRIANGLES);
+            EXPECT_TRUE(geometry.Layout().hasNormals);
+            EXPECT_TRUE(geometry.Layout().hasTextureCoordinates);
+            EXPECT_FALSE(geometry.Layout().hasColors);
+        }
+        resources.Cleanup();
+        EXPECT_FALSE(resources.IsInitialized());
+        EXPECT_FALSE(resources.AreMeshesLoaded());
+        EXPECT_FALSE(resources.IsGeometryReady());
+        for (auto model : models)
+            EXPECT_THROW(resources.GetGeometry(model).GetGpuGeometry(), std::logic_error);
+    }
+    EXPECT_EQ(glGetError(), static_cast<GLenum>(GL_NO_ERROR));
+}

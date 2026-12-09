@@ -69,9 +69,7 @@ if(EMSCRIPTEN)
         "${BROWSER_SOUND_ASSETS}/*")
     set_property(TARGET ${EXECUTABLE_NAME} APPEND PROPERTY LINK_DEPENDS
         "${CMAKE_SOURCE_DIR}/web/shell.html" ${BROWSER_LEVEL_FILES} ${BROWSER_STATIC_ASSETS} ${BROWSER_MODEL_FILES}
-        "${CMAKE_SOURCE_DIR}/runtime/settings.txt"
-        "${CMAKE_SOURCE_DIR}/runtime/nowbody.gsm" "${CMAKE_SOURCE_DIR}/runtime/nowturret.gsm"
-        "${CMAKE_SOURCE_DIR}/runtime/body.gsm")
+        "${CMAKE_SOURCE_DIR}/runtime/settings.txt")
 
     foreach(BROWSER_MODEL_FILE IN LISTS BROWSER_MODEL_FILES)
         get_filename_component(BROWSER_MODEL_NAME "${BROWSER_MODEL_FILE}" NAME)
@@ -89,9 +87,6 @@ if(EMSCRIPTEN)
         "--preload-file=${CMAKE_SOURCE_DIR}/runtime/texture@/texture"
         "--preload-file=${CMAKE_SOURCE_DIR}/runtime/settings.txt@/settings.txt"
         "--preload-file=${BROWSER_LEVEL_ASSETS}@/levels"
-        "--preload-file=${CMAKE_SOURCE_DIR}/runtime/nowbody.gsm@/nowbody.gsm"
-        "--preload-file=${CMAKE_SOURCE_DIR}/runtime/nowturret.gsm@/nowturret.gsm"
-        "--preload-file=${CMAKE_SOURCE_DIR}/runtime/body.gsm@/body.gsm"
         "-sALLOW_MEMORY_GROWTH=1"
         # SceneData contains 128 KiB of terrain maps, and BuildScene also
         # needs a terrain temporary. The default 64 KiB WASM stack overflows

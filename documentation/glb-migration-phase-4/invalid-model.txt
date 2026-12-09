@@ -1,0 +1,2 @@
+VideoTask::Start: graphics context ready at 1280x720.
+Model initialization failed: GLB 'models/item.glb': invalid file size (limit 16 MiB)
