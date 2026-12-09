@@ -112,6 +112,9 @@ private:
     Geometry bodyMesh;
     Geometry turretMesh;
     Geometry itemMesh;
+    Geometry enemyBodyMesh;
+    Geometry enemyBarrelMesh;
+    Geometry enemyTurretMesh;
     
     // Initialization state tracking
     bool isInitialized;

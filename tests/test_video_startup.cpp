@@ -12,6 +12,7 @@
 #include "rendering/GLFunctions.h"
 #include "rendering/GpuTexture.h"
 #include "rendering/PlayerTankRendererImpl.h"
+#include "rendering/EnemyTankRendererImpl.h"
 #include "rendering/HUDData.h"
 
 // Opt in on a machine with a display and OpenGL:
@@ -343,14 +344,15 @@ TEST_F(VideoStartupTest, GlbModelCatalogueUploadsAndReinitializes)
 {
     ResourceManager resources;
     const GeometryResource models[] = {GeometryResource::TankBody,
-        GeometryResource::TankTurret, GeometryResource::Item};
-    const std::size_t counts[] = {912, 444, 240};
+        GeometryResource::TankTurret, GeometryResource::Item, GeometryResource::EnemyBody,
+        GeometryResource::EnemyBarrel, GeometryResource::EnemyTurret};
+    const std::size_t counts[] = {912, 444, 240, 36, 36, 24};
     for (int cycle = 0; cycle < 2; ++cycle)
     {
         ASSERT_TRUE(resources.Initialize());
         EXPECT_TRUE(resources.AreMeshesLoaded());
         EXPECT_TRUE(resources.IsGeometryReady());
-        for (unsigned i = 0; i < 3; ++i)
+        for (unsigned i = 0; i < 6; ++i)
         {
             const auto& geometry = resources.GetGeometry(models[i]).GetGpuGeometry();
             EXPECT_EQ(geometry.VertexCount(), counts[i]);
@@ -366,5 +368,41 @@ TEST_F(VideoStartupTest, GlbModelCatalogueUploadsAndReinitializes)
         for (auto model : models)
             EXPECT_THROW(resources.GetGeometry(model).GetGpuGeometry(), std::logic_error);
     }
+    EXPECT_EQ(glGetError(), static_cast<GLenum>(GL_NO_ERROR));
+}
+
+TEST_F(VideoStartupTest, EnemyPassUsesGlbWindingAndRestoresFollowingPassState)
+{
+    ResourceManager resources;
+    ASSERT_TRUE(resources.Initialize());
+    EnemyTankRendererImpl renderer(&resources);
+    ASSERT_TRUE(renderer.Initialize());
+    glFrontFace(GL_CW);
+    glEnable(GL_BLEND);
+    glDepthMask(GL_FALSE);
+    renderer.SetupRenderState();
+    GLint winding = 0;
+    GLboolean depthWrite = GL_FALSE;
+    glGetIntegerv(GL_FRONT_FACE, &winding);
+    glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+    EXPECT_EQ(winding, GL_CCW);
+    EXPECT_TRUE(glIsEnabled(GL_CULL_FACE));
+    EXPECT_TRUE(glIsEnabled(GL_DEPTH_TEST));
+    EXPECT_TRUE(depthWrite);
+    EXPECT_FALSE(glIsEnabled(GL_BLEND));
+    TankRenderData enemy;
+    enemy.alive = true;
+    enemy.isPlayer = false;
+    EXPECT_NO_THROW(renderer.Render(enemy));
+    renderer.CleanupRenderState();
+    glGetIntegerv(GL_FRONT_FACE, &winding);
+    EXPECT_EQ(winding, GL_CW);
+    // Empty enemy passes must restore state too.
+    renderer.SetupRenderState();
+    renderer.CleanupRenderState();
+    glGetIntegerv(GL_FRONT_FACE, &winding);
+    EXPECT_EQ(winding, GL_CW);
+    renderer.Cleanup();
+    resources.Cleanup();
     EXPECT_EQ(glGetError(), static_cast<GLenum>(GL_NO_ERROR));
 }

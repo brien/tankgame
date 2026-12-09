@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministically export current GSM and production enemy geometry to GLB 2.0."""
+"""Deterministically export GSM and preserved offline enemy geometry to GLB 2.0."""
 import argparse
 import hashlib
 import json
@@ -107,7 +107,7 @@ def source_geometry(compiler, production_only=False):
     with tempfile.TemporaryDirectory(prefix='tankgame-models-') as tmp:
         exe = Path(tmp)/'source-geometry'
         subprocess.run([compiler, '-std=c++14', '-ffp-contract=off', '-iquote'+str(ROOT/'src'),
-                        str(Path(__file__).with_name('source_geometry.cpp')), str(ROOT/'src/Geometry.cpp'),
+                        str(Path(__file__).with_name('source_geometry.cpp')), str(Path(__file__).with_name('legacy')/'EnemyGeometry.cpp'),
                         str(ROOT/'src/igtl_qmesh.cpp'), '-o', str(exe)], check=True)
         original = json.loads(subprocess.check_output([str(exe), str(ROOT/'runtime')]))
         original = {name: [[f32(v) for v in row] for row in rows] for name, rows in original.items()}
@@ -130,7 +130,7 @@ def main():
     for name, rows in original.items():
         payload = glb(name, canonical(rows, name.startswith('enemy-')))
         (args.output/(name+'.glb')).write_bytes(payload)
-        sources = ['runtime/'+SOURCES[name]] if name in SOURCES else ['src/Geometry.cpp', 'src/Geometry.h']
+        sources = ['runtime/'+SOURCES[name]] if name in SOURCES else ['tools/model-export/legacy/EnemyGeometry.cpp', 'tools/model-export/legacy/EnemyGeometry.h']
         manifest['assets'][name+'.glb'] = {'sha256': hashlib.sha256(payload).hexdigest(), 'triangles': len(rows)//3,
             'source_sha256': {s: hashlib.sha256((ROOT/s).read_bytes()).hexdigest() for s in sources},
             'reversed_winding': name.startswith('enemy-'), 'baked_extrusion': .01 if name=='item' else 0}

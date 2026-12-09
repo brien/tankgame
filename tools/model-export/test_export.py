@@ -76,14 +76,14 @@ class ExportedAssets(unittest.TestCase):
     def setUpClass(cls):
         cls.source = exporter.source_geometry('c++', production_only=True)
 
-    def test_geometry_against_production_and_manifest(self):
+    def test_geometry_against_sources_and_manifest(self):
         manifest = json.loads((ROOT/'runtime/models/manifest.json').read_text())
         results = {}
         for name, original in self.source.items():
             path = ROOT/'runtime/models'/(name+'.glb')
             rows = decode(path)
             self.assertEqual(len(rows), len(original))
-            # Restore clockwise ordering for comparison with the enemy renderer.
+            # Restore clockwise ordering for comparison with the offline legacy snapshot.
             if name.startswith('enemy-'):
                 rows = [rows[base+i] for base in range(0,len(rows),3) for i in (0,2,1)]
             errors = [0.,0.,0.]

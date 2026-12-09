@@ -1,5 +1,6 @@
-// Offline oracle: emit production geometry, never duplicated enemy vertex arrays.
+// Offline oracle: GSM geometry plus preserved pre-migration enemy builders.
 #include "Geometry.h"
+#include "legacy/EnemyGeometry.h"
 #include "igtl_qmesh.h"
 #include <cstdio>
 #include <iomanip>
@@ -35,8 +36,8 @@ int main(int argc, char** argv) {
         std::cout << '"' << names[i] << "\":";
         Write(i==2 ? mesh.CreateTriangleExtrudedGeometry(.01f) : mesh.CreateTriangleGeometry());
     }
-    std::cout << ",\"enemy-body\":"; Write(SimpleGeometry::CreateEnemyBody());
-    std::cout << ",\"enemy-barrel\":"; Write(SimpleGeometry::CreateEnemyBarrel());
-    std::cout << ",\"enemy-turret\":"; Write(SimpleGeometry::CreateEnemyTurret());
+    std::cout << ",\"enemy-body\":"; Write(LegacyEnemyGeometry::CreateEnemyBody());
+    std::cout << ",\"enemy-barrel\":"; Write(LegacyEnemyGeometry::CreateEnemyBarrel());
+    std::cout << ",\"enemy-turret\":"; Write(LegacyEnemyGeometry::CreateEnemyTurret());
     std::cout << "}\n";
 }

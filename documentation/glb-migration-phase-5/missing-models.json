@@ -1,0 +1,17 @@
+[
+  {
+    "missing_model": "enemy-body.glb",
+    "exit_code": 3,
+    "diagnostic": "VideoTask::Start: graphics context ready at 1280x720.\nModel initialization failed: GLB 'models/enemy-body.glb': cannot open file"
+  },
+  {
+    "missing_model": "enemy-barrel.glb",
+    "exit_code": 3,
+    "diagnostic": "VideoTask::Start: graphics context ready at 1280x720.\nModel initialization failed: GLB 'models/enemy-barrel.glb': cannot open file"
+  },
+  {
+    "missing_model": "enemy-turret.glb",
+    "exit_code": 3,
+    "diagnostic": "VideoTask::Start: graphics context ready at 1280x720.\nModel initialization failed: GLB 'models/enemy-turret.glb': cannot open file"
+  }
+]

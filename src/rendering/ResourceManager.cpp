@@ -84,6 +84,9 @@ bool ResourceManager::InitializeMeshes() {
         bodyMesh = GlbLoader::Load("models/player-body.glb");
         turretMesh = GlbLoader::Load("models/player-turret.glb");
         itemMesh = GlbLoader::Load("models/item.glb");
+        enemyBodyMesh = GlbLoader::Load("models/enemy-body.glb");
+        enemyBarrelMesh = GlbLoader::Load("models/enemy-barrel.glb");
+        enemyTurretMesh = GlbLoader::Load("models/enemy-turret.glb");
         
         meshesLoaded = true;
     } catch (const std::exception& error) {
@@ -131,12 +134,11 @@ void ResourceManager::BuildBulletGeometry() {
 }
 
 void ResourceManager::BuildTankGeometry() {
-    // Enemy geometry is the compatibility renderer's fixed mesh for all types.
-    enemyBody.SetGeometry(SimpleGeometry::CreateEnemyBody());
-    enemyBarrel.SetGeometry(SimpleGeometry::CreateEnemyBarrel());
-    enemyTurret.SetGeometry(SimpleGeometry::CreateEnemyTurret());
-
     if (meshesLoaded) {
+        // All enemy types share these GLBs; gameplay supplies part colors/poses.
+        enemyBody.SetGeometry(enemyBodyMesh);
+        enemyBarrel.SetGeometry(enemyBarrelMesh);
+        enemyTurret.SetGeometry(enemyTurretMesh);
         bodyGeometry.SetGeometry(bodyMesh);
         turretGeometry.SetGeometry(turretMesh);
     }
@@ -186,6 +188,9 @@ void ResourceManager::CleanupMeshes() {
     bodyMesh = Geometry{};
     turretMesh = Geometry{};
     itemMesh = Geometry{};
+    enemyBodyMesh = Geometry{};
+    enemyBarrelMesh = Geometry{};
+    enemyTurretMesh = Geometry{};
     meshesLoaded = false;
 }
 

@@ -5,7 +5,10 @@ Phase 2 complete: six validated GLB assets and reproducible offline exporter.
 Phase 3 complete: validated GLB loader, browser packaging, native/browser builds
 and rendering smoke checks.
 Phase 4 complete: player/item GLB integration, native/browser reference comparisons
-and no-GSM runtime checks. Phases 5–6 not started. See phase evidence for coverage limits.
+and no-GSM runtime checks.
+Phase 5 complete: enemy GLB integration, winding/state migration, runtime builder
+removal and native/browser reference comparisons. Phase 6 not started.
+See phase evidence for coverage limits.
 
 ## Objective and scope
 
@@ -85,6 +88,8 @@ Phase 4 results: [integration and visual comparison evidence](glb-migration-phas
 
 Gate: enemy types/orientations match on desktop/browser; no runtime dependence
 on hardcoded enemy artwork remains.
+
+Phase 5 results: [enemy integration and visual comparison evidence](glb-migration-phase-5.md).
 
 ## Phase 6 — Remove the legacy pipeline
 

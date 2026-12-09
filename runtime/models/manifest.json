@@ -5,8 +5,8 @@
       "reversed_winding": true,
       "sha256": "e053c086c1b112eee36db8e3145462e9b3741bcab19354ed0724a97d88d3f743",
       "source_sha256": {
-        "src/Geometry.cpp": "0502b3274582a288f46a9cc09377f0a868c4ec5608e590bf3cb6f6bb40d1af9b",
-        "src/Geometry.h": "49ff73bc3d76f0a1b4b00c467e5610528f6df3c6850641e4bb00f1fde0fd898a"
+        "tools/model-export/legacy/EnemyGeometry.cpp": "f88f6f0929242a9cb75c42a152634901499a7f04c740607772beeb71b8a11733",
+        "tools/model-export/legacy/EnemyGeometry.h": "d3e1ed1d0a65a1a0b5d5a471ca99ca5311005102bd873b289c27c7220f55b533"
       },
       "triangles": 12
     },
@@ -15,8 +15,8 @@
       "reversed_winding": true,
       "sha256": "81ce332205d57a05b19ccf03390c29a5966b006d8ec4e0be3389cff7f7fee4d6",
       "source_sha256": {
-        "src/Geometry.cpp": "0502b3274582a288f46a9cc09377f0a868c4ec5608e590bf3cb6f6bb40d1af9b",
-        "src/Geometry.h": "49ff73bc3d76f0a1b4b00c467e5610528f6df3c6850641e4bb00f1fde0fd898a"
+        "tools/model-export/legacy/EnemyGeometry.cpp": "f88f6f0929242a9cb75c42a152634901499a7f04c740607772beeb71b8a11733",
+        "tools/model-export/legacy/EnemyGeometry.h": "d3e1ed1d0a65a1a0b5d5a471ca99ca5311005102bd873b289c27c7220f55b533"
       },
       "triangles": 12
     },
@@ -25,8 +25,8 @@
       "reversed_winding": true,
       "sha256": "19b1f8b9ef9217ac1444e3174c84a62e4e6abe03ea0e91cbb3c6eeed9d29d332",
       "source_sha256": {
-        "src/Geometry.cpp": "0502b3274582a288f46a9cc09377f0a868c4ec5608e590bf3cb6f6bb40d1af9b",
-        "src/Geometry.h": "49ff73bc3d76f0a1b4b00c467e5610528f6df3c6850641e4bb00f1fde0fd898a"
+        "tools/model-export/legacy/EnemyGeometry.cpp": "f88f6f0929242a9cb75c42a152634901499a7f04c740607772beeb71b8a11733",
+        "tools/model-export/legacy/EnemyGeometry.h": "d3e1ed1d0a65a1a0b5d5a471ca99ca5311005102bd873b289c27c7220f55b533"
       },
       "triangles": 8
     },

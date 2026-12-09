@@ -169,31 +169,3 @@ TEST(GlbLoader, RejectsNonFiniteAttributesAndInvalidNormals)
     }
     Fixture f; std::memset(f.bin.data() + 36, 0, 12); Reject(f);
 }
-
-TEST(GlbLoader, EnemyAssetsMatchProductionGeometryWithDocumentedWinding)
-{
-    const Geometry sources[] = {SimpleGeometry::CreateEnemyBody(), SimpleGeometry::CreateEnemyBarrel(),
-                                SimpleGeometry::CreateEnemyTurret()};
-    const char* names[] = {"enemy-body", "enemy-barrel", "enemy-turret"};
-    for (unsigned part = 0; part < 3; ++part)
-    {
-        const auto loaded = GlbLoader::Load(std::string("models/") + names[part] + ".glb");
-        ASSERT_EQ(loaded.vertices.size(), sources[part].vertices.size());
-        for (std::size_t i = 0; i < loaded.vertices.size(); ++i)
-        {
-            const unsigned order[] = {0, 2, 1};
-            const auto& expected = sources[part].vertices[(i / 3) * 3 + order[i % 3]];
-            const auto& actual = loaded.vertices[i];
-            EXPECT_FLOAT_EQ(actual.x, expected.x);
-            EXPECT_FLOAT_EQ(actual.y, expected.y);
-            EXPECT_FLOAT_EQ(actual.z, expected.z);
-            EXPECT_FLOAT_EQ(actual.u, expected.u);
-            EXPECT_FLOAT_EQ(actual.v, expected.v);
-            const double length = std::sqrt(double(expected.normalX)*expected.normalX +
-                double(expected.normalY)*expected.normalY + double(expected.normalZ)*expected.normalZ);
-            EXPECT_NEAR(actual.normalX, expected.normalX / length, 1e-6);
-            EXPECT_NEAR(actual.normalY, expected.normalY / length, 1e-6);
-            EXPECT_NEAR(actual.normalZ, expected.normalZ / length, 1e-6);
-        }
-    }
-}

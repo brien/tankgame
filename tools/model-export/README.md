@@ -27,14 +27,15 @@ For GSM files, Python expands triangle indices and bakes the item's face-normal
 extrusion, rounding multiply/add separately to float32 to match production.
 The helper calls the actual GSM geometry builders as an independent comparison.
 It is invoked only after validation; do not use the legacy helper directly with
-untrusted GSM files. Enemy assets come directly from SimpleGeometry builders;
-there are no copied enemy vertex lists in the exporter.
+untrusted GSM files. Enemy assets come from the offline-only `LegacyEnemyGeometry` snapshot moved
+from the production builders in Phase 5. See [snapshot provenance](legacy/README.md).
+The snapshot is never linked into the game or its runtime tests.
 
 The manifest records source and output SHA-256 hashes, triangle counts, winding
 changes, and extrusion. Export is deterministic, without timestamps or absolute
 paths in the assets. The test decoder independently reads GLB accessors and
 compares all positions, UVs, normalized normal directions, and triangle ordering
-against the compiled production builders. It restores enemy triangle ordering
+against the compiled GSM builders and offline enemy snapshot. It restores enemy triangle ordering
 only for that comparison. These tests are separate from the runtime CTest suite.
 
 ## Export contract and later integration
@@ -59,20 +60,23 @@ lighting, so positive length normalization preserves the shading direction.
 Raw normal magnitudes are intentionally not preserved in a custom attribute.
 
 Enemy triangles are reversed to glTF's counterclockwise front-face convention.
-When switching the enemy renderer in Phase 5, use GL_CCW for these meshes (and
-restore the surrounding state as needed), or explicitly reverse triangles in
-an adapter that retains the legacy GL_CW contract. Do not silently load these
-assets with the old winding state. Player/item triangle order is unchanged.
+The Phase 5 enemy renderer uses GL_CCW for these meshes and restores GL_CW
+when its pass ends. Do not load these assets with the old winding state.
+Player/item triangle order is unchanged.
 
 UVs are retained even though the files have no materials: player overlays use
 them. The Khronos validator reports UNUSED_OBJECT information for unused UVs;
-there are no errors or warnings. UVs must not be discarded by the future loader.
+there are no errors or warnings. The runtime loader preserves these UVs.
 
 Phase 3 adds the validated `GlbLoader` adapter and browser preloads; see the
 [loader contract](../../documentation/glb-migration-phase-3.md). Phase 4 switches
 player body, turret and item consumers to GLB; see the
-[integration evidence](../../documentation/glb-migration-phase-4.md). Enemy
-consumers retain fixed geometry until Phase 5. During Phase 6, retire the source-dependent
-oracle with the legacy builders, or preserve an explicit offline snapshot if
-historical regeneration is still needed. The GLBs and source hashes remain the
+[integration evidence](../../documentation/glb-migration-phase-4.md). Phase 5 also
+switches enemy consumers to GLB with CCW winding; see the
+[enemy integration evidence](../../documentation/glb-migration-phase-5.md).
+The three enemy builders now live exclusively in `legacy/` for regeneration;
+their manifest source paths/hashes changed, while all GLB bytes are unchanged.
+During Phase 6, retire the GSM-dependent oracle with the legacy loader, or
+preserve an explicit offline snapshot if historical regeneration is still needed.
+The GLBs and source hashes remain the
 migration artifacts, not a requirement to keep legacy code in the game.
