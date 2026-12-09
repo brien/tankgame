@@ -148,8 +148,6 @@ void ResourceManager::BuildItemGeometry() {
     if (meshesLoaded) {
         // The exporter already baked the legacy 0.01 face-normal extrusion.
         itemGeometry.SetGeometry(itemMesh);
-    } else {
-        itemGeometry.SetGeometry(SimpleGeometry::CreateItemFallback());
     }
 }
 
@@ -170,8 +168,6 @@ void ResourceManager::CleanupGeometry() {
     terrainCube = GeometryAsset{}; bulletGeometry = GeometryAsset{};
     bodyGeometry = GeometryAsset{}; turretGeometry = GeometryAsset{}; itemGeometry = GeometryAsset{};
     horizontalQuad = GeometryAsset{}; horizontalOutline = GeometryAsset{};
-    bodyExtruded = GeometryAsset{}; turretExtruded = GeometryAsset{};
-    bodyEdges = GeometryAsset{}; turretEdges = GeometryAsset{};
     uiQuad = GeometryAsset{}; uiOutline = GeometryAsset{};
     debugLine = GeometryAsset{};
     enemyBody = GeometryAsset{}; enemyBarrel = GeometryAsset{}; enemyTurret = GeometryAsset{};
@@ -209,10 +205,6 @@ GeometryAsset& ResourceManager::GetGeometry(GeometryResource resource) {
     case GeometryResource::Item: return itemGeometry;
     case GeometryResource::HorizontalQuad: return horizontalQuad;
     case GeometryResource::HorizontalOutline: return horizontalOutline;
-    case GeometryResource::TankBodyExtruded: return bodyExtruded;
-    case GeometryResource::TankTurretExtruded: return turretExtruded;
-    case GeometryResource::TankBodyEdges: return bodyEdges;
-    case GeometryResource::TankTurretEdges: return turretEdges;
     }
     throw std::out_of_range("unknown geometry resource");
 }

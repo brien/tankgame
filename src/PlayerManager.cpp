@@ -1,4 +1,5 @@
 #include "PlayerManager.h"
+#include "math.h"
 #include "GameWorld.h"
 #include "InputTask.h"
 #include "LevelHandler.h"

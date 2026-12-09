@@ -1,0 +1,509 @@
+Test project /home/deck/Dropbox/work/Programming/tankgame/build
+        Start   1: BrowserFramePolicyTest.HiddenAndUnfocusedFramesNeverTick
+  1/252 Test   #1: BrowserFramePolicyTest.HiddenAndUnfocusedFramesNeverTick ....................................   Passed    0.01 sec
+        Start   2: BrowserFramePolicyTest.FocusRoundTripBetweenFramesAndLongGapsResetTiming
+  2/252 Test   #2: BrowserFramePolicyTest.FocusRoundTripBetweenFramesAndLongGapsResetTiming ....................   Passed    0.01 sec
+        Start   3: BrowserLifecycleTest.FocusResetClearsBothInputSnapshotsAndTimer
+  3/252 Test   #3: BrowserLifecycleTest.FocusResetClearsBothInputSnapshotsAndTimer .............................   Passed    0.01 sec
+        Start   4: BrowserLifecycleTest.JoystickHotplugPreservesSlotsAndBoundsAxes
+  4/252 Test   #4: BrowserLifecycleTest.JoystickHotplugPreservesSlotsAndBoundsAxes .............................   Passed    0.55 sec
+        Start   5: BrowserLifecycleTest.AudioActivationAndFocusPreserveRequestedMusicPause
+  5/252 Test   #5: BrowserLifecycleTest.AudioActivationAndFocusPreserveRequestedMusicPause .....................   Passed    0.12 sec
+        Start   6: GameTaskStateTest.ReturningToMenuRestoresInitialTitleScene
+  6/252 Test   #6: GameTaskStateTest.ReturningToMenuRestoresInitialTitleScene ..................................   Passed    0.01 sec
+        Start   7: GameTaskStateTest.ReturningFromGameplayRestoresVisibleMenu
+  7/252 Test   #7: GameTaskStateTest.ReturningFromGameplayRestoresVisibleMenu ..................................   Passed    0.01 sec
+        Start   8: GameTaskStateTest.GameOverKeepsGameplayViewUntilReturningToMenu
+  8/252 Test   #8: GameTaskStateTest.GameOverKeepsGameplayViewUntilReturningToMenu .............................   Passed    0.01 sec
+        Start   9: GameTaskStateTest.MenuFramesFreezeWorldWhileAllowingSelection
+  9/252 Test   #9: GameTaskStateTest.MenuFramesFreezeWorldWhileAllowingSelection ...............................   Passed    0.01 sec
+        Start  10: GameTaskStateTest.EscapeStopsSimulationOnTheTransitionFrame
+ 10/252 Test  #10: GameTaskStateTest.EscapeStopsSimulationOnTheTransitionFrame .................................   Passed    0.01 sec
+        Start  11: GameTaskStateTest.PickupsAreProcessedOncePerPlayerPerFrame
+ 11/252 Test  #11: GameTaskStateTest.PickupsAreProcessedOncePerPlayerPerFrame ..................................   Passed    0.01 sec
+        Start  12: GameTaskStateTest.EnterResumesPausedSessionWithoutResettingIt
+ 12/252 Test  #12: GameTaskStateTest.EnterResumesPausedSessionWithoutResettingIt ...............................   Passed    0.01 sec
+        Start  13: GameTaskStateTest.PauseFreezesModeUntilSecondEscapeEndsSession
+ 13/252 Test  #13: GameTaskStateTest.PauseFreezesModeUntilSecondEscapeEndsSession ..............................   Passed    0.01 sec
+        Start  14: GameTaskStateTest.EveryModeTransitionStartsFreshSession
+ 14/252 Test  #14: GameTaskStateTest.EveryModeTransitionStartsFreshSession .....................................   Passed    0.01 sec
+        Start  15: GameTaskStateTest.CoopDeathReloadsBothPlayersAndDiscardsOldEvents
+ 15/252 Test  #15: GameTaskStateTest.CoopDeathReloadsBothPlayersAndDiscardsOldEvents ...........................   Passed    0.01 sec
+        Start  16: GameTaskStateTest.VersusAwardsOneWinPerRoundAndRestoresBothPlayers
+ 16/252 Test  #16: GameTaskStateTest.VersusAwardsOneWinPerRoundAndRestoresBothPlayers ..........................   Passed    0.01 sec
+        Start  17: GameTaskStateTest.SimultaneousVersusDeathsDoNotAwardWin
+ 17/252 Test  #17: GameTaskStateTest.SimultaneousVersusDeathsDoNotAwardWin .....................................   Passed    0.01 sec
+        Start  18: GameTaskStateTest.InputLevelAdvanceIsAppliedAfterBothPlayersUpdate
+ 18/252 Test  #18: GameTaskStateTest.InputLevelAdvanceIsAppliedAfterBothPlayersUpdate ..........................   Passed    0.01 sec
+        Start  19: GameTaskStateTest.VersusUsesDistinctAuthoredSpawns
+ 19/252 Test  #19: GameTaskStateTest.VersusUsesDistinctAuthoredSpawns ..........................................   Passed    0.01 sec
+        Start  20: GameTaskStateTest.LevelChangesAndDeathsPreserveEachPlayersTypes
+ 20/252 Test  #20: GameTaskStateTest.LevelChangesAndDeathsPreserveEachPlayersTypes .............................   Passed    0.01 sec
+        Start  21: GameTaskStateTest.DirectRespawnPreservesTypesBeforeAndAfterDestructionNotification
+ 21/252 Test  #21: GameTaskStateTest.DirectRespawnPreservesTypesBeforeAndAfterDestructionNotification ..........   Passed    0.01 sec
+        Start  22: SceneUIOwnershipTest.SnapshotSurvivesCopyAndIsReleasedByLastOwner
+ 22/252 Test  #22: SceneUIOwnershipTest.SnapshotSurvivesCopyAndIsReleasedByLastOwner ...........................   Passed    0.01 sec
+        Start  23: SceneUIOwnershipTest.FrameReplacementReleasesPreviousSnapshot
+ 23/252 Test  #23: SceneUIOwnershipTest.FrameReplacementReleasesPreviousSnapshot ...............................   Passed    0.01 sec
+        Start  24: FontAtlasTest.GraphicsTaskConstructionDoesNotAcquireTtf
+ 24/252 Test  #24: FontAtlasTest.GraphicsTaskConstructionDoesNotAcquireTtf .....................................   Passed    0.01 sec
+        Start  25: FontAtlasTest.BundledFontProducesBoundedRgbaGlyphsAndCoverage
+ 25/252 Test  #25: FontAtlasTest.BundledFontProducesBoundedRgbaGlyphsAndCoverage ...............................   Passed    0.01 sec
+        Start  26: FontAtlasTest.MissingFontUnwindsTtfAndUnsupportedBytesUseFallback
+ 26/252 Test  #26: FontAtlasTest.MissingFontUnwindsTtfAndUnsupportedBytesUseFallback ...........................   Passed    0.01 sec
+        Start  27: UITextTest.PlayerVisibilityAndGlobalDebugFlagsAreIndependent
+ 27/252 Test  #27: UITextTest.PlayerVisibilityAndGlobalDebugFlagsAreIndependent ................................   Passed    0.01 sec
+        Start  28: UITextTest.StatusUsesPlayerValuesColorsAndIndependentVisibility
+ 28/252 Test  #28: UITextTest.StatusUsesPlayerValuesColorsAndIndependentVisibility .............................   Passed    0.01 sec
+        Start  29: UITextTest.StatusUsesLocalViewportAndHandlesInvalidNumbers
+ 29/252 Test  #29: UITextTest.StatusUsesLocalViewportAndHandlesInvalidNumbers ..................................   Passed    0.01 sec
+        Start  30: UITextTest.MenuLegendMatchesModesAndTracksSelection
+ 30/252 Test  #30: UITextTest.MenuLegendMatchesModesAndTracksSelection .........................................   Passed    0.01 sec
+        Start  31: UITextTest.MenuLegendHandlesHiddenDisabledAndIncompleteSnapshots
+ 31/252 Test  #31: UITextTest.MenuLegendHandlesHiddenDisabledAndIncompleteSnapshots ............................   Passed    0.01 sec
+        Start  32: TextRendererTest.FormatsLargeSubmissionCountsWithoutTruncation
+ 32/252 Test  #32: TextRendererTest.FormatsLargeSubmissionCountsWithoutTruncation ..............................   Passed    0.01 sec
+        Start  33: TargetingLineTest.PreservesOriginLengthAndRotation
+ 33/252 Test  #33: TargetingLineTest.PreservesOriginLengthAndRotation ..........................................   Passed    0.01 sec
+        Start  34: TargetingLineTest.StippleUsesViewportPixelsAndExactWrappedNibbles
+ 34/252 Test  #34: TargetingLineTest.StippleUsesViewportPixelsAndExactWrappedNibbles ...........................   Passed    0.01 sec
+        Start  35: TargetingLineTest.ClipsBeforePerspectiveDivideAndRejectsInvisibleRays
+ 35/252 Test  #35: TargetingLineTest.ClipsBeforePerspectiveDivideAndRejectsInvisibleRays .......................   Passed    0.01 sec
+        Start  36: HUDLayoutTest.SparseAndReorderedPlayersRetainTheirViewportIdentity
+ 36/252 Test  #36: HUDLayoutTest.SparseAndReorderedPlayersRetainTheirViewportIdentity ..........................   Passed    0.01 sec
+        Start  37: HUDLayoutTest.HiddenMetersDoNotLeaveIconsOrCostMarkers
+ 37/252 Test  #37: HUDLayoutTest.HiddenMetersDoNotLeaveIconsOrCostMarkers ......................................   Passed    0.01 sec
+        Start  38: HUDLayoutTest.HealthAndEnergyFillStayWithinBarsForInvalidOrOverchargedValues
+ 38/252 Test  #38: HUDLayoutTest.HealthAndEnergyFillStayWithinBarsForInvalidOrOverchargedValues ................   Passed    0.01 sec
+        Start  39: HUDLayoutTest.ActionMarkersReflectAffordabilityAndDistinctCosts
+ 39/252 Test  #39: HUDLayoutTest.ActionMarkersReflectAffordabilityAndDistinctCosts .............................   Passed    0.01 sec
+        Start  40: HUDLayoutTest.SpecialTicksHandleZeroNegativeAndNonfiniteCostsWithoutUnboundedWork
+ 40/252 Test  #40: HUDLayoutTest.SpecialTicksHandleZeroNegativeAndNonfiniteCostsWithoutUnboundedWork ...........   Passed    0.01 sec
+        Start  41: HUDLayoutTest.SpecialTicksAreIndependentOfNormalFiringCost
+ 41/252 Test  #41: HUDLayoutTest.SpecialTicksAreIndependentOfNormalFiringCost ..................................   Passed    0.01 sec
+        Start  42: HUDLayoutTest.SpecialMeterUsesConfiguredCapacity
+ 42/252 Test  #42: HUDLayoutTest.SpecialMeterUsesConfiguredCapacity ............................................   Passed    0.01 sec
+        Start  43: DebugLinesTest.SegmentTransformPreservesEndpointsIncludingNegativeAndZeroComponents
+ 43/252 Test  #43: DebugLinesTest.SegmentTransformPreservesEndpointsIncludingNegativeAndZeroComponents .........   Passed    0.01 sec
+        Start  44: DebugLinesTest.MarksOnlyLivePlayerAndEnemyOrigins
+ 44/252 Test  #44: DebugLinesTest.MarksOnlyLivePlayerAndEnemyOrigins ...........................................   Passed    0.01 sec
+        Start  45: DebugLinesTest.ReusedSceneDropsDebugLines
+ 45/252 Test  #45: DebugLinesTest.ReusedSceneDropsDebugLines ...................................................   Passed    0.01 sec
+        Start  46: TerrainGeometryTest.FlatSurfacePreservesLegacyStripEndpointsUVsAndClockwiseWinding
+ 46/252 Test  #46: TerrainGeometryTest.FlatSurfacePreservesLegacyStripEndpointsUVsAndClockwiseWinding ..........   Passed    0.01 sec
+        Start  47: TerrainGeometryTest.HeightAndLevelSelectExistingSurfaceTextures
+ 47/252 Test  #47: TerrainGeometryTest.HeightAndLevelSelectExistingSurfaceTextures .............................   Passed    0.01 sec
+        Start  48: TerrainGeometryTest.HeightCutoffAndNegativeFinalStripMatchCompatibility
+ 48/252 Test  #48: TerrainGeometryTest.HeightCutoffAndNegativeFinalStripMatchCompatibility .....................   Passed    0.01 sec
+        Start  49: TerrainGeometryTest.IsolatedStepEmitsFourOutwardClockwiseWallsWithRepeatingUVs
+ 49/252 Test  #49: TerrainGeometryTest.IsolatedStepEmitsFourOutwardClockwiseWallsWithRepeatingUVs ..............   Passed    0.01 sec
+        Start  50: TerrainGeometryTest.WallsRisingFromNegativeHeightUseBlockColor
+ 50/252 Test  #50: TerrainGeometryTest.WallsRisingFromNegativeHeightUseBlockColor ..............................   Passed    0.01 sec
+        Start  51: TerrainGeometryTest.FloatingCubeRetainsBoundsUVsColorAndCounterClockwiseWinding
+ 51/252 Test  #51: TerrainGeometryTest.FloatingCubeRetainsBoundsUVsColorAndCounterClockwiseWinding .............   Passed    0.01 sec
+        Start  52: TerrainGeometryTest.BoundaryRetainsCeilingRectangularCoordinatesAndUndergroundTranslation
+ 52/252 Test  #52: TerrainGeometryTest.BoundaryRetainsCeilingRectangularCoordinatesAndUndergroundTranslation ...   Passed    0.01 sec
+        Start  53: TerrainGeometryTest.CacheReusesUnchangedContentAndInvalidatesEditsReloadsAndColors
+ 53/252 Test  #53: TerrainGeometryTest.CacheReusesUnchangedContentAndInvalidatesEditsReloadsAndColors ..........   Passed    0.01 sec
+        Start  54: TerrainGeometryTest.CacheIgnoresUnusedFieldsAndCells
+ 54/252 Test  #54: TerrainGeometryTest.CacheIgnoresUnusedFieldsAndCells ........................................   Passed    0.01 sec
+        Start  55: TerrainGeometryTest.RejectsInvalidDimensionsBeforeReadingMaps
+ 55/252 Test  #55: TerrainGeometryTest.RejectsInvalidDimensionsBeforeReadingMaps ...............................   Passed    0.01 sec
+        Start  56: TerrainGeometryTest.LightingNormalsPreserveInheritedUpDirection
+ 56/252 Test  #56: TerrainGeometryTest.LightingNormalsPreserveInheritedUpDirection .............................   Passed    0.01 sec
+        Start  57: TerrainGeometryTest.WaterRibbonsSurroundNegativeCellWithLegacyUVsAndHeight
+ 57/252 Test  #57: TerrainGeometryTest.WaterRibbonsSurroundNegativeCellWithLegacyUVsAndHeight ..................   Passed    0.01 sec
+        Start  58: TerrainGeometryTest.WaterRetainsPreviousHeightAcrossRowsAndRefreshesCachedContent
+ 58/252 Test  #58: TerrainGeometryTest.WaterRetainsPreviousHeightAcrossRowsAndRefreshesCachedContent ...........   Passed    0.01 sec
+        Start  59: EnemyRendererTest.AllTypePairsUseSharedEnemyModelsAndExtractedColors
+ 59/252 Test  #59: EnemyRendererTest.AllTypePairsUseSharedEnemyModelsAndExtractedColors ........................   Passed    0.01 sec
+        Start  60: EnemyRendererTest.ComponentScalesAndLocalCannonOffsetMatchNativeTankRenderer
+ 60/252 Test  #60: EnemyRendererTest.ComponentScalesAndLocalCannonOffsetMatchNativeTankRenderer ................   Passed    0.01 sec
+        Start  61: EnemyRendererTest.TurretAimIsRelativeToBodyAndOffsetRotatesWithAim
+ 61/252 Test  #61: EnemyRendererTest.TurretAimIsRelativeToBodyAndOffsetRotatesWithAim ..........................   Passed    0.01 sec
+        Start  62: EnemyRendererTest.PitchRollAndYawComposeInLegacyOrder
+ 62/252 Test  #62: EnemyRendererTest.PitchRollAndYawComposeInLegacyOrder .......................................   Passed    0.01 sec
+        Start  63: EnemyRendererTest.HealthMultiplierPreservesOverbrightColorsAndZeroHealthIsFinite
+ 63/252 Test  #63: EnemyRendererTest.HealthMultiplierPreservesOverbrightColorsAndZeroHealthIsFinite ............   Passed    0.01 sec
+        Start  64: EnemyRendererTest.RejectsDeadOrPlayerDataBeforeGL
+ 64/252 Test  #64: EnemyRendererTest.RejectsDeadOrPlayerDataBeforeGL ...........................................   Passed    0.01 sec
+        Start  65: EnemyRendererTest.GeometryRetainsTriangleCountsBoundsAttributesAndWinding
+ 65/252 Test  #65: EnemyRendererTest.GeometryRetainsTriangleCountsBoundsAttributesAndWinding ...................   Passed    0.01 sec
+        Start  66: EnemyRendererTest.CatalogueOwnsDistinctStableEnemyResources
+ 66/252 Test  #66: EnemyRendererTest.CatalogueOwnsDistinctStableEnemyResources .................................   Passed    0.01 sec
+        Start  67: EffectRendererTest.AllTypesRetainScaleAndTextureSelection
+ 67/252 Test  #67: EffectRendererTest.AllTypesRetainScaleAndTextureSelection ...................................   Passed    0.01 sec
+        Start  68: EffectRendererTest.RotationOrderAndNegativeYawPreserveLegacyPose
+ 68/252 Test  #68: EffectRendererTest.RotationOrderAndNegativeYawPreserveLegacyPose ............................   Passed    0.01 sec
+        Start  69: EffectRendererTest.ZeroLifetimeScaleProducesFiniteCollapsedGeometry
+ 69/252 Test  #69: EffectRendererTest.ZeroLifetimeScaleProducesFiniteCollapsedGeometry .........................   Passed    0.01 sec
+        Start  70: ModernEffectRenderingTest.EveryEffectDrawsAndAdditivePassesPreserveDepthAndState
+ 70/252 Test  #70: ModernEffectRenderingTest.EveryEffectDrawsAndAdditivePassesPreserveDepthAndState ............   Passed    0.65 sec
+        Start  71: ModernEffectRenderingTest.OpaqueOcclusionAndSplitScreenIsolation
+ 71/252 Test  #71: ModernEffectRenderingTest.OpaqueOcclusionAndSplitScreenIsolation ............................   Passed    0.62 sec
+        Start  72: EventBusTest.UnsubscribePreservesOtherOwnersAndQueuedEvents
+ 72/252 Test  #72: EventBusTest.UnsubscribePreservesOtherOwnersAndQueuedEvents .................................   Passed    0.01 sec
+        Start  73: EventBusTest.UnsubscribeDuringDispatchSkipsRemovedCallbacks
+ 73/252 Test  #73: EventBusTest.UnsubscribeDuringDispatchSkipsRemovedCallbacks .................................   Passed    0.01 sec
+        Start  74: EventBusTest.NewSubscriptionsBeginOnNextDispatchIncludingNestedPublish
+ 74/252 Test  #74: EventBusTest.NewSubscriptionsBeginOnNextDispatchIncludingNestedPublish ......................   Passed    0.01 sec
+        Start  75: EventBusTest.ClearingDuringDispatchInvalidatesSnapshotAndAllowsResubscription
+ 75/252 Test  #75: EventBusTest.ClearingDuringDispatchInvalidatesSnapshotAndAllowsResubscription ...............   Passed    0.01 sec
+        Start  76: EventLifecycleTest.RepeatedWorldShutdownAndDestructionLeaveNoCallbacks
+ 76/252 Test  #76: EventLifecycleTest.RepeatedWorldShutdownAndDestructionLeaveNoCallbacks ......................   Passed    0.01 sec
+        Start  77: EventLifecycleTest.WorldCanInitializeAgainAfterShutdown
+ 77/252 Test  #77: EventLifecycleTest.WorldCanInitializeAgainAfterShutdown .....................................   Passed    0.01 sec
+        Start  78: EventLifecycleTest.LevelReloadDiscardsEventsForDestroyedEntities
+ 78/252 Test  #78: EventLifecycleTest.LevelReloadDiscardsEventsForDestroyedEntities ............................   Passed    0.01 sec
+        Start  79: EventLifecycleTest.ShuttingDownOneWorldPreservesAnotherWorld
+ 79/252 Test  #79: EventLifecycleTest.ShuttingDownOneWorldPreservesAnotherWorld ................................   Passed    0.01 sec
+        Start  80: EventLifecycleTest.StandaloneSystemsUnsubscribeOnDestruction
+ 80/252 Test  #80: EventLifecycleTest.StandaloneSystemsUnsubscribeOnDestruction ................................   Passed    0.01 sec
+        Start  81: GlbLoader.LoadsAllExportedAssets
+ 81/252 Test  #81: GlbLoader.LoadsAllExportedAssets ............................................................   Passed    0.01 sec
+        Start  82: GlbLoader.PreservesAttributesAndUnsignedIndexOrder
+ 82/252 Test  #82: GlbLoader.PreservesAttributesAndUnsignedIndexOrder ..........................................   Passed    0.01 sec
+        Start  83: GlbLoader.AcceptsInterleavedAttributes
+ 83/252 Test  #83: GlbLoader.AcceptsInterleavedAttributes ......................................................   Passed    0.01 sec
+        Start  84: GlbLoader.RejectsTruncatedAndIncorrectFraming
+ 84/252 Test  #84: GlbLoader.RejectsTruncatedAndIncorrectFraming ...............................................   Passed    0.01 sec
+        Start  85: GlbLoader.RejectsOutOfBoundsAndMisalignedAccessors
+ 85/252 Test  #85: GlbLoader.RejectsOutOfBoundsAndMisalignedAccessors ..........................................   Passed    0.01 sec
+        Start  86: GlbLoader.RejectsUnsupportedSceneAndMeshFeatures
+ 86/252 Test  #86: GlbLoader.RejectsUnsupportedSceneAndMeshFeatures ............................................   Passed    0.01 sec
+        Start  87: GlbLoader.RejectsNonFiniteAttributesAndInvalidNormals
+ 87/252 Test  #87: GlbLoader.RejectsNonFiniteAttributesAndInvalidNormals .......................................   Passed    0.01 sec
+        Start  88: GeometryTest.CubeHasSixTexturedQuadFaces
+ 88/252 Test  #88: GeometryTest.CubeHasSixTexturedQuadFaces ....................................................   Passed    0.01 sec
+        Start  89: GeometryTest.HorizontalSquareCanDescribeFilledAndOutlineResources
+ 89/252 Test  #89: GeometryTest.HorizontalSquareCanDescribeFilledAndOutlineResources ...........................   Passed    0.01 sec
+        Start  90: GeometryTest.PrimitiveScaleIsAppliedToCpuPositions
+ 90/252 Test  #90: GeometryTest.PrimitiveScaleIsAppliedToCpuPositions ..........................................   Passed    0.01 sec
+        Start  91: GeometryTest.BulletPreservesTriangleAttributesAndLegacyOrdering
+ 91/252 Test  #91: GeometryTest.BulletPreservesTriangleAttributesAndLegacyOrdering .............................   Passed    0.01 sec
+        Start  92: GeometryBufferTest.TriangulatesQuadsWithoutChangingWinding
+ 92/252 Test  #92: GeometryBufferTest.TriangulatesQuadsWithoutChangingWinding ..................................   Passed    0.01 sec
+        Start  93: GeometryBufferTest.PacksOnlyDeclaredAttributesInDeterministicOrder
+ 93/252 Test  #93: GeometryBufferTest.PacksOnlyDeclaredAttributesInDeterministicOrder ..........................   Passed    0.01 sec
+        Start  94: GeometryBufferTest.PreservesLineLoopAndRejectsIncompletePrimitives
+ 94/252 Test  #94: GeometryBufferTest.PreservesLineLoopAndRejectsIncompletePrimitives ..........................   Passed    0.01 sec
+        Start  95: GraphicsCapabilities.PreservesDesktopHardwareBaseline
+ 95/252 Test  #95: GraphicsCapabilities.PreservesDesktopHardwareBaseline .......................................   Passed    0.01 sec
+        Start  96: GraphicsCapabilities.UsesMacCoreProfile
+ 96/252 Test  #96: GraphicsCapabilities.UsesMacCoreProfile .....................................................   Passed    0.01 sec
+        Start  97: GraphicsCapabilities.UsesWebGLES2Profile
+ 97/252 Test  #97: GraphicsCapabilities.UsesWebGLES2Profile ....................................................   Passed    0.01 sec
+        Start  98: GraphicsCapabilities.BuildsEachShaderDialect
+ 98/252 Test  #98: GraphicsCapabilities.BuildsEachShaderDialect ................................................   Passed    0.01 sec
+        Start  99: GraphicsCapabilities.WebTransformsUseHighPrecisionWithPortableVaryings
+ 99/252 Test  #99: GraphicsCapabilities.WebTransformsUseHighPrecisionWithPortableVaryings ......................   Passed    0.01 sec
+        Start 100: Matrix4Test.IdentityLeavesTranslationUnchanged
+100/252 Test #100: Matrix4Test.IdentityLeavesTranslationUnchanged ..............................................   Passed    0.01 sec
+        Start 101: Matrix4Test.PostMultiplicationPreservesLegacyTransformOrder
+101/252 Test #101: Matrix4Test.PostMultiplicationPreservesLegacyTransformOrder .................................   Passed    0.01 sec
+        Start 102: Matrix4Test.PerspectiveMatchesOpenGLConvention
+102/252 Test #102: Matrix4Test.PerspectiveMatchesOpenGLConvention ..............................................   Passed    0.01 sec
+        Start 103: Matrix4Test.LookAtMovesEyeToOrigin
+103/252 Test #103: Matrix4Test.LookAtMovesEyeToOrigin ..........................................................   Passed    0.01 sec
+        Start 104: Matrix4Test.RepresentativeTankCompositionKeepsLocalTurretOffset
+104/252 Test #104: Matrix4Test.RepresentativeTankCompositionKeepsLocalTurretOffset .............................   Passed    0.01 sec
+        Start 105: Matrix4Test.NormalTransformPreservesPerpendicularityUnderNonuniformScale
+105/252 Test #105: Matrix4Test.NormalTransformPreservesPerpendicularityUnderNonuniformScale ....................   Passed    0.01 sec
+        Start 106: Matrix4Test.NormalTransformHandlesReflectionAndSingularScale
+106/252 Test #106: Matrix4Test.NormalTransformHandlesReflectionAndSingularScale ................................   Passed    0.01 sec
+        Start 107: RenderContextTest.ComposesProjectionViewModelInThatOrder
+107/252 Test #107: RenderContextTest.ComposesProjectionViewModelInThatOrder ....................................   Passed    0.01 sec
+        Start 108: BasicMaterialTest.DefaultsToOpaqueWhiteWithoutTexture
+108/252 Test #108: BasicMaterialTest.DefaultsToOpaqueWhiteWithoutTexture .......................................   Passed    0.01 sec
+        Start 109: TextureSettingsTest.PotImagesPreserveRequestedMipmapsAndRepeat
+109/252 Test #109: TextureSettingsTest.PotImagesPreserveRequestedMipmapsAndRepeat ..............................   Passed    0.01 sec
+        Start 110: TextureSettingsTest.NpotImagesUseWebGlOneSafeSampling
+110/252 Test #110: TextureSettingsTest.NpotImagesUseWebGlOneSafeSampling .......................................   Passed    0.01 sec
+        Start 111: LevelMetadataTest.ValidMetadataAppliesWithoutChangingPlayerDifficulty
+111/252 Test #111: LevelMetadataTest.ValidMetadataAppliesWithoutChangingPlayerDifficulty .......................   Passed    0.01 sec
+        Start 112: LevelMetadataTest.MissingSidecarDoesNotReusePreviousLevel
+112/252 Test #112: LevelMetadataTest.MissingSidecarDoesNotReusePreviousLevel ...................................   Passed    0.01 sec
+        Start 113: LevelMetadataTest.OmittedFieldsInheritDefaultsInsteadOfPreviousValues
+113/252 Test #113: LevelMetadataTest.OmittedFieldsInheritDefaultsInsteadOfPreviousValues .......................   Passed    0.01 sec
+        Start 114: LevelMetadataTest.MalformedOrInvalidMetadataFallsBackAtomically
+114/252 Test #114: LevelMetadataTest.MalformedOrInvalidMetadataFallsBackAtomically .............................   Passed    0.02 sec
+        Start 115: LevelMetadataTest.EmptyAndMissingMapLoadsClearPreviousMetadata
+115/252 Test #115: LevelMetadataTest.EmptyAndMissingMapLoadsClearPreviousMetadata ..............................   Passed    0.01 sec
+        Start 116: LevelMetadataTest.LegacyUnusedAndUnknownKeysRemainCompatible
+116/252 Test #116: LevelMetadataTest.LegacyUnusedAndUnknownKeysRemainCompatible ................................   Passed    0.01 sec
+        Start 117: LevelMetadataTest.EnemyCountPreservesProgressionAndBoundsConversion
+117/252 Test #117: LevelMetadataTest.EnemyCountPreservesProgressionAndBoundsConversion .........................   Passed    0.01 sec
+        Start 118: LevelMetadataTest.ShippedMetadataAndLegacyMapDefaultsLoadIndependently
+118/252 Test #118: LevelMetadataTest.ShippedMetadataAndLegacyMapDefaultsLoadIndependently ......................   Passed    0.01 sec
+        Start 119: GameplayDefinitionsTest.AllOrderedPairsHaveExpectedResolvedWeaponValues
+119/252 Test #119: GameplayDefinitionsTest.AllOrderedPairsHaveExpectedResolvedWeaponValues .....................   Passed    0.01 sec
+        Start 120: GameplayDefinitionsTest.MissingOverridesInheritAndExplicitZeroOverridesApply
+120/252 Test #120: GameplayDefinitionsTest.MissingOverridesInheritAndExplicitZeroOverridesApply ................   Passed    0.01 sec
+        Start 121: GameplayDefinitionsTest.InvalidTypesDoNotInsertDefinitions
+121/252 Test #121: GameplayDefinitionsTest.InvalidTypesDoNotInsertDefinitions ..................................   Passed    0.01 sec
+        Start 122: GameplayDefinitionsTest.ValidationIdentifiesInvalidFieldsAndReferences
+122/252 Test #122: GameplayDefinitionsTest.ValidationIdentifiesInvalidFieldsAndReferences ......................   Passed    0.01 sec
+        Start 123: GameplayDefinitionsTest.TypeApplicationUsesResolvedCostsAndPreservesLiveState
+123/252 Test #123: GameplayDefinitionsTest.TypeApplicationUsesResolvedCostsAndPreservesLiveState ...............   Passed    0.01 sec
+        Start 124: GameplayDefinitionsTest.DifficultyAndEnemyModifiersComposeWithoutMutatingDefinitions
+124/252 Test #124: GameplayDefinitionsTest.DifficultyAndEnemyModifiersComposeWithoutMutatingDefinitions ........   Passed    0.01 sec
+        Start 125: GameplayDefinitionsTest.AlternateSessionDefinitionsReachEntitiesAndSurviveMoves
+125/252 Test #125: GameplayDefinitionsTest.AlternateSessionDefinitionsReachEntitiesAndSurviveMoves .............   Passed    0.01 sec
+        Start 126: GameplayDefinitionsTest.InvalidCommonOrComposedValuesRejectSessionCreation
+126/252 Test #126: GameplayDefinitionsTest.InvalidCommonOrComposedValuesRejectSessionCreation ..................   Passed    0.01 sec
+        Start 127: GameplayDefinitionsTest.InvalidRuleRangesRejectConfiguration
+127/252 Test #127: GameplayDefinitionsTest.InvalidRuleRangesRejectConfiguration ................................   Passed    0.01 sec
+        Start 128: GameplayDefinitionsTest.EffectiveStatsAreReadOnlyAndTypesRejectPartialChanges
+128/252 Test #128: GameplayDefinitionsTest.EffectiveStatsAreReadOnlyAndTypesRejectPartialChanges ...............   Passed    0.01 sec
+        Start 129: GameplayDefinitionsTest.RemainingRulesRejectInvalidValuesBeforeWorldCreation
+129/252 Test #129: GameplayDefinitionsTest.RemainingRulesRejectInvalidValuesBeforeWorldCreation ................   Passed    0.01 sec
+        Start 130: GameplayDefinitionsTest.BuiltInEnemyCyclesPreserveEveryHistoricalSelection
+130/252 Test #130: GameplayDefinitionsTest.BuiltInEnemyCyclesPreserveEveryHistoricalSelection ..................   Passed    0.01 sec
+        Start 131: GameplayLifecycleTest.DifficultySurvivesSpawnTypeChangesAndRespawnWithoutStacking
+131/252 Test #131: GameplayLifecycleTest.DifficultySurvivesSpawnTypeChangesAndRespawnWithoutStacking ...........   Passed    0.01 sec
+        Start 132: GameplayLifecycleTest.DifficultyReductionClampsResourcesWithoutHealing
+132/252 Test #132: GameplayLifecycleTest.DifficultyReductionClampsResourcesWithoutHealing ......................   Passed    0.01 sec
+        Start 133: GameplayLifecycleTest.PickupsUsePreviousTypeAndKeepDifficultyBonuses
+133/252 Test #133: GameplayLifecycleTest.PickupsUsePreviousTypeAndKeepDifficultyBonuses ........................   Passed    0.01 sec
+        Start 134: GameplayLifecycleTest.InitUsesSameDefaultsAndResetsTransientPhysics
+134/252 Test #134: GameplayLifecycleTest.InitUsesSameDefaultsAndResetsTransientPhysics .........................   Passed    0.01 sec
+        Start 135: GameplayLifecycleTest.EveryPairAndDifficultySurvivesRetuningAndFreshRespawn
+135/252 Test #135: GameplayLifecycleTest.EveryPairAndDifficultySurvivesRetuningAndFreshRespawn .................   Passed    0.01 sec
+        Start 136: GameplayLifecycleTest.AlternateStartingTypesAndEnemyCapacityApplyBeforeRefill
+136/252 Test #136: GameplayLifecycleTest.AlternateStartingTypesAndEnemyCapacityApplyBeforeRefill ...............   Passed    0.01 sec
+        Start 137: GameplayRulesTest.ProjectileMotionLifetimeAndCopiesUseSessionRules
+137/252 Test #137: GameplayRulesTest.ProjectileMotionLifetimeAndCopiesUseSessionRules ..........................   Passed    0.01 sec
+        Start 138: GameplayRulesTest.PurpleChargingAndYellowChildrenUseConfiguredParameters
+138/252 Test #138: GameplayRulesTest.PurpleChargingAndYellowChildrenUseConfiguredParameters ....................   Passed    0.01 sec
+        Start 139: GameplayRulesTest.CombatHealingPowerBonusesAndComboUseSessionRules
+139/252 Test #139: GameplayRulesTest.CombatHealingPowerBonusesAndComboUseSessionRules ..........................   Passed    0.01 sec
+        Start 140: GameplayRulesTest.SelfHitGracePeriodUsesSameRuleInCombat
+140/252 Test #140: GameplayRulesTest.SelfHitGracePeriodUsesSameRuleInCombat ....................................   Passed    0.01 sec
+        Start 141: GameplayRulesTest.PlayerRewardsSpawnAndHudUseSessionRules
+141/252 Test #141: GameplayRulesTest.PlayerRewardsSpawnAndHudUseSessionRules ...................................   Passed    0.01 sec
+        Start 142: GameplayRulesTest.MovementRulesAreIndependentOfJumpCost
+142/252 Test #142: GameplayRulesTest.MovementRulesAreIndependentOfJumpCost .....................................   Passed    0.01 sec
+        Start 143: GameplayRulesTest.RespawnSchedulingUsesConfiguredModeDelays
+143/252 Test #143: GameplayRulesTest.RespawnSchedulingUsesConfiguredModeDelays .................................   Passed    0.01 sec
+        Start 144: GameplayRulesTest.SpecialLayoutsAndNormalMuzzleUseSessionDefinitions
+144/252 Test #144: GameplayRulesTest.SpecialLayoutsAndNormalMuzzleUseSessionDefinitions ........................   Passed    0.01 sec
+        Start 145: GameplayRulesTest.LandingRewardUsesThresholdAndDoesNotRepeatWhileGrounded
+145/252 Test #145: GameplayRulesTest.LandingRewardUsesThresholdAndDoesNotRepeatWhileGrounded ...................   Passed    0.01 sec
+        Start 146: GameplayRulesTest.EnemyCyclesAndEncounterModifierUseSessionRules
+146/252 Test #146: GameplayRulesTest.EnemyCyclesAndEncounterModifierUseSessionRules ............................   Passed    0.01 sec
+        Start 147: GameplayRulesTest.EnemyHuntUsesConfiguredDistanceAndEnergyThreshold
+147/252 Test #147: GameplayRulesTest.EnemyHuntUsesConfiguredDistanceAndEnergyThreshold .........................   Passed    0.01 sec
+        Start 148: GameplayInputRulesTest.KeyboardMouseAndTurboUseConfiguredSensitivityAndCost
+148/252 Test #148: GameplayInputRulesTest.KeyboardMouseAndTurboUseConfiguredSensitivityAndCost .................   Passed    0.53 sec
+        Start 149: GameplayInputRulesTest.JoystickProfilesUseConfiguredDeadzoneAndScale
+149/252 Test #149: GameplayInputRulesTest.JoystickProfilesUseConfiguredDeadzoneAndScale ........................   Passed    0.53 sec
+        Start 150: GameplayDefinitionJson.BuiltInsRoundTripEveryFieldAndResolvedPair
+150/252 Test #150: GameplayDefinitionJson.BuiltInsRoundTripEveryFieldAndResolvedPair ...........................   Passed    0.01 sec
+        Start 151: GameplayDefinitionJson.AlternateValuesRoundTripAndPreserveSequence
+151/252 Test #151: GameplayDefinitionJson.AlternateValuesRoundTripAndPreserveSequence ..........................   Passed    0.01 sec
+        Start 152: GameplayDefinitionJson.OverridesDistinguishOmissionZeroAndOrderedPairs
+152/252 Test #152: GameplayDefinitionJson.OverridesDistinguishOmissionZeroAndOrderedPairs ......................   Passed    0.01 sec
+        Start 153: GameplayDefinitionJson.RejectsInvalidStructureAndNumbersWithDiagnostics
+153/252 Test #153: GameplayDefinitionJson.RejectsInvalidStructureAndNumbersWithDiagnostics .....................   Passed    0.02 sec
+        Start 154: GameplayDefinitionJson.RejectsDuplicateKeysTrailingDataAndResourceLimits
+154/252 Test #154: GameplayDefinitionJson.RejectsDuplicateKeysTrailingDataAndResourceLimits ....................   Passed    0.01 sec
+        Start 155: GameplayDefinitionLoader.ExportLoadAndFailuresDoNotReplaceExistingFiles
+155/252 Test #155: GameplayDefinitionLoader.ExportLoadAndFailuresDoNotReplaceExistingFiles .....................   Passed    0.02 sec
+        Start 156: GameplayDefinitionLoader.OptionsAreExplicitAndMutuallyExclusive
+156/252 Test #156: GameplayDefinitionLoader.OptionsAreExplicitAndMutuallyExclusive .............................   Passed    0.01 sec
+        Start 157: GameplayDefinitionLoader.StartupFailuresFallBackWithSourceAndReason
+157/252 Test #157: GameplayDefinitionLoader.StartupFailuresFallBackWithSourceAndReason .........................   Passed    0.02 sec
+        Start 158: GameplayDefinitionLoaderTest.SelectedFileConstructsWorldAndChangesOnlyOnRestart
+158/252 Test #158: GameplayDefinitionLoaderTest.SelectedFileConstructsWorldAndChangesOnlyOnRestart .............   Passed    0.01 sec
+        Start 159: GameplayDefinitionLoaderTest.FileRulesSurviveFiringPickupRespawnAndModeReloads
+159/252 Test #159: GameplayDefinitionLoaderTest.FileRulesSurviveFiringPickupRespawnAndModeReloads ..............   Passed    0.01 sec
+        Start 160: BulletSpecialTest.FreshPlayerAndRespawnCanKillEnemyWithoutPickups
+160/252 Test #160: BulletSpecialTest.FreshPlayerAndRespawnCanKillEnemyWithoutPickups ...........................   Passed    0.01 sec
+        Start 161: BulletSpecialTest.FiringPatternsChargeAndCooldown
+161/252 Test #161: BulletSpecialTest.FiringPatternsChargeAndCooldown ...........................................   Passed    0.01 sec
+        Start 162: BulletSpecialTest.ConfiguredNormalCostDoesNotChangeSpecialChargeCost
+162/252 Test #162: BulletSpecialTest.ConfiguredNormalCostDoesNotChangeSpecialChargeCost ........................   Passed    0.01 sec
+        Start 163: BulletSpecialTest.BluePiercesEnemiesUsingPowerBeforeIncrease
+163/252 Test #163: BulletSpecialTest.BluePiercesEnemiesUsingPowerBeforeIncrease ................................   Passed    0.01 sec
+        Start 164: BulletSpecialTest.BlueDoesNotPierceOrdinaryEnemyOrPlayerContacts
+164/252 Test #164: BulletSpecialTest.BlueDoesNotPierceOrdinaryEnemyOrPlayerContacts ............................   Passed    0.01 sec
+        Start 165: BulletSpecialTest.PurpleAccelerationPreservesSignAndOrdinaryMotion
+165/252 Test #165: BulletSpecialTest.PurpleAccelerationPreservesSignAndOrdinaryMotion ..........................   Passed    0.01 sec
+        Start 166: BulletSpecialTest.YellowChildrenPreserveEveryCombinationForBothPlayers
+166/252 Test #166: BulletSpecialTest.YellowChildrenPreserveEveryCombinationForBothPlayers ......................   Passed    0.01 sec
+        Start 167: BulletSpecialTest.YellowOnlySplitsPlayerSpecialsWithBouncesRemaining
+167/252 Test #167: BulletSpecialTest.YellowOnlySplitsPlayerSpecialsWithBouncesRemaining ........................   Passed    0.01 sec
+        Start 168: BulletSpecialTest.QueuedWallCollisionSpawnsBeforeUpdateAndCleansUpChildren
+168/252 Test #168: BulletSpecialTest.QueuedWallCollisionSpawnsBeforeUpdateAndCleansUpChildren ..................   Passed    0.01 sec
+        Start 169: SampleTest.BasicAssertion
+169/252 Test #169: SampleTest.BasicAssertion ...................................................................   Passed    0.01 sec
+        Start 170: MathTest.Addition
+170/252 Test #170: MathTest.Addition ...........................................................................   Passed    0.01 sec
+        Start 171: MathTest.Subtraction
+171/252 Test #171: MathTest.Subtraction ........................................................................   Passed    0.01 sec
+        Start 172: PlayerTest.Constructor_InitializesPlayerIndex
+172/252 Test #172: PlayerTest.Constructor_InitializesPlayerIndex ...............................................   Passed    0.01 sec
+        Start 173: PlayerTest.Constructor_InitializesWithNullTank
+173/252 Test #173: PlayerTest.Constructor_InitializesWithNullTank ..............................................   Passed    0.01 sec
+        Start 174: PlayerTest.Constructor_InitializesScoreToZero
+174/252 Test #174: PlayerTest.Constructor_InitializesScoreToZero ...............................................   Passed    0.01 sec
+        Start 175: PlayerTest.Constructor_InitializesComboToZero
+175/252 Test #175: PlayerTest.Constructor_InitializesComboToZero ...............................................   Passed    0.01 sec
+        Start 176: PlayerTest.Constructor_InitializesSpecialChargeToZero
+176/252 Test #176: PlayerTest.Constructor_InitializesSpecialChargeToZero .......................................   Passed    0.01 sec
+        Start 177: PlayerTest.Constructor_InitializesWinsToZero
+177/252 Test #177: PlayerTest.Constructor_InitializesWinsToZero ................................................   Passed    0.01 sec
+        Start 178: PlayerTest.AddScore_IncreasesScore
+178/252 Test #178: PlayerTest.AddScore_IncreasesScore ..........................................................   Passed    0.01 sec
+        Start 179: PlayerTest.AddScore_AccumulatesMultipleTimes
+179/252 Test #179: PlayerTest.AddScore_AccumulatesMultipleTimes ................................................   Passed    0.01 sec
+        Start 180: PlayerTest.ResetScore_SetsScoreToZero
+180/252 Test #180: PlayerTest.ResetScore_SetsScoreToZero .......................................................   Passed    0.01 sec
+        Start 181: PlayerTest.AddCombo_IncreasesComboValue
+181/252 Test #181: PlayerTest.AddCombo_IncreasesComboValue .....................................................   Passed    0.01 sec
+        Start 182: PlayerTest.AddCombo_AccumulatesComboPoints
+182/252 Test #182: PlayerTest.AddCombo_AccumulatesComboPoints ..................................................   Passed    0.01 sec
+        Start 183: PlayerTest.AddCombo_AddsSpecialCharge
+183/252 Test #183: PlayerTest.AddCombo_AddsSpecialCharge .......................................................   Passed    0.01 sec
+        Start 184: PlayerTest.ResetCombo_ClearsAllComboValues
+184/252 Test #184: PlayerTest.ResetCombo_ClearsAllComboValues ..................................................   Passed    0.01 sec
+        Start 185: PlayerTest.IncrementHitCombo_IncreasesHitCombo
+185/252 Test #185: PlayerTest.IncrementHitCombo_IncreasesHitCombo ..............................................   Passed    0.01 sec
+        Start 186: PlayerTest.ResetHitCombo_SetsHitComboToZero
+186/252 Test #186: PlayerTest.ResetHitCombo_SetsHitComboToZero .................................................   Passed    0.01 sec
+        Start 187: PlayerTest.AddSpecialCharge_IncreasesCharge
+187/252 Test #187: PlayerTest.AddSpecialCharge_IncreasesCharge .................................................   Passed    0.01 sec
+        Start 188: PlayerTest.AddSpecialCharge_CapsAtMaximum
+188/252 Test #188: PlayerTest.AddSpecialCharge_CapsAtMaximum ...................................................   Passed    0.01 sec
+        Start 189: PlayerTest.AddSpecialCharge_AccumulatesUpToMax
+189/252 Test #189: PlayerTest.AddSpecialCharge_AccumulatesUpToMax ..............................................   Passed    0.01 sec
+        Start 190: PlayerTest.UseSpecialCharge_DecreasesCharge
+190/252 Test #190: PlayerTest.UseSpecialCharge_DecreasesCharge .................................................   Passed    0.01 sec
+        Start 191: PlayerTest.UseSpecialCharge_FlooredAtZero
+191/252 Test #191: PlayerTest.UseSpecialCharge_FlooredAtZero ...................................................   Passed    0.01 sec
+        Start 192: PlayerTest.SetSpecialCharge_SetsExactValue
+192/252 Test #192: PlayerTest.SetSpecialCharge_SetsExactValue ..................................................   Passed    0.01 sec
+        Start 193: PlayerTest.CanUseSpecial_ReturnsTrueWhenSufficientCharge
+193/252 Test #193: PlayerTest.CanUseSpecial_ReturnsTrueWhenSufficientCharge ....................................   Passed    0.01 sec
+        Start 194: PlayerTest.CanUseSpecial_ReturnsFalseWhenInsufficientCharge
+194/252 Test #194: PlayerTest.CanUseSpecial_ReturnsFalseWhenInsufficientCharge .................................   Passed    0.01 sec
+        Start 195: PlayerTest.AddWin_IncreasesWinCount
+195/252 Test #195: PlayerTest.AddWin_IncreasesWinCount .........................................................   Passed    0.01 sec
+        Start 196: PlayerTest.AddWin_AccumulatesMultipleWins
+196/252 Test #196: PlayerTest.AddWin_AccumulatesMultipleWins ...................................................   Passed    0.01 sec
+        Start 197: PlayerTest.ResetWins_SetsWinsToZero
+197/252 Test #197: PlayerTest.ResetWins_SetsWinsToZero .........................................................   Passed    0.01 sec
+        Start 198: PlayerTest.TakeControlOf_NullTank_DoesNotCrash
+198/252 Test #198: PlayerTest.TakeControlOf_NullTank_DoesNotCrash ..............................................   Passed    0.01 sec
+        Start 199: PlayerTest.ReleaseTank_HandlesNullTank
+199/252 Test #199: PlayerTest.ReleaseTank_HandlesNullTank ......................................................   Passed    0.01 sec
+        Start 200: PlayerTest.MultiplePlayersHaveUniqueIndices
+200/252 Test #200: PlayerTest.MultiplePlayersHaveUniqueIndices .................................................   Passed    0.01 sec
+        Start 201: PlayerTest.FullGameScenario_ScoreComboAndSpecial
+201/252 Test #201: PlayerTest.FullGameScenario_ScoreComboAndSpecial ............................................   Passed    0.01 sec
+        Start 202: TankDataExtractorRegression.ExtractRenderData_MapsCoreFields
+202/252 Test #202: TankDataExtractorRegression.ExtractRenderData_MapsCoreFields ................................   Passed    0.01 sec
+        Start 203: TankDataExtractorRegression.ExtractPlayerDataFromPointers_FiltersDead
+203/252 Test #203: TankDataExtractorRegression.ExtractPlayerDataFromPointers_FiltersDead .......................   Passed    0.01 sec
+        Start 204: TankDataExtractorRegression.ExtractPlayerDataFromPointers_FiltersNull
+204/252 Test #204: TankDataExtractorRegression.ExtractPlayerDataFromPointers_FiltersNull .......................   Passed    0.01 sec
+        Start 205: TankDataExtractorRegression.ExtractPlayerDataFromPointers_PreservesAliveOrder
+205/252 Test #205: TankDataExtractorRegression.ExtractPlayerDataFromPointers_PreservesAliveOrder ...............   Passed    0.01 sec
+        Start 206: TankDataExtractorRegression.ExtractPlayerDataFromPointers_ClampsNumPlayersSafely
+206/252 Test #206: TankDataExtractorRegression.ExtractPlayerDataFromPointers_ClampsNumPlayersSafely ............   Passed    0.01 sec
+        Start 207: PlayerManagerRegressionTest.GetPlayerByTankId_MapsLegacyPlayerIds
+207/252 Test #207: PlayerManagerRegressionTest.GetPlayerByTankId_MapsLegacyPlayerIds ...........................   Passed    0.01 sec
+        Start 208: PlayerManagerRegressionTest.GetPlayerByTankId_RejectsInvalidIds
+208/252 Test #208: PlayerManagerRegressionTest.GetPlayerByTankId_RejectsInvalidIds .............................   Passed    0.01 sec
+        Start 209: PlayerManagerRegressionTest.ResetHitComboByTankId_OnlyResetsTargetPlayer
+209/252 Test #209: PlayerManagerRegressionTest.ResetHitComboByTankId_OnlyResetsTargetPlayer ....................   Passed    0.01 sec
+        Start 210: PlayerManagerRegressionTest.EnsurePlayerTankSetup_RevalidatesPlayerIdentityFields
+210/252 Test #210: PlayerManagerRegressionTest.EnsurePlayerTankSetup_RevalidatesPlayerIdentityFields ...........   Passed    0.01 sec
+        Start 211: PlayerManagerRegressionTest.TargetingTracksEnemyDirectionAcrossAllQuadrants
+211/252 Test #211: PlayerManagerRegressionTest.TargetingTracksEnemyDirectionAcrossAllQuadrants .................   Passed    0.01 sec
+        Start 212: PlayerManagerRegressionTest.TargetingSelectsNearestLivingEnemyAndRetargets
+212/252 Test #212: PlayerManagerRegressionTest.TargetingSelectsNearestLivingEnemyAndRetargets ..................   Passed    0.01 sec
+        Start 213: PlayerManagerRegressionTest.TargetingIncludesOtherPlayerOnlyInVersusMode
+213/252 Test #213: PlayerManagerRegressionTest.TargetingIncludesOtherPlayerOnlyInVersusMode ....................   Passed    0.01 sec
+        Start 214: GeometryAssetTest.EmptyCopiesFailExplicitlyWithoutAGraphicsContext
+214/252 Test #214: GeometryAssetTest.EmptyCopiesFailExplicitlyWithoutAGraphicsContext ..........................   Passed    0.01 sec
+        Start 215: RendererResourceCatalogueTest.RepeatedGeometryLookupReturnsSameResource
+215/252 Test #215: RendererResourceCatalogueTest.RepeatedGeometryLookupReturnsSameResource .....................   Passed    0.01 sec
+        Start 216: RendererResourceCatalogueTest.UnknownTypedLookupsFailExplicitly
+216/252 Test #216: RendererResourceCatalogueTest.UnknownTypedLookupsFailExplicitly .............................   Passed    0.01 sec
+        Start 217: ViewportManagerTest.SinglePlayerUsesEntireFramebuffer
+217/252 Test #217: ViewportManagerTest.SinglePlayerUsesEntireFramebuffer .......................................   Passed    0.01 sec
+        Start 218: ViewportManagerTest.TwoPlayersUseNonOverlappingHorizontalHalves
+218/252 Test #218: ViewportManagerTest.TwoPlayersUseNonOverlappingHorizontalHalves .............................   Passed    0.01 sec
+        Start 219: ViewportManagerTest.CoopAndVersusSharePlayerIndexLayout
+219/252 Test #219: ViewportManagerTest.CoopAndVersusSharePlayerIndexLayout .....................................   Passed    0.01 sec
+        Start 220: ViewportManagerTest.ResizingSplitScreenCoversEveryDrawablePixel
+220/252 Test #220: ViewportManagerTest.ResizingSplitScreenCoversEveryDrawablePixel .............................   Passed    0.01 sec
+        Start 221: ViewportManagerTest.EmptyViewsKeepPlayerIndicesUntilRestored
+221/252 Test #221: ViewportManagerTest.EmptyViewsKeepPlayerIndicesUntilRestored ................................   Passed    0.01 sec
+        Start 222: VideoStartupTest.LoadsTextureFunctionsBeforeUpload
+222/252 Test #222: VideoStartupTest.LoadsTextureFunctionsBeforeUpload ..........................................   Passed    0.63 sec
+        Start 223: VideoStartupTest.RefreshesDrawablePixelsAfterWindowResize
+223/252 Test #223: VideoStartupTest.RefreshesDrawablePixelsAfterWindowResize ...................................   Passed    0.72 sec
+        Start 224: VideoStartupTest.CountsSubmittedDrawsAndTriangles
+224/252 Test #224: VideoStartupTest.CountsSubmittedDrawsAndTriangles ...........................................   Passed    1.28 sec
+        Start 225: VideoStartupTest.GlbModelCatalogueUploadsAndReinitializes
+225/252 Test #225: VideoStartupTest.GlbModelCatalogueUploadsAndReinitializes ...................................   Passed    1.09 sec
+        Start 226: VideoStartupTest.EnemyPassUsesGlbWindingAndRestoresFollowingPassState
+226/252 Test #226: VideoStartupTest.EnemyPassUsesGlbWindingAndRestoresFollowingPassState .......................   Passed    0.72 sec
+        Start 227: CoreRendererTest.DrawsVisiblePixelsAfterVertexArrayBindingChanges
+227/252 Test #227: CoreRendererTest.DrawsVisiblePixelsAfterVertexArrayBindingChanges ...........................   Passed    0.11 sec
+        Start 228: CoreRendererTest.ModernSharedRenderStateAvoidsFixedFunctionCalls
+228/252 Test #228: CoreRendererTest.ModernSharedRenderStateAvoidsFixedFunctionCalls ............................   Passed    0.19 sec
+        Start 229: CoreRendererTest.GeometryAssetAliasesShareReplacementAndSurviveOwnerReset
+229/252 Test #229: CoreRendererTest.GeometryAssetAliasesShareReplacementAndSurviveOwnerReset ...................   Passed    0.31 sec
+        Start 230: CoreRendererTest.ModernGraphicsStartupFramesAndRecreationAvoidFixedFunctionCalls
+230/252 Test #230: CoreRendererTest.ModernGraphicsStartupFramesAndRecreationAvoidFixedFunctionCalls ............   Passed    0.46 sec
+        Start 231: FrameRates/TankJumpTest.FullEnergyLandsOnTwoBlockLedge/30
+231/252 Test #231: FrameRates/TankJumpTest.FullEnergyLandsOnTwoBlockLedge/30 ...................................   Passed    0.03 sec
+        Start 232: FrameRates/TankJumpTest.FullEnergyLandsOnTwoBlockLedge/60
+232/252 Test #232: FrameRates/TankJumpTest.FullEnergyLandsOnTwoBlockLedge/60 ...................................   Passed    0.03 sec
+        Start 233: FrameRates/TankJumpTest.FullEnergyLandsOnTwoBlockLedge/144
+233/252 Test #233: FrameRates/TankJumpTest.FullEnergyLandsOnTwoBlockLedge/144 ..................................   Passed    0.02 sec
+        Start 234: FrameRates/TankJumpTest.FullEnergyLandsOnTwoBlockLedge/240
+234/252 Test #234: FrameRates/TankJumpTest.FullEnergyLandsOnTwoBlockLedge/240 ..................................   Passed    0.01 sec
+        Start 235: FrameRates/TankJumpTest.TapStaysBelowTwoBlocks/30
+235/252 Test #235: FrameRates/TankJumpTest.TapStaysBelowTwoBlocks/30 ...........................................   Passed    0.02 sec
+        Start 236: FrameRates/TankJumpTest.TapStaysBelowTwoBlocks/60
+236/252 Test #236: FrameRates/TankJumpTest.TapStaysBelowTwoBlocks/60 ...........................................   Passed    0.01 sec
+        Start 237: FrameRates/TankJumpTest.TapStaysBelowTwoBlocks/144
+237/252 Test #237: FrameRates/TankJumpTest.TapStaysBelowTwoBlocks/144 ..........................................   Passed    0.01 sec
+        Start 238: FrameRates/TankJumpTest.TapStaysBelowTwoBlocks/240
+238/252 Test #238: FrameRates/TankJumpTest.TapStaysBelowTwoBlocks/240 ..........................................   Passed    0.01 sec
+        Start 239: FrameRates/TankJumpTest.LastEnergyProvidesProportionalThrustWithoutGoingNegative/30
+239/252 Test #239: FrameRates/TankJumpTest.LastEnergyProvidesProportionalThrustWithoutGoingNegative/30 .........   Passed    0.01 sec
+        Start 240: FrameRates/TankJumpTest.LastEnergyProvidesProportionalThrustWithoutGoingNegative/60
+240/252 Test #240: FrameRates/TankJumpTest.LastEnergyProvidesProportionalThrustWithoutGoingNegative/60 .........   Passed    0.01 sec
+        Start 241: FrameRates/TankJumpTest.LastEnergyProvidesProportionalThrustWithoutGoingNegative/144
+241/252 Test #241: FrameRates/TankJumpTest.LastEnergyProvidesProportionalThrustWithoutGoingNegative/144 ........   Passed    0.01 sec
+        Start 242: FrameRates/TankJumpTest.LastEnergyProvidesProportionalThrustWithoutGoingNegative/240
+242/252 Test #242: FrameRates/TankJumpTest.LastEnergyProvidesProportionalThrustWithoutGoingNegative/240 ........   Passed    0.01 sec
+        Start 243: FrameRates/TankJumpTest.RegeneratedEnergyIsFullyConsumedByNextJump/30
+243/252 Test #243: FrameRates/TankJumpTest.RegeneratedEnergyIsFullyConsumedByNextJump/30 .......................   Passed    0.01 sec
+        Start 244: FrameRates/TankJumpTest.RegeneratedEnergyIsFullyConsumedByNextJump/60
+244/252 Test #244: FrameRates/TankJumpTest.RegeneratedEnergyIsFullyConsumedByNextJump/60 .......................   Passed    0.01 sec
+        Start 245: FrameRates/TankJumpTest.RegeneratedEnergyIsFullyConsumedByNextJump/144
+245/252 Test #245: FrameRates/TankJumpTest.RegeneratedEnergyIsFullyConsumedByNextJump/144 ......................   Passed    0.01 sec
+        Start 246: FrameRates/TankJumpTest.RegeneratedEnergyIsFullyConsumedByNextJump/240
+246/252 Test #246: FrameRates/TankJumpTest.RegeneratedEnergyIsFullyConsumedByNextJump/240 ......................   Passed    0.01 sec
+        Start 247: GraphicsPolicy.Default
+247/252 Test #247: GraphicsPolicy.Default ......................................................................   Passed    0.02 sec
+        Start 248: GraphicsPolicy.ExplicitModern
+248/252 Test #248: GraphicsPolicy.ExplicitModern ...............................................................   Passed    0.02 sec
+        Start 249: GraphicsPolicy.LegacyOverrideIgnored
+249/252 Test #249: GraphicsPolicy.LegacyOverrideIgnored ........................................................   Passed    0.03 sec
+        Start 250: GraphicsPolicy.EmptyOverride
+250/252 Test #250: GraphicsPolicy.EmptyOverride ................................................................   Passed    0.03 sec
+        Start 251: GraphicsPolicy.UnknownOverride
+251/252 Test #251: GraphicsPolicy.UnknownOverride ..............................................................   Passed    0.02 sec
+        Start 252: GameplayConfiguration.CommandLine
+252/252 Test #252: GameplayConfiguration.CommandLine ...........................................................   Passed    0.95 sec
+
+100% tests passed, 0 tests failed out of 252
+
+Total Test time (real) =  12.28 sec

@@ -25,7 +25,7 @@ paths do not consume them. Gameplay retains control of colors.
 
 For GSM files, Python expands triangle indices and bakes the item's face-normal
 extrusion, rounding multiply/add separately to float32 to match production.
-The helper calls the actual GSM geometry builders as an independent comparison.
+The helper calls the preserved offline GSM geometry builders as an independent comparison.
 It is invoked only after validation; do not use the legacy helper directly with
 untrusted GSM files. Enemy assets come from the offline-only `LegacyEnemyGeometry` snapshot moved
 from the production builders in Phase 5. See [snapshot provenance](legacy/README.md).
@@ -46,9 +46,9 @@ materials, textures, animation, compression, or custom extensions are required.
 Local origins, units, positions, and UVs are unchanged. Keep current part
 transforms when loading these assets; do not automatically center or unitize.
 
-- player-body.glb: runtime/nowbody.gsm, 304 triangles.
-- player-turret.glb: runtime/nowturret.gsm, 148 triangles.
-- item.glb: runtime/body.gsm, 80 triangles; extrusion 0.01 already baked.
+- player-body.glb: legacy/nowbody.gsm, 304 triangles.
+- player-turret.glb: legacy/nowturret.gsm, 148 triangles.
+- item.glb: legacy/body.gsm, 80 triangles; extrusion 0.01 already baked.
 - enemy-body.glb: CreateEnemyBody, 12 triangles.
 - enemy-barrel.glb: CreateEnemyBarrel, 12 triangles.
 - enemy-turret.glb: CreateEnemyTurret, 8 triangles.
@@ -76,7 +76,35 @@ switches enemy consumers to GLB with CCW winding; see the
 [enemy integration evidence](../../documentation/glb-migration-phase-5.md).
 The three enemy builders now live exclusively in `legacy/` for regeneration;
 their manifest source paths/hashes changed, while all GLB bytes are unchanged.
-During Phase 6, retire the GSM-dependent oracle with the legacy loader, or
-preserve an explicit offline snapshot if historical regeneration is still needed.
-The GLBs and source hashes remain the
-migration artifacts, not a requirement to keep legacy code in the game.
+Phase 6 moves the three GSM inputs and the minimal reference reader/builders
+into `legacy/`. The game and runtime tests have no legacy loader dependency.
+All six GLB files remain byte-identical; only manifest provenance paths changed.
+
+## Replacing a model
+
+Export each part separately to binary glTF 2.0 using the contract above and the
+[validated loader subset](../../documentation/glb-migration-phase-3.md).
+Bake transforms into positions; omit even explicit identity node transforms.
+Keep the existing origin, scale, UVs and part boundaries. Emit exactly POSITION,
+NORMAL and TEXCOORD_0 as float32, with finite values and nonzero unit normals.
+Use a single triangle primitive with no material, colors, hierarchy, animation,
+compression, or extensions. The runtime also accepts packed unsigned indices.
+Preserve the winding expected by each production renderer; verify culling in
+both native and browser views. Colors and textures remain gameplay-controlled.
+
+Put replacements under the existing six names in `runtime/models/`. Record
+source provenance and output hashes in `manifest.json`; rebuild the browser so
+its preloaded assets are refreshed. Run the pinned validator above, then:
+
+```sh
+cmake --build build --parallel 4
+TANKGAME_TEST_GL=1 SDL_AUDIODRIVER=dummy ctest --test-dir build --output-on-failure
+cmake --build build-browser --parallel 4
+```
+
+Compare native/browser player rotations, pickups, overlays and enemy types
+using the Phase 4/5 fixtures. A format-valid GLB can still violate the narrower
+runtime contract or change appearance. The offline comparison tests deliberately
+require equivalence with the historical artwork; intentional art replacements
+need reviewed reference/test/provenance updates. Running `export_models.py`
+regenerates the historical assets and would overwrite replacements.

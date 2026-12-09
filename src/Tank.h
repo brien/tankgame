@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Entity.h"
-#include "igtl_qmesh.h"
 #include "gameplay/GameplayDefinitions.h"
 #include "Color.h"
 #include "TankIdentity.h"

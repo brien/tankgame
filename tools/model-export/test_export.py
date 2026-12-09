@@ -36,7 +36,7 @@ def decode(path):
 
 class InvalidGSM(unittest.TestCase):
     def setUp(self):
-        self.data = (ROOT/'runtime/body.gsm').read_bytes()
+        self.data = (ROOT/'tools/model-export/legacy/body.gsm').read_bytes()
 
     def test_bad_header(self):
         with self.assertRaises(ValueError): exporter.read_gsm(b'BAD'+self.data[3:])

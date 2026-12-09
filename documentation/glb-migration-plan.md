@@ -7,7 +7,10 @@ and rendering smoke checks.
 Phase 4 complete: player/item GLB integration, native/browser reference comparisons
 and no-GSM runtime checks.
 Phase 5 complete: enemy GLB integration, winding/state migration, runtime builder
-removal and native/browser reference comparisons. Phase 6 not started.
+removal and native/browser reference comparisons.
+Phase 6 complete: runtime legacy loader/helpers/assets and unused geometry
+removed, offline provenance preserved, native/browser builds and visual checks
+passed. All six implementation phases are complete for local Linux/Chromium.
 See phase evidence for coverage limits.
 
 ## Objective and scope
@@ -101,6 +104,8 @@ Phase 5 results: [enemy integration and visual comparison evidence](glb-migratio
 
 Gate: source/packaging audits find no runtime GSM/OBJ paths or hardcoded tank
 artwork; relevant tests and desktop/browser visual checks pass.
+
+Phase 6 results: [cleanup and validation evidence](glb-migration-phase-6.md).
 
 ## Session handoff
 

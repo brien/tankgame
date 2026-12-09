@@ -10,9 +10,7 @@
 
 enum class GeometryResource {
     TerrainCube, Bullet, TankBody, TankTurret, Item,
-    HorizontalQuad, HorizontalOutline, TankBodyExtruded,
-    TankTurretExtruded, TankBodyEdges,
-    TankTurretEdges, EnemyBody, EnemyBarrel, EnemyTurret, DebugLine, UIQuad, UIOutline
+    HorizontalQuad, HorizontalOutline, EnemyBody, EnemyBarrel, EnemyTurret, DebugLine, UIQuad, UIOutline
 };
 
 enum class MaterialResource { RingOverlay, StarOverlay };
@@ -89,12 +87,6 @@ private:
     GeometryAsset itemGeometry;
     GeometryAsset horizontalQuad;
     GeometryAsset horizontalOutline;
-    
-    // Unused legacy catalogue entries retained until Phase 6 cleanup.
-    GeometryAsset bodyExtruded;
-    GeometryAsset turretExtruded;
-    GeometryAsset bodyEdges;
-    GeometryAsset turretEdges;
     
     GeometryAsset uiQuad;
     GeometryAsset uiOutline;

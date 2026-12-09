@@ -1,7 +1,7 @@
 // Offline oracle: GSM geometry plus preserved pre-migration enemy builders.
 #include "Geometry.h"
 #include "legacy/EnemyGeometry.h"
-#include "igtl_qmesh.h"
+#include "legacy/GsmGeometry.h"
 #include <cstdio>
 #include <iomanip>
 #include <iostream>
@@ -29,7 +29,7 @@ int main(int argc, char** argv) {
         // Caller validates the GSM files before invoking this legacy reader.
         FILE* file = std::fopen((std::string(argv[1])+"/"+files[i]).c_str(), "rb");
         if (!file) return 2;
-        igtl_QGLMesh mesh;
+        LegacyGsmMesh mesh;
         const bool ok = mesh.LoadGSM(file); std::fclose(file);
         if (!ok) return 3;
         if (i) std::cout << ',';

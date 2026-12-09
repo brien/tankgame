@@ -56,6 +56,18 @@ renderer has been retired; `TANKGAME_RENDERER` overrides (including
 `compatibility`) are ignored. Linux/Windows retain OpenGL 2.1/GLSL 1.20,
 macOS uses OpenGL 3.2 core/GLSL 1.50, and the browser uses WebGL 1.
 
+## Model assets
+
+Player parts, enemy parts and pickups load from the six GLB files in
+`runtime/models/`. The focused cgltf parser is vendored; Assimp is not required.
+Missing or invalid models fail resource initialization with a filename in the
+log. Browser builds preload these same assets.
+
+See the [export and validation guide](tools/model-export/README.md) for the
+supported subset, replacement workflow and reproducible historical exports.
+Legacy GSM inputs and reference builders are isolated under the offline tools;
+they are not runtime assets or game dependencies.
+
 ## Configuration files
 
 Editable configuration files are in `runtime`:

@@ -35,7 +35,9 @@
       "reversed_winding": false,
       "sha256": "d48c9fcb5ecd7c61cb2a34fa857c044f2ca7eeb3991936d440b595891bfec573",
       "source_sha256": {
-        "runtime/body.gsm": "c53935106db4a90b75e435cb4ca9cb97f492dcef2ae063d8e9605e044ba77b33"
+        "tools/model-export/legacy/GsmGeometry.cpp": "19bbcb888c3dd6138366b28560d40f1d5383186679c86e073f55d6d7dfd5671d",
+        "tools/model-export/legacy/GsmGeometry.h": "ad881034c75af3297d1daf7556fb19f439f97bb43e45d1f9a18f3cc650404998",
+        "tools/model-export/legacy/body.gsm": "c53935106db4a90b75e435cb4ca9cb97f492dcef2ae063d8e9605e044ba77b33"
       },
       "triangles": 80
     },
@@ -44,7 +46,9 @@
       "reversed_winding": false,
       "sha256": "7e61066fa705dcbccc273697fa916e077e80e0a70107b08a47213fcc6c7fcf03",
       "source_sha256": {
-        "runtime/nowbody.gsm": "69d297cef84f590a4c01d670bda761a938529e191e30c9915cf42b1a04ce8311"
+        "tools/model-export/legacy/GsmGeometry.cpp": "19bbcb888c3dd6138366b28560d40f1d5383186679c86e073f55d6d7dfd5671d",
+        "tools/model-export/legacy/GsmGeometry.h": "ad881034c75af3297d1daf7556fb19f439f97bb43e45d1f9a18f3cc650404998",
+        "tools/model-export/legacy/nowbody.gsm": "69d297cef84f590a4c01d670bda761a938529e191e30c9915cf42b1a04ce8311"
       },
       "triangles": 304
     },
@@ -53,7 +57,9 @@
       "reversed_winding": false,
       "sha256": "1613694d2ba20fb995102d1a4705d263953816b9855776a0d99cf302617bc07a",
       "source_sha256": {
-        "runtime/nowturret.gsm": "4925b01d0d1c8f35bf83da8b04ff203078da89cb28a6b655c906f18161509205"
+        "tools/model-export/legacy/GsmGeometry.cpp": "19bbcb888c3dd6138366b28560d40f1d5383186679c86e073f55d6d7dfd5671d",
+        "tools/model-export/legacy/GsmGeometry.h": "ad881034c75af3297d1daf7556fb19f439f97bb43e45d1f9a18f3cc650404998",
+        "tools/model-export/legacy/nowturret.gsm": "4925b01d0d1c8f35bf83da8b04ff203078da89cb28a6b655c906f18161509205"
       },
       "triangles": 148
     }
