@@ -1,7 +1,8 @@
 # GLB model migration plan
 
 Status: Phase 1 complete (local Linux native comparison and browser smoke checks).
-Phases 2–6 not started. See the Phase 1 evidence for coverage limits.
+Phase 2 complete: six validated GLB assets and reproducible offline exporter.
+Phases 3–6 not started. See phase evidence for coverage limits.
 
 ## Objective and scope
 
@@ -43,6 +44,10 @@ solely because compilation succeeds.
 
 Gate: GLBs pass format validation; compare rendered positions, normals, UVs,
 and topology against source geometry with suitable floating-point tolerance.
+
+Phase 2 results: [export evidence and integration conventions](glb-migration-phase-2.md).
+Enemy triangles are now CCW; normals are normalized. These documented standard
+format conversions preserve geometry and shading directions.
 
 ## Phase 3 — Introduce the GLB loader
 

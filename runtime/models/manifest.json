@@ -1,0 +1,62 @@
+{
+  "assets": {
+    "enemy-barrel.glb": {
+      "baked_extrusion": 0,
+      "reversed_winding": true,
+      "sha256": "e053c086c1b112eee36db8e3145462e9b3741bcab19354ed0724a97d88d3f743",
+      "source_sha256": {
+        "src/Geometry.cpp": "0502b3274582a288f46a9cc09377f0a868c4ec5608e590bf3cb6f6bb40d1af9b",
+        "src/Geometry.h": "49ff73bc3d76f0a1b4b00c467e5610528f6df3c6850641e4bb00f1fde0fd898a"
+      },
+      "triangles": 12
+    },
+    "enemy-body.glb": {
+      "baked_extrusion": 0,
+      "reversed_winding": true,
+      "sha256": "81ce332205d57a05b19ccf03390c29a5966b006d8ec4e0be3389cff7f7fee4d6",
+      "source_sha256": {
+        "src/Geometry.cpp": "0502b3274582a288f46a9cc09377f0a868c4ec5608e590bf3cb6f6bb40d1af9b",
+        "src/Geometry.h": "49ff73bc3d76f0a1b4b00c467e5610528f6df3c6850641e4bb00f1fde0fd898a"
+      },
+      "triangles": 12
+    },
+    "enemy-turret.glb": {
+      "baked_extrusion": 0,
+      "reversed_winding": true,
+      "sha256": "19b1f8b9ef9217ac1444e3174c84a62e4e6abe03ea0e91cbb3c6eeed9d29d332",
+      "source_sha256": {
+        "src/Geometry.cpp": "0502b3274582a288f46a9cc09377f0a868c4ec5608e590bf3cb6f6bb40d1af9b",
+        "src/Geometry.h": "49ff73bc3d76f0a1b4b00c467e5610528f6df3c6850641e4bb00f1fde0fd898a"
+      },
+      "triangles": 8
+    },
+    "item.glb": {
+      "baked_extrusion": 0.01,
+      "reversed_winding": false,
+      "sha256": "d48c9fcb5ecd7c61cb2a34fa857c044f2ca7eeb3991936d440b595891bfec573",
+      "source_sha256": {
+        "runtime/body.gsm": "c53935106db4a90b75e435cb4ca9cb97f492dcef2ae063d8e9605e044ba77b33"
+      },
+      "triangles": 80
+    },
+    "player-body.glb": {
+      "baked_extrusion": 0,
+      "reversed_winding": false,
+      "sha256": "7e61066fa705dcbccc273697fa916e077e80e0a70107b08a47213fcc6c7fcf03",
+      "source_sha256": {
+        "runtime/nowbody.gsm": "69d297cef84f590a4c01d670bda761a938529e191e30c9915cf42b1a04ce8311"
+      },
+      "triangles": 304
+    },
+    "player-turret.glb": {
+      "baked_extrusion": 0,
+      "reversed_winding": false,
+      "sha256": "1613694d2ba20fb995102d1a4705d263953816b9855776a0d99cf302617bc07a",
+      "source_sha256": {
+        "runtime/nowturret.gsm": "4925b01d0d1c8f35bf83da8b04ff203078da89cb28a6b655c906f18161509205"
+      },
+      "triangles": 148
+    }
+  },
+  "conventions": "Identity nodes, original local units/origins, CCW triangles, unit normals, unchanged UVs; no materials."
+}
