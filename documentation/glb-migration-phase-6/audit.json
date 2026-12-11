@@ -1,0 +1,27 @@
+{
+  "baseline": "0daa2db458bc4617067d22a9fd4ea4a1e2bd28b5",
+  "runtime_source_hits": [],
+  "runtime_legacy_assets": [],
+  "ignored_local_legacy_assets": [
+    "runtime/body.obj",
+    "runtime/cannon.obj",
+    "runtime/converted_body.obj",
+    "runtime/converted_nowbody.obj",
+    "runtime/converted_nowbody_testsave.obj",
+    "runtime/converted_nowturret.obj",
+    "runtime/nowbody.obj"
+  ],
+  "legacy_symbols": false,
+  "offline_linkage": false,
+  "browser_legacy_preloads": false,
+  "snapshot_methods_unchanged": true,
+  "original_source_hashes_verified": true,
+  "unchanged_glb_sha256": {
+    "enemy-barrel.glb": "e053c086c1b112eee36db8e3145462e9b3741bcab19354ed0724a97d88d3f743",
+    "enemy-body.glb": "81ce332205d57a05b19ccf03390c29a5966b006d8ec4e0be3389cff7f7fee4d6",
+    "enemy-turret.glb": "19b1f8b9ef9217ac1444e3174c84a62e4e6abe03ea0e91cbb3c6eeed9d29d332",
+    "item.glb": "d48c9fcb5ecd7c61cb2a34fa857c044f2ca7eeb3991936d440b595891bfec573",
+    "player-body.glb": "7e61066fa705dcbccc273697fa916e077e80e0a70107b08a47213fcc6c7fcf03",
+    "player-turret.glb": "1613694d2ba20fb995102d1a4705d263953816b9855776a0d99cf302617bc07a"
+  }
+}

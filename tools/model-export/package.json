@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Offline validation only; not a game dependency",
+  "scripts": {"validate": "node validate.cjs"},
+  "devDependencies": {"gltf-validator": "2.0.0-dev.3.10"}
+}

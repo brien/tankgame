@@ -1,0 +1,12 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "gsmFiles": [],
+  "logs": [
+    "VideoTask::Start: graphics context ready at 1280x788.",
+    "[.WebGL-0x1b9c003b5800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x1b9c003b5800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x1b9c003b5800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x1b9c003b5800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ]
+}

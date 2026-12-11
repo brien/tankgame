@@ -10,7 +10,7 @@
 
 ## Build, Test, and Development Commands
 - Configure: `cmake -S . -B build`
-  - Generates build files and finds SDL2/OpenGL/assimp dependencies.
+  - Generates build files and finds SDL2/OpenGL dependencies (the focused GLB loader is vendored).
 - Build: `cmake --build build -j`
   - Builds game and test binaries.
 - Run game (Linux): `./runtime/tankgame-linux`

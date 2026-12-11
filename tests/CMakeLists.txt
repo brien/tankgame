@@ -30,6 +30,7 @@ add_executable(tankgame_tests
     test_effect_renderer.cpp
     test_modern_effect_rendering.cpp
     test_event_lifecycle.cpp
+    test_glb_loader.cpp
     test_geometry.cpp
     test_geometry_buffer.cpp
     test_graphics_capabilities.cpp

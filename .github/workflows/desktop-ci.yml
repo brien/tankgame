@@ -38,6 +38,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: msys2/setup-msys2@v2
+        # CMake fetches the pinned nlohmann/json release when it is not installed.
+        # Do not require its optional MSYS2 package during toolchain setup.
         with:
           msystem: MINGW64
           update: true
@@ -48,7 +50,6 @@ jobs:
             mingw-w64-x86_64-SDL2
             mingw-w64-x86_64-SDL2_mixer
             mingw-w64-x86_64-SDL2_ttf
-            mingw-w64-x86_64-nlohmann-json
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON
       - name: Build application and tests

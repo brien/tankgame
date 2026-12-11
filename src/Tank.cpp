@@ -11,6 +11,7 @@
 #endif
 
 #include "Tank.h"
+#include "math.h"
 
 #include <algorithm>
 #include <cmath>

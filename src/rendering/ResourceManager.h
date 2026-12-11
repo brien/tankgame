@@ -3,17 +3,14 @@
 #include "IRenderer.h"
 #include "GeometryAsset.h"
 #include "../TextureHandler.h"
-#include "../igtl_qmesh.h"
 #include "ModernRenderer.h"
 #include "TerrainGeometry.h"
 #include "FontAtlas.h"
 #include <stdexcept>
 
 enum class GeometryResource {
-    TerrainCube, Bullet, TankBody, TankTurret, TankCannon, Item,
-    HorizontalQuad, HorizontalOutline, TankBodyExtruded,
-    TankTurretExtruded, TankCannonExtruded, TankBodyEdges,
-    TankTurretEdges, TankCannonEdges, EnemyBody, EnemyBarrel, EnemyTurret, DebugLine, UIQuad, UIOutline
+    TerrainCube, Bullet, TankBody, TankTurret, Item,
+    HorizontalQuad, HorizontalOutline, EnemyBody, EnemyBarrel, EnemyTurret, DebugLine, UIQuad, UIOutline
 };
 
 enum class MaterialResource { RingOverlay, StarOverlay };
@@ -87,18 +84,9 @@ private:
     GeometryAsset bulletGeometry;
     GeometryAsset bodyGeometry;
     GeometryAsset turretGeometry;
-    GeometryAsset cannonGeometry;
     GeometryAsset itemGeometry;
     GeometryAsset horizontalQuad;
     GeometryAsset horizontalOutline;
-    
-    // Extended geometry resources for different tank types
-    GeometryAsset bodyExtruded;
-    GeometryAsset turretExtruded;
-    GeometryAsset cannonExtruded;
-    GeometryAsset bodyEdges;
-    GeometryAsset turretEdges;
-    GeometryAsset cannonEdges;
     
     GeometryAsset uiQuad;
     GeometryAsset uiOutline;
@@ -112,11 +100,13 @@ private:
     BasicMaterial ringMaterial;
     BasicMaterial starMaterial;
     
-    // Mesh data (moved from GraphicsTask private members)
-    igtl_QGLMesh bodyMesh;
-    igtl_QGLMesh turretMesh;
-    igtl_QGLMesh cannonMesh;
-    igtl_QGLMesh itemMesh;
+    // Validated CPU geometry loaded from GLB before GPU upload.
+    Geometry bodyMesh;
+    Geometry turretMesh;
+    Geometry itemMesh;
+    Geometry enemyBodyMesh;
+    Geometry enemyBarrelMesh;
+    Geometry enemyTurretMesh;
     
     // Initialization state tracking
     bool isInitialized;
@@ -135,9 +125,6 @@ private:
     void BuildTankGeometry();
     void BuildItemGeometry();
     void BuildQuadGeometry();
-    
-    // Mesh processing methods (moved from GraphicsTask)
-    void PrepareMesh(igtl_QGLMesh& mesh, const char* fileName);
     
     // Cleanup methods
     void CleanupGeometry();

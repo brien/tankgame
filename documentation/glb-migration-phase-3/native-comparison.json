@@ -1,0 +1,22 @@
+[
+  {
+    "frame": 0,
+    "identical": true,
+    "sha256": "70ade48b32e964ff2548659f2bab3d288102252b8f2505ffe40e517178ea0675"
+  },
+  {
+    "frame": 1,
+    "identical": true,
+    "sha256": "80d6accd1fa5321f6db94dd20b2497385a8fb13422716d9ac6355b60d53c1b48"
+  },
+  {
+    "frame": 2,
+    "identical": true,
+    "sha256": "5ad347347c2d3c499d091ea599d2bcfc98f6cd8915d17fb41c2a6443227e385c"
+  },
+  {
+    "frame": 3,
+    "identical": true,
+    "sha256": "70ade48b32e964ff2548659f2bab3d288102252b8f2505ffe40e517178ea0675"
+  }
+]

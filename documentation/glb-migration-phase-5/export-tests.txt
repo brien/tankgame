@@ -1,0 +1,12 @@
+test_deterministic_export (test_export.ExportedAssets.test_deterministic_export) ... ok
+test_geometry_against_sources_and_manifest (test_export.ExportedAssets.test_geometry_against_sources_and_manifest) ... ok
+test_bad_header (test_export.InvalidGSM.test_bad_header) ... ok
+test_invalid_triangle_and_edge_indices (test_export.InvalidGSM.test_invalid_triangle_and_edge_indices) ... ok
+test_known_triangle_extrusion_and_optional_edges (test_export.InvalidGSM.test_known_triangle_extrusion_and_optional_edges) ... ok
+test_nonfinite_and_trailing_data (test_export.InvalidGSM.test_nonfinite_and_trailing_data) ... ok
+test_truncation_and_excessive_count (test_export.InvalidGSM.test_truncation_and_excessive_count) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 4.394s
+
+OK

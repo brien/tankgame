@@ -2,6 +2,7 @@
 #include "RenderContext.h"
 #include "GpuTexture.h"
 #include "../Logger.h"
+#include "../GlbLoader.h"
 ResourceManager::ResourceManager() 
     : isInitialized(false)
     , geometryReady(false)
@@ -79,15 +80,18 @@ bool ResourceManager::InitializeTextures() {
 
 bool ResourceManager::InitializeMeshes() {
     try {
-        // Load mesh files (moved from GraphicsTask)
-        PrepareMesh(bodyMesh, "nowbody.gsm");
-        PrepareMesh(turretMesh, "nowturret.gsm");
-        PrepareMesh(cannonMesh, "cannon.gsm");
-        PrepareMesh(itemMesh, "body.gsm");
+        // Preserve model-local coordinates and gameplay-controlled materials.
+        bodyMesh = GlbLoader::Load("models/player-body.glb");
+        turretMesh = GlbLoader::Load("models/player-turret.glb");
+        itemMesh = GlbLoader::Load("models/item.glb");
+        enemyBodyMesh = GlbLoader::Load("models/enemy-body.glb");
+        enemyBarrelMesh = GlbLoader::Load("models/enemy-barrel.glb");
+        enemyTurretMesh = GlbLoader::Load("models/enemy-turret.glb");
         
         meshesLoaded = true;
-    } catch (...) {
-        meshesLoaded = false;
+    } catch (const std::exception& error) {
+        Logger::Get().Write("Model initialization failed: %s\n", error.what());
+        CleanupMeshes();
     }
     
     return meshesLoaded;
@@ -130,43 +134,20 @@ void ResourceManager::BuildBulletGeometry() {
 }
 
 void ResourceManager::BuildTankGeometry() {
-    // Enemy geometry is the compatibility renderer's fixed mesh for all types.
-    enemyBody.SetGeometry(SimpleGeometry::CreateEnemyBody());
-    enemyBarrel.SetGeometry(SimpleGeometry::CreateEnemyBarrel());
-    enemyTurret.SetGeometry(SimpleGeometry::CreateEnemyTurret());
-
-    // Build tank body geometry resources using loaded meshes
     if (meshesLoaded) {
-        // bodyExtruded - enhanced body
-        bodyExtruded.SetGeometry(bodyMesh.CreateTriangleExtrudedGeometry(.01f));
-        
-        // turretExtruded - enhanced turret
-        turretExtruded.SetGeometry(turretMesh.CreateTriangleExtrudedGeometry(.01f));
-        
-        // cannonExtruded - enhanced cannon
-        cannonExtruded.SetGeometry(cannonMesh.CreateTriangleExtrudedGeometry(.01f));
-        
-        // Standard body, turret, cannon geometry (simplified versions)
-        bodyGeometry.SetGeometry(bodyMesh.CreateTriangleGeometry());
-        
-        turretGeometry.SetGeometry(turretMesh.CreateTriangleGeometry());
-        
-        cannonGeometry.SetGeometry(cannonMesh.CreateTriangleGeometry());
-        
-        // Extended variants (bodyEdges, turretEdges, cannonEdges)
-        bodyEdges.SetGeometry(bodyMesh.CreateEdgeExtrudedGeometry(.01f));
-        
-        turretEdges.SetGeometry(turretMesh.CreateEdgeExtrudedGeometry(.01f));
-        
-        cannonEdges.SetGeometry(cannonMesh.CreateEdgeExtrudedGeometry(.01f));
+        // All enemy types share these GLBs; gameplay supplies part colors/poses.
+        enemyBody.SetGeometry(enemyBodyMesh);
+        enemyBarrel.SetGeometry(enemyBarrelMesh);
+        enemyTurret.SetGeometry(enemyTurretMesh);
+        bodyGeometry.SetGeometry(bodyMesh);
+        turretGeometry.SetGeometry(turretMesh);
     }
 }
 
 void ResourceManager::BuildItemGeometry() {
     if (meshesLoaded) {
-        itemGeometry.SetGeometry(itemMesh.CreateTriangleExtrudedGeometry(.01f));
-    } else {
-        itemGeometry.SetGeometry(SimpleGeometry::CreateItemFallback());
+        // The exporter already baked the legacy 0.01 face-normal extrusion.
+        itemGeometry.SetGeometry(itemMesh);
     }
 }
 
@@ -179,26 +160,14 @@ void ResourceManager::BuildQuadGeometry() {
         0.5f, PrimitiveTopology::LINE_LOOP));
 }
 
-void ResourceManager::PrepareMesh(igtl_QGLMesh& mesh, const char* fileName) {
-    FILE* input = fopen(fileName, "rb");
-    if (!input)
-        throw std::runtime_error(std::string("cannot open mesh: ") + fileName);
-    const bool loaded = mesh.LoadGSM(input);
-    fclose(input);
-    if (!loaded)
-        throw std::runtime_error(std::string("cannot decode mesh: ") + fileName);
-}
-
 void ResourceManager::CleanupGeometry() {
     // Release VBOs before the shared program while the context is current.
     // Replace entries so subsequent initialization starts with empty resources.
     terrainDraws = TerrainDrawBatches{};
     terrainGeometry.Clear();
     terrainCube = GeometryAsset{}; bulletGeometry = GeometryAsset{};
-    bodyGeometry = GeometryAsset{}; turretGeometry = GeometryAsset{}; cannonGeometry = GeometryAsset{}; itemGeometry = GeometryAsset{};
+    bodyGeometry = GeometryAsset{}; turretGeometry = GeometryAsset{}; itemGeometry = GeometryAsset{};
     horizontalQuad = GeometryAsset{}; horizontalOutline = GeometryAsset{};
-    bodyExtruded = GeometryAsset{}; turretExtruded = GeometryAsset{}; cannonExtruded = GeometryAsset{};
-    bodyEdges = GeometryAsset{}; turretEdges = GeometryAsset{}; cannonEdges = GeometryAsset{};
     uiQuad = GeometryAsset{}; uiOutline = GeometryAsset{};
     debugLine = GeometryAsset{};
     enemyBody = GeometryAsset{}; enemyBarrel = GeometryAsset{}; enemyTurret = GeometryAsset{};
@@ -212,7 +181,12 @@ void ResourceManager::CleanupTextures() {
 }
 
 void ResourceManager::CleanupMeshes() {
-    // Mesh cleanup is handled by destructors
+    bodyMesh = Geometry{};
+    turretMesh = Geometry{};
+    itemMesh = Geometry{};
+    enemyBodyMesh = Geometry{};
+    enemyBarrelMesh = Geometry{};
+    enemyTurretMesh = Geometry{};
     meshesLoaded = false;
 }
 
@@ -228,16 +202,9 @@ GeometryAsset& ResourceManager::GetGeometry(GeometryResource resource) {
     case GeometryResource::Bullet: return bulletGeometry;
     case GeometryResource::TankBody: return bodyGeometry;
     case GeometryResource::TankTurret: return turretGeometry;
-    case GeometryResource::TankCannon: return cannonGeometry;
     case GeometryResource::Item: return itemGeometry;
     case GeometryResource::HorizontalQuad: return horizontalQuad;
     case GeometryResource::HorizontalOutline: return horizontalOutline;
-    case GeometryResource::TankBodyExtruded: return bodyExtruded;
-    case GeometryResource::TankTurretExtruded: return turretExtruded;
-    case GeometryResource::TankCannonExtruded: return cannonExtruded;
-    case GeometryResource::TankBodyEdges: return bodyEdges;
-    case GeometryResource::TankTurretEdges: return turretEdges;
-    case GeometryResource::TankCannonEdges: return cannonEdges;
     }
     throw std::out_of_range("unknown geometry resource");
 }

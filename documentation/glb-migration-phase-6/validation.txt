@@ -1,0 +1,10 @@
+
+> validate
+> node validate.cjs
+
+enemy-barrel.glb errors: 0 warnings: 0
+enemy-body.glb errors: 0 warnings: 0
+enemy-turret.glb errors: 0 warnings: 0
+item.glb errors: 0 warnings: 0
+player-body.glb errors: 0 warnings: 0
+player-turret.glb errors: 0 warnings: 0

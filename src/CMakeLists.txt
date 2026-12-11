@@ -62,15 +62,20 @@ if(EMSCRIPTEN)
         configure_file("${CMAKE_SOURCE_DIR}/runtime/sounds/${BROWSER_SOUND_FILE}"
             "${BROWSER_SOUND_ASSETS}/${BROWSER_SOUND_FILE}" COPYONLY)
     endforeach()
+    file(GLOB BROWSER_MODEL_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/runtime/models/*.glb")
     file(GLOB_RECURSE BROWSER_STATIC_ASSETS CONFIGURE_DEPENDS
         "${CMAKE_SOURCE_DIR}/runtime/fonts/*"
         "${CMAKE_SOURCE_DIR}/runtime/texture/*"
         "${BROWSER_SOUND_ASSETS}/*")
     set_property(TARGET ${EXECUTABLE_NAME} APPEND PROPERTY LINK_DEPENDS
-        "${CMAKE_SOURCE_DIR}/web/shell.html" ${BROWSER_LEVEL_FILES} ${BROWSER_STATIC_ASSETS}
-        "${CMAKE_SOURCE_DIR}/runtime/settings.txt"
-        "${CMAKE_SOURCE_DIR}/runtime/nowbody.gsm" "${CMAKE_SOURCE_DIR}/runtime/nowturret.gsm"
-        "${CMAKE_SOURCE_DIR}/runtime/cannon.gsm" "${CMAKE_SOURCE_DIR}/runtime/body.gsm")
+        "${CMAKE_SOURCE_DIR}/web/shell.html" ${BROWSER_LEVEL_FILES} ${BROWSER_STATIC_ASSETS} ${BROWSER_MODEL_FILES}
+        "${CMAKE_SOURCE_DIR}/runtime/settings.txt")
+
+    foreach(BROWSER_MODEL_FILE IN LISTS BROWSER_MODEL_FILES)
+        get_filename_component(BROWSER_MODEL_NAME "${BROWSER_MODEL_FILE}" NAME)
+        target_link_options(${EXECUTABLE_NAME} PRIVATE
+            "--preload-file=${BROWSER_MODEL_FILE}@/models/${BROWSER_MODEL_NAME}")
+    endforeach()
 
     # Resource recovery uses C++ exceptions to report shader/upload failures.
     target_compile_options(${EXECUTABLE_NAME} PRIVATE "-fexceptions")
@@ -82,10 +87,6 @@ if(EMSCRIPTEN)
         "--preload-file=${CMAKE_SOURCE_DIR}/runtime/texture@/texture"
         "--preload-file=${CMAKE_SOURCE_DIR}/runtime/settings.txt@/settings.txt"
         "--preload-file=${BROWSER_LEVEL_ASSETS}@/levels"
-        "--preload-file=${CMAKE_SOURCE_DIR}/runtime/nowbody.gsm@/nowbody.gsm"
-        "--preload-file=${CMAKE_SOURCE_DIR}/runtime/nowturret.gsm@/nowturret.gsm"
-        "--preload-file=${CMAKE_SOURCE_DIR}/runtime/cannon.gsm@/cannon.gsm"
-        "--preload-file=${CMAKE_SOURCE_DIR}/runtime/body.gsm@/body.gsm"
         "-sALLOW_MEMORY_GROWTH=1"
         # SceneData contains 128 KiB of terrain maps, and BuildScene also
         # needs a terrain temporary. The default 64 KiB WASM stack overflows

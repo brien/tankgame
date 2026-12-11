@@ -1,0 +1,160 @@
+{
+  "native": {
+    "frames": [
+      {
+        "frame": 0,
+        "changed_channels": 0,
+        "rgb_sha256": "2a9e4df3fc360485c02f63222e14aea95cad7b92eac4af77686211214747c8a3"
+      },
+      {
+        "frame": 1,
+        "changed_channels": 0,
+        "rgb_sha256": "d829144e040c3ac43409f7530203014b1848a3f5b8f25216d8c6086236d232a3"
+      },
+      {
+        "frame": 2,
+        "changed_channels": 0,
+        "rgb_sha256": "b5f5d5e5deddebad3cea1babd9affa99dc2724b8f5e78f9ada7878ba122d9b49"
+      },
+      {
+        "frame": 3,
+        "changed_channels": 0,
+        "rgb_sha256": "9338a30326e8c2f92da5d4bfdcf1447c6811be6a9d8a6b0e57733ab4fa8a3d7b"
+      },
+      {
+        "frame": 4,
+        "changed_channels": 0,
+        "rgb_sha256": "81ff1a525540f0473e3f4ad58bf823e4f11cc1d028199badd0feac9b210dabe2"
+      },
+      {
+        "frame": 5,
+        "changed_channels": 0,
+        "rgb_sha256": "2a9e4df3fc360485c02f63222e14aea95cad7b92eac4af77686211214747c8a3"
+      },
+      {
+        "frame": 6,
+        "changed_channels": 0,
+        "rgb_sha256": "2a9e4df3fc360485c02f63222e14aea95cad7b92eac4af77686211214747c8a3"
+      },
+      {
+        "frame": 7,
+        "changed_channels": 0,
+        "rgb_sha256": "549fd2d5dfa8ddfa93644b08e0eac47874c7bdf8b6133e0367a5b01fa69113cd"
+      },
+      {
+        "frame": 8,
+        "changed_channels": 0,
+        "rgb_sha256": "767b36dfd9b231cc4fb6eca0d3a5b41233724799bc831dc3b6f0e99de7b72463"
+      }
+    ],
+    "coverage": {
+      "turret_rotation": {
+        "frames": [
+          0,
+          1
+        ],
+        "changed_channels": 11398
+      },
+      "production_overlay": {
+        "frames": [
+          5,
+          6
+        ],
+        "changed_channels": 0
+      },
+      "isolated_body_overlay": {
+        "frames": [
+          5,
+          7
+        ],
+        "changed_channels": 2464
+      },
+      "charged_turret_overlay": {
+        "frames": [
+          7,
+          8
+        ],
+        "changed_channels": 3322
+      }
+    }
+  },
+  "browser": {
+    "frames": [
+      {
+        "frame": 0,
+        "changed_channels": 0,
+        "rgb_sha256": "8ac88a6d9bf9cfeb5b82e7576ad8fb0dccb76233b3a29daa25d6b1bfc902fb1a"
+      },
+      {
+        "frame": 1,
+        "changed_channels": 0,
+        "rgb_sha256": "0f567c14d660a574b5297f81eac4f3a7960d904984a342842ff3e9b1882712df"
+      },
+      {
+        "frame": 2,
+        "changed_channels": 0,
+        "rgb_sha256": "075e35bd74cc0ba3a0e728a3fcf30e8d8fd5d5341ed89bd6d7407982c351f8b5"
+      },
+      {
+        "frame": 3,
+        "changed_channels": 0,
+        "rgb_sha256": "c299239e7e816aaff31229e0e7cc85e9a7122be825e9e915047052ef9d184a6a"
+      },
+      {
+        "frame": 4,
+        "changed_channels": 0,
+        "rgb_sha256": "a0bacdb6bb180f1284367bc18449b44fec1ac32224bf85c4eccaa846380ad2fc"
+      },
+      {
+        "frame": 5,
+        "changed_channels": 0,
+        "rgb_sha256": "8ac88a6d9bf9cfeb5b82e7576ad8fb0dccb76233b3a29daa25d6b1bfc902fb1a"
+      },
+      {
+        "frame": 6,
+        "changed_channels": 0,
+        "rgb_sha256": "8ac88a6d9bf9cfeb5b82e7576ad8fb0dccb76233b3a29daa25d6b1bfc902fb1a"
+      },
+      {
+        "frame": 7,
+        "changed_channels": 0,
+        "rgb_sha256": "35e83404deeb35775a94341e9b2bc95b86799669e5fc62981f8c7abdd1f037bd"
+      },
+      {
+        "frame": 8,
+        "changed_channels": 0,
+        "rgb_sha256": "77e891ebefee62f6b11273d24a5aa9282e6d45a0e87dbef1d88b05e8f4e68b28"
+      }
+    ],
+    "coverage": {
+      "turret_rotation": {
+        "frames": [
+          0,
+          1
+        ],
+        "changed_channels": 11387
+      },
+      "production_overlay": {
+        "frames": [
+          5,
+          6
+        ],
+        "changed_channels": 0
+      },
+      "isolated_body_overlay": {
+        "frames": [
+          5,
+          7
+        ],
+        "changed_channels": 2438
+      },
+      "charged_turret_overlay": {
+        "frames": [
+          7,
+          8
+        ],
+        "changed_channels": 3338
+      }
+    }
+  }
+}

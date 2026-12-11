@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 #include <algorithm>
+#include <cmath>
+#include "GlbLoader.h"
 
 #include "rendering/EnemyTankRendererImpl.h"
 #include "gameplay/GameplayDefinitions.h"
@@ -13,7 +15,7 @@ void ExpectPoint(const Matrix4& model, float x, float y, float z,
 }
 }
 
-TEST(EnemyRendererTest, AllTypePairsUseLegacyEnemyGeometryAndExtractedColors) {
+TEST(EnemyRendererTest, AllTypePairsUseSharedEnemyModelsAndExtractedColors) {
     const TankType types[] = {TankType::TYPE_GREY, TankType::TYPE_RED, TankType::TYPE_BLUE,
                               TankType::TYPE_YELLOW, TankType::TYPE_PURPLE};
     for (TankType primary : types) {
@@ -110,9 +112,9 @@ TEST(EnemyRendererTest, RejectsDeadOrPlayerDataBeforeGL) {
 }
 
 TEST(EnemyRendererTest, GeometryRetainsTriangleCountsBoundsAttributesAndWinding) {
-    const Geometry body = SimpleGeometry::CreateEnemyBody();
-    const Geometry barrel = SimpleGeometry::CreateEnemyBarrel();
-    const Geometry turret = SimpleGeometry::CreateEnemyTurret();
+    const Geometry body = GlbLoader::Load("models/enemy-body.glb");
+    const Geometry barrel = GlbLoader::Load("models/enemy-barrel.glb");
+    const Geometry turret = GlbLoader::Load("models/enemy-turret.glb");
     const Geometry meshes[] = {body, barrel, turret};
     const size_t counts[] = {36, 36, 24};
     const float bounds[][6] = {{-5, 5, 0, 2, -5, 5}, {-3, 3, 2, 4, -3, 3}, {-3, 5, 3, 4, -.25f, .25f}};
@@ -125,6 +127,9 @@ TEST(EnemyRendererTest, GeometryRetainsTriangleCountsBoundsAttributesAndWinding)
         EXPECT_FALSE(mesh.hasColors);
         float limits[] = {100, -100, 100, -100, 100, -100};
         for (const auto& v : mesh.vertices) {
+            EXPECT_NEAR(v.normalX*v.normalX + v.normalY*v.normalY + v.normalZ*v.normalZ, 1, 1e-6f);
+            EXPECT_TRUE(std::isfinite(v.u));
+            EXPECT_TRUE(std::isfinite(v.v));
             const float point[] = {v.x, v.y, v.z};
             for (int axis = 0; axis < 3; ++axis) {
                 limits[axis*2] = (std::min)(limits[axis*2], point[axis]);
@@ -136,15 +141,15 @@ TEST(EnemyRendererTest, GeometryRetainsTriangleCountsBoundsAttributesAndWinding)
             const auto &a = mesh.vertices[j], &b = mesh.vertices[j+1], &c = mesh.vertices[j+2];
             const float ux = b.x-a.x, uy = b.y-a.y, uz = b.z-a.z;
             const float vx = c.x-a.x, vy = c.y-a.y, vz = c.z-a.z;
-            // Legacy triangles wind clockwise when viewed from their outward normal.
-            EXPECT_LT((uy*vz-uz*vy)*a.normalX + (uz*vx-ux*vz)*a.normalY +
+            // glTF triangles wind counterclockwise toward the preserved outward normals.
+            EXPECT_GT((uy*vz-uz*vy)*a.normalX + (uz*vx-ux*vz)*a.normalY +
                       (ux*vy-uy*vx)*a.normalZ, 0);
         }
     }
     EXPECT_FLOAT_EQ(body.vertices[0].x, 4);
-    EXPECT_FLOAT_EQ(body.vertices[1].z, 4);
-    EXPECT_FLOAT_EQ(body.vertices[2].x, 5);
-    EXPECT_FLOAT_EQ(body.vertices[0].normalX, .894427f);
+    EXPECT_FLOAT_EQ(body.vertices[2].z, 4);
+    EXPECT_FLOAT_EQ(body.vertices[1].x, 5);
+    EXPECT_NEAR(body.vertices[0].normalX, .894427f, 1e-6f);
     EXPECT_FLOAT_EQ(turret.vertices[0].v, -.707107f);
 }
 

@@ -1,0 +1,10 @@
+{
+  "commit": "0daa2db458bc4617067d22a9fd4ea4a1e2bd28b5",
+  "sha256": {
+    "src/igtl_qmesh.cpp": "8ee51214a243b7ea37335c75cea224a92db136f97ea4785ef344f1a03c2954db",
+    "src/igtl_qmesh.h": "7c88e4b437709d151b3b308727255f7c484652b23a99d4f04bcf885eed595554",
+    "runtime/nowbody.gsm": "69d297cef84f590a4c01d670bda761a938529e191e30c9915cf42b1a04ce8311",
+    "runtime/nowturret.gsm": "4925b01d0d1c8f35bf83da8b04ff203078da89cb28a6b655c906f18161509205",
+    "runtime/body.gsm": "c53935106db4a90b75e435cb4ca9cb97f492dcef2ae063d8e9605e044ba77b33"
+  }
+}

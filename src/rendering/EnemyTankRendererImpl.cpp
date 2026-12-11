@@ -66,10 +66,13 @@ void EnemyTankRendererImpl::SetupRenderState() {
     glDisable(GL_BLEND);
     glEnable(GL_CULL_FACE);
     glCullFace(GL_BACK);
-    glFrontFace(GL_CW);
+    // The exported GLBs use standard counterclockwise front faces.
+    glFrontFace(GL_CCW);
 }
 
 void EnemyTankRendererImpl::CleanupRenderState() {
+    // Subsequent legacy-wound procedural geometry expects clockwise faces.
+    glFrontFace(GL_CW);
 }
 
 void EnemyTankRendererImpl::RenderEnemyTankGeometry(const TankRenderData& tank) {

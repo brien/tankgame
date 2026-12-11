@@ -1,0 +1,38 @@
+{
+  "enemy-barrel": {
+    "max_position_error": 0.0,
+    "max_unit_normal_error": 2.599402770808723e-08,
+    "max_uv_error": 0.0,
+    "triangles": 12
+  },
+  "enemy-body": {
+    "max_position_error": 0.0,
+    "max_unit_normal_error": 2.927223685667002e-08,
+    "max_uv_error": 0.0,
+    "triangles": 12
+  },
+  "enemy-turret": {
+    "max_position_error": 0.0,
+    "max_unit_normal_error": 1.2101617152815436e-08,
+    "max_uv_error": 0.0,
+    "triangles": 8
+  },
+  "item": {
+    "max_position_error": 0.0,
+    "max_unit_normal_error": 2.9215324492959382e-08,
+    "max_uv_error": 0.0,
+    "triangles": 80
+  },
+  "player-body": {
+    "max_position_error": 0.0,
+    "max_unit_normal_error": 2.977309909724113e-08,
+    "max_uv_error": 0.0,
+    "triangles": 304
+  },
+  "player-turret": {
+    "max_position_error": 0.0,
+    "max_unit_normal_error": 2.9676762047792238e-08,
+    "max_uv_error": 0.0,
+    "triangles": 148
+  }
+}
