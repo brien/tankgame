@@ -4,8 +4,9 @@
     "difficulty": 4,
     "theme": {
         "defaultColor": [0.0, 0.0, 1.0],
-        "blockColor": [0.0, 0.0, 1.0],
+        "blockColor": [0.0, 1.0, 0.0],
         "useSpecialColoring": true,
+        "sideGradient": true,
         "themeId": 3
     },
     "gameplay": {

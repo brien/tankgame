@@ -207,6 +207,8 @@ struct TerrainRenderData {
     bool drawWalls;
     bool drawTop;
     
+    bool sideGradient = false; // Block sides blend blockColor below to defaultColor above.
+
     // Terrain colors (moved from LevelHandler OpenGL calls)
     struct TerrainColors {
         Vector3 defaultColor;    // Level 48: White (1.0, 1.0, 1.0)

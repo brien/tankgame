@@ -555,6 +555,7 @@ void LevelHandler::populateTerrainRenderData(TerrainRenderData &renderData) cons
     // Use metadata colors if available, otherwise fall back to hardcoded values
     renderData.colors.defaultColor = metadata.theme.defaultColor;
     renderData.colors.blockColor = metadata.theme.blockColor;
+    renderData.sideGradient = metadata.theme.sideGradient;
 
     // Only log when colors change to avoid spam (using epsilon for float comparison)
     static Vector3 lastLoggedDefaultColor(-2.0f, -2.0f, -2.0f);
@@ -734,6 +735,10 @@ LevelMetadata ParseLevelMetadata(const nlohmann::json& json) {
             candidate.theme.defaultColor = MetadataColor(theme.at("defaultColor"), "theme.defaultColor");
         if (theme.contains("blockColor"))
             candidate.theme.blockColor = MetadataColor(theme.at("blockColor"), "theme.blockColor");
+        if (theme.contains("sideGradient")) {
+            RequireMetadata(theme.at("sideGradient").is_boolean(), "theme.sideGradient");
+            candidate.theme.sideGradient = theme.at("sideGradient").get<bool>();
+        }
         if (theme.contains("useSpecialColoring")) {
             RequireMetadata(theme.at("useSpecialColoring").is_boolean(), "theme.useSpecialColoring");
             candidate.theme.useSpecialColoring = theme.at("useSpecialColoring").get<bool>();

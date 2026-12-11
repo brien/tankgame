@@ -31,6 +31,7 @@ struct LevelMetadata {
         Vector3 defaultColor = Vector3(1.0f, 1.0f, 1.0f);
         Vector3 blockColor = Vector3(0.0f, 1.0f, 0.0f);
         bool useSpecialColoring = false;
+        bool sideGradient = false;
         int themeId = 0;
     } theme;
     

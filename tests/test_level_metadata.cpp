@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include "App.h"
 #include "LevelHandler.h"
+#include "rendering/RenderData.h"
 #include <chrono>
 #include <cstdio>
 #include <fstream>
@@ -56,6 +57,7 @@ protected:
         EXPECT_EQ(metadata.author, "Unknown");
         EXPECT_EQ(metadata.difficulty, 1);
         EXPECT_FALSE(metadata.theme.useSpecialColoring);
+        EXPECT_FALSE(metadata.theme.sideGradient);
         EXPECT_EQ(metadata.theme.themeId, 0);
         EXPECT_FLOAT_EQ(metadata.theme.defaultColor.x, 1);
         EXPECT_FLOAT_EQ(metadata.theme.defaultColor.y, 1);
@@ -115,6 +117,7 @@ TEST_F(LevelMetadataTest, MalformedOrInvalidMetadataFallsBackAtomically) {
         R"({"theme":{"blockColor":[1,-0.1,0]}})",
         R"({"theme":{"defaultColor":[1,1.1,0]}})",
         R"({"theme":{"useSpecialColoring":1}})",
+        R"({"theme":{"sideGradient":1}})",
         R"({"theme":{"themeId":-2}})",
         R"({"theme":{"themeId":4294967296}})",
         R"({"gameplay":{"baseEnemyCount":-1}})",
@@ -184,4 +187,19 @@ TEST_F(LevelMetadataTest, ShippedMetadataAndLegacyMapDefaultsLoadIndependently) 
     EXPECT_EQ(level.GetEnemyCountForLevel(48), 0);
     ASSERT_TRUE(level.Load("levels/level8@@.txt"));
     ExpectDefaults(); // No sidecar; neither level 7 nor title values may survive.
+}
+
+TEST_F(LevelMetadataTest, SideGradientLoadsIntoRenderDataAndResetsWhenOmitted)
+{
+    TerrainRenderData terrain;
+    for (const char* json : {R"({"theme":{"sideGradient":true}})",
+                             R"({"theme":{"sideGradient":false}})",
+                             R"({"theme":{"sideGradient":true}})", R"({})"}) {
+        Metadata(json);
+        ASSERT_TRUE(level.Load(mapPath.c_str()));
+        level.populateTerrainRenderData(terrain);
+        const bool enabled = std::string(json).find("true") != std::string::npos;
+        EXPECT_EQ(level.GetMetadata().theme.sideGradient, enabled);
+        EXPECT_EQ(terrain.sideGradient, enabled);
+    }
 }

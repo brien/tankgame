@@ -39,20 +39,23 @@ void Wall(Geometry& g, const TerrainRenderData& t, int x, int z, int last, int h
     // degenerate quad for equal heights). Keep its coordinates and UV direction.
     if (last > height) return;
     const auto& c = last < 0 ? t.colors.blockColor : t.colors.defaultColor;
+    // Optional side gradients use the same bottom/top palette as the boundary.
+    const auto& bottom = t.sideGradient ? t.colors.blockColor : c;
+    const auto& top = t.sideGradient ? t.colors.defaultColor : c;
     const float span = height - last;
     switch (direction) {
     case 0:
-        Quad(g, Vertex(x,last,z,0,0,c), Vertex(x+1,last,z,1,0,c),
-             Vertex(x+1,height,z,1,span,c), Vertex(x,height,z,0,span,c)); break;
+        Quad(g, Vertex(x,last,z,0,0,bottom), Vertex(x+1,last,z,1,0,bottom),
+             Vertex(x+1,height,z,1,span,top), Vertex(x,height,z,0,span,top)); break;
     case 1:
-        Quad(g, Vertex(x,height,z+1,0,0,c), Vertex(x+1,height,z+1,1,0,c),
-             Vertex(x+1,last,z+1,1,span,c), Vertex(x,last,z+1,0,span,c)); break;
+        Quad(g, Vertex(x,height,z+1,0,0,top), Vertex(x+1,height,z+1,1,0,top),
+             Vertex(x+1,last,z+1,1,span,bottom), Vertex(x,last,z+1,0,span,bottom)); break;
     case 2:
-        Quad(g, Vertex(x,height,z,0,0,c), Vertex(x,height,z+1,1,0,c),
-             Vertex(x,last,z+1,1,span,c), Vertex(x,last,z,0,span,c)); break;
+        Quad(g, Vertex(x,height,z,0,0,top), Vertex(x,height,z+1,1,0,top),
+             Vertex(x,last,z+1,1,span,bottom), Vertex(x,last,z,0,span,bottom)); break;
     case 3:
-        Quad(g, Vertex(x+1,last,z,0,0,c), Vertex(x+1,last,z+1,1,0,c),
-             Vertex(x+1,height,z+1,1,span,c), Vertex(x+1,height,z,0,span,c)); break;
+        Quad(g, Vertex(x+1,last,z,0,0,bottom), Vertex(x+1,last,z+1,1,0,bottom),
+             Vertex(x+1,height,z+1,1,span,top), Vertex(x+1,height,z,0,span,top)); break;
     }
 }
 
@@ -208,6 +211,7 @@ bool TerrainGeometry::Matches(const TerrainRenderData& a, const TerrainRenderDat
 {
     Validate(a); Validate(b);
     if (a.sizeX != b.sizeX || a.sizeZ != b.sizeZ || a.levelNumber != b.levelNumber ||
+        a.sideGradient != b.sideGradient ||
         !SameColor(a.colors.defaultColor, b.colors.defaultColor) ||
         !SameColor(a.colors.blockColor, b.colors.blockColor)) return false;
     for (int x = 0; x < a.sizeX; ++x) {

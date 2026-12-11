@@ -114,6 +114,59 @@ TEST(TerrainGeometryTest, WallsRisingFromNegativeHeightUseBlockColor)
     EXPECT_FLOAT_EQ(g.vertices[0].red, .6f);
 }
 
+TEST(TerrainGeometryTest, ConfiguredBlockSidesFadeFromGreenToBlueAndKeepBlueTops)
+{
+    for (int base : {-2, 0, 2}) {
+        auto t = SmallTerrain(49);
+        t.sideGradient = true;
+        t.colors.defaultColor = Vector3(0, 0, 1);
+        t.colors.blockColor = Vector3(0, 1, 0);
+        for (int x = 0; x < t.sizeX; ++x)
+            for (int z = 0; z < t.sizeZ; ++z) t.heightMap[x][z] = base;
+        t.heightMap[2][2] = 5;
+        const auto batches = TerrainGeometry::Build(t);
+        const auto& walls = Batch(batches, TerrainBatch::Walls);
+        int sideVertices = 0;
+        for (std::size_t i = 0; i < walls.vertices.size(); i += 4) {
+            bool blockSide = false;
+            for (int j = 0; j < 4; ++j)
+                blockSide |= walls.vertices[i+j].y == 5;
+            if (!blockSide) continue;
+            for (int j = 0; j < 4; ++j) {
+                const auto& v = walls.vertices[i+j];
+                EXPECT_FLOAT_EQ(v.red, 0);
+                EXPECT_FLOAT_EQ(v.green, v.y == base ? 1 : 0);
+                EXPECT_FLOAT_EQ(v.blue, v.y == 5 ? 1 : 0);
+                ++sideVertices;
+            }
+        }
+        EXPECT_EQ(sideVertices, 16); // All four sides, regardless of winding.
+        int topVertices = 0;
+        for (const auto& v : Batch(batches, TerrainBatch::BlackSurface).vertices) {
+            if (v.y != 5) continue;
+            EXPECT_FLOAT_EQ(v.red, 0);
+            EXPECT_FLOAT_EQ(v.green, 0);
+            EXPECT_FLOAT_EQ(v.blue, 1);
+            ++topVertices;
+        }
+        EXPECT_EQ(topVertices, 4);
+    }
+}
+
+TEST(TerrainGeometryTest, BlueLevelWithoutSideGradientKeepsSolidBlockSides)
+{
+    auto t = SmallTerrain(51);
+    t.heightMap[2][2] = 3;
+    const auto batches = TerrainGeometry::Build(t);
+    const auto& walls = Batch(batches, TerrainBatch::Walls);
+    ASSERT_EQ(walls.vertices.size(), 16u);
+    for (const auto& v : walls.vertices) {
+        EXPECT_FLOAT_EQ(v.red, t.colors.defaultColor.x);
+        EXPECT_FLOAT_EQ(v.green, t.colors.defaultColor.y);
+        EXPECT_FLOAT_EQ(v.blue, t.colors.defaultColor.z);
+    }
+}
+
 TEST(TerrainGeometryTest, FloatingCubeRetainsBoundsUVsColorAndCounterClockwiseWinding)
 {
     auto t = SmallTerrain(); t.floatMap[2][3] = 7;
@@ -163,6 +216,8 @@ TEST(TerrainGeometryTest, CacheReusesUnchangedContentAndInvalidatesEditsReloadsA
     t.floatMap[1][1] = 4; EXPECT_TRUE(cache.Update(t));
     t.colors.defaultColor.x = .9f; EXPECT_TRUE(cache.Update(t));
     t.colors.blockColor.z = .9f; EXPECT_TRUE(cache.Update(t));
+    t.sideGradient = true; EXPECT_TRUE(cache.Update(t)); EXPECT_FALSE(cache.Update(t));
+    t.sideGradient = false; EXPECT_TRUE(cache.Update(t));
     t.levelNumber = 50; EXPECT_TRUE(cache.Update(t));
     t.sizeX = 6; EXPECT_TRUE(cache.Update(t));
     EXPECT_TRUE(cache.Update(SmallTerrain())); // Same level id, different content.
