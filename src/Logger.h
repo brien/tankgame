@@ -1,40 +1,39 @@
-//
-//  Logger.h
-//  tankgame
-//
-//
-
 #pragma once
 
-#include <iostream>
+#include <chrono>
+#include <cstdarg>
 #include <fstream>
+#include <string>
+#include <unordered_map>
 
-// Keep verbose gameplay diagnostics on native builds and browser Debug builds.
-// NDEBUG is supplied by CMake's optimized configurations. A macro also avoids
-// evaluating diagnostic arguments when browser release logging is disabled.
-#if defined(__EMSCRIPTEN__) && defined(NDEBUG)
-#define TANKGAME_LOG_DEBUG(...) do {} while (false)
-#else
-#define TANKGAME_LOG_DEBUG(...) Logger::Get().Write(__VA_ARGS__)
-#endif
+// Avoid evaluating diagnostic arguments when verbose logging is disabled.
+#define TANKGAME_LOG_DEBUG(...) do { \
+    if (Logger::Get().IsVerbose()) Logger::Get().Write(__VA_ARGS__); \
+} while (false)
 
 class Logger
 {
-
-private:
-    const char *logFilename = "applog.txt";
-
-protected:
-    Logger();
-
-    std::ofstream appLog;
-
-    bool LoadStrings();
-
 public:
     static Logger &Get();
-
     bool Init();
+    bool IsVerbose() const { return verbose; }
+    void SetVerbose(bool enabled) { verbose = enabled; }
 
+    // Informational diagnostics are opt-in. Warnings/errors are always enabled.
     void Write(const char *msg, ...);
+    void WriteWarning(const char *msg, ...);
+    void WriteError(const char *msg, ...);
+
+private:
+    Logger();
+    void WriteMessage(const char *msg, va_list args);
+
+    struct Repetition
+    {
+        std::chrono::steady_clock::time_point lastWritten;
+        unsigned long long suppressed = 0;
+    };
+    bool verbose = false;
+    std::ofstream appLog;
+    std::unordered_map<std::string, Repetition> repetitions;
 };

@@ -194,7 +194,7 @@ void PlayerManager::NextFrame() {
                 }
             } else {
                 if (frameCounter % 60 == 0) {
-                    Logger::Get().Write("PlayerManager: Player %d has NO tank (nullptr)\n", i);
+                    Logger::Get().WriteWarning("PlayerManager: Player %d has NO tank (nullptr)\n", i);
                 }
             }
         }
@@ -432,7 +432,7 @@ void PlayerManager::SetupPlayerInputHandler(int playerIndex) {
         Logger::Get().Write("PlayerManager: Input handler created successfully for player %d\n", playerIndex);
         players[playerIndex]->SetInputHandler(std::move(inputHandler));
     } else {
-        Logger::Get().Write("PlayerManager: ERROR - Failed to create input handler for player %d\n", playerIndex);
+        Logger::Get().WriteError("PlayerManager: ERROR - Failed to create input handler for player %d\n", playerIndex);
     }
 }
 

@@ -164,13 +164,13 @@ void Tank::Fire(float dTpressed)
 
     // Safety: Validate position is not NaN before creating bullets
     if (std::isnan(x) || std::isnan(y) || std::isnan(z)) {
-        Logger::Get().Write("WARNING: Tank %d has NaN position, cannot fire\n", identity.GetLegacyId());
+        Logger::Get().WriteWarning("WARNING: Tank %d has NaN position, cannot fire\n", identity.GetLegacyId());
         return;
     }
 
     // Safety: Validate rotation values are not NaN
     if (std::isnan(ry) || std::isnan(rty) || std::isnan(rx) || std::isnan(rtx) || std::isnan(rz) || std::isnan(rtz)) {
-        Logger::Get().Write("WARNING: Tank %d has NaN rotation (rx=%.2f/%.2f, ry=%.2f/%.2f, rz=%.2f/%.2f), cannot fire\n",
+        Logger::Get().WriteWarning("WARNING: Tank %d has NaN rotation (rx=%.2f/%.2f, ry=%.2f/%.2f, rz=%.2f/%.2f), cannot fire\n",
             identity.GetLegacyId(), rx, rtx, ry, rty, rz, rtz);
         return;
     }
@@ -239,19 +239,19 @@ void Tank::Special(float dTpressed)
 
     // Safety: Validate position is not NaN
     if (std::isnan(x) || std::isnan(y) || std::isnan(z)) {
-        Logger::Get().Write("WARNING: Tank %d has NaN position, cannot use special\n", identity.GetLegacyId());
+        Logger::Get().WriteWarning("WARNING: Tank %d has NaN position, cannot use special\n", identity.GetLegacyId());
         return;
     }
 
     // Safety: Validate rotation values are not NaN
     if (std::isnan(ry) || std::isnan(rty) || std::isnan(rx) || std::isnan(rtx) || std::isnan(rz) || std::isnan(rtz)) {
-        Logger::Get().Write("WARNING: Tank %d has NaN rotation (ry=%.2f, rty=%.2f), cannot use special\n", identity.GetLegacyId(), ry, rty);
+        Logger::Get().WriteWarning("WARNING: Tank %d has NaN rotation (ry=%.2f, rty=%.2f), cannot use special\n", identity.GetLegacyId(), ry, rty);
         return;
     }
 
     // Safety: Special() is only for player tanks
     if (identity.IsEnemy()) {
-        Logger::Get().Write("WARNING: Tank::Special called for non-player tank (id=%d)\n", identity.GetLegacyId());
+        Logger::Get().WriteWarning("WARNING: Tank::Special called for non-player tank (id=%d)\n", identity.GetLegacyId());
         return;
     }
 
@@ -259,7 +259,7 @@ void Tank::Special(float dTpressed)
     // Get player from PlayerManager
     Player* player = App::GetSingleton().gameTask->GetPlayerManager()->GetPlayerByTankId(identity.GetLegacyId());
     if (!player) {
-        Logger::Get().Write("WARNING: Tank::Special - no player found for tank id=%d\n", identity.GetLegacyId());
+        Logger::Get().WriteWarning("WARNING: Tank::Special - no player found for tank id=%d\n", identity.GetLegacyId());
         return;
     }
 
@@ -1335,7 +1335,7 @@ void Tank::Fear()
 
         // Validate result
         if (std::isnan(rty)) {
-            Logger::Get().Write("ERROR: Tank %d Fear calculated NaN rty! dx=%.2f, dz=%.2f, ratio=%.4f, rtyp=%.2f\n",
+            Logger::Get().WriteError("ERROR: Tank %d Fear calculated NaN rty! dx=%.2f, dz=%.2f, ratio=%.4f, rtyp=%.2f\n",
                 identity.GetLegacyId(), dx, dz, ratio, rtyp);
             rty = 0.0f; // Fallback to safe value
         }
@@ -1417,7 +1417,7 @@ void Tank::Hunt(Tank &player)
 
         // Validate result
         if (std::isnan(rty)) {
-            Logger::Get().Write("ERROR: Tank %d Hunt calculated NaN rty! dx=%.2f, dz=%.2f, ratio=%.4f, rtyp=%.2f\n",
+            Logger::Get().WriteError("ERROR: Tank %d Hunt calculated NaN rty! dx=%.2f, dz=%.2f, ratio=%.4f, rtyp=%.2f\n",
                 identity.GetLegacyId(), dx, dz, ratio, rtyp);
             rty = 0.0f; // Fallback to safe value
         }

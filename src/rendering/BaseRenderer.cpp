@@ -30,7 +30,7 @@ void BaseRenderer::Cleanup()
 void BaseRenderer::SetupRenderState()
 {
     if (!isInitialized) {
-        Logger::Get().Write("BaseRenderer: Attempting to setup render state on uninitialized renderer!\n");
+        Logger::Get().WriteError("BaseRenderer: Attempting to setup render state on uninitialized renderer!\n");
         return;
     }
     

@@ -28,7 +28,7 @@ void EffectRenderer::Cleanup() {
 
 void EffectRenderer::RenderEffects(const std::vector<EffectRenderData>& effects) {
     if (!isInitialized) {
-        Logger::Get().Write("ERROR: EffectRenderer not initialized\n");
+        Logger::Get().WriteError("ERROR: EffectRenderer not initialized\n");
         return;
     }
     

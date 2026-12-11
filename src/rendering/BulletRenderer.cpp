@@ -30,7 +30,7 @@ void BulletRenderer::Cleanup() {
 
 void BulletRenderer::RenderBullets(const std::vector<BulletRenderData>& bullets) {
     if (!IsReady()) {
-        Logger::Get().Write("ERROR: BulletRenderer not initialized\n");
+        Logger::Get().WriteError("ERROR: BulletRenderer not initialized\n");
         return;
     }
     
@@ -54,7 +54,7 @@ void BulletRenderer::RenderBullets(const std::vector<BulletRenderData>& bullets)
         
         
     } catch (...) {
-        Logger::Get().Write("ERROR: Exception occurred during bullet rendering\n");
+        Logger::Get().WriteError("ERROR: Exception occurred during bullet rendering\n");
     }
     
     // Restore OpenGL state

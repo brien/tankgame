@@ -60,14 +60,14 @@ bool SoundTask::Start()
 
         if (-1 == SDL_InitSubSystem(SDL_INIT_AUDIO))
         {
-            Logger::Get().Write("Unable to initialize SDL audio: %.512s\n", SDL_GetError());
+            Logger::Get().WriteError("Unable to initialize SDL audio: %.512s\n", SDL_GetError());
             disable = true;
             return true;
         }
 
         if (Mix_OpenAudio(audio_rate, audio_format, audio_channels, audio_buffers))
         {
-            Logger::Get().Write("Unable to open audio! Running without sound: %.512s\n", Mix_GetError());
+            Logger::Get().WriteError("Unable to open audio! Running without sound: %.512s\n", Mix_GetError());
             disable = true;
             SDL_QuitSubSystem(SDL_INIT_AUDIO);
             return true;
@@ -87,7 +87,7 @@ bool SoundTask::Start()
 
         music = Mix_LoadMUS("sounds/TGTest3.ogg");
         if (!music)
-            Logger::Get().Write("Unable to load music 'sounds/TGTest3.ogg' (relative to working directory): %.512s\n", Mix_GetError());
+            Logger::Get().WriteError("Unable to load music 'sounds/TGTest3.ogg' (relative to working directory): %.512s\n", Mix_GetError());
         else
             Logger::Get().Write("Loaded music 'sounds/TGTest3.ogg'.\n");
 
@@ -213,7 +213,7 @@ void SoundTask::PlayMusic(int ID)
     if (music && !Mix_PlayingMusic())
     {
         if (Mix_PlayMusic(music, -1) == -1)
-            Logger::Get().Write("Unable to start music 'sounds/TGTest3.ogg': %.512s\n", Mix_GetError());
+            Logger::Get().WriteError("Unable to start music 'sounds/TGTest3.ogg': %.512s\n", Mix_GetError());
         else
         {
             Logger::Get().Write("Music playback started (active=%d, musicPaused=%d).\n", active, musicPaused);

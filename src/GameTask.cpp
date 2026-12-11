@@ -29,7 +29,7 @@ void GameTask::SetUpGame()
     LevelHandler::GetSingleton().Init();
     if (!LevelHandler::GetSingleton().Load("levels/level0@@.txt"))
     {
-        Logger::Get().Write("LevelHandler failed to load level.\n");
+        Logger::Get().WriteError("LevelHandler failed to load level.\n");
     }
     TankHandler::GetSingleton().Init();
     
@@ -67,7 +67,7 @@ void GameTask::SetUpMenu()
     level.Init(); // Also cancels deferred level changes.
     if (!level.Load("levels/title@@.txt"))
     {
-        Logger::Get().Write("LevelHandler failed to load title level.\n");
+        Logger::Get().WriteError("LevelHandler failed to load title level.\n");
     }
 
     for (int i = 0; i < 4; i++)

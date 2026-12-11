@@ -41,6 +41,7 @@ add_executable(tankgame_tests
     test_gameplay_definition_json.cpp
     test_tank_jump.cpp
     test_bullet_special.cpp
+    test_logger.cpp
     test_main.cpp
     test_player.cpp
     test_tank_data_extractor.cpp
@@ -118,4 +119,13 @@ if(NOT EMSCRIPTEN)
         COMMAND ${CMAKE_COMMAND} -DGAME=$<TARGET_FILE:${GAMEPLAY_CLI_TARGET}>
             -DTEST_DIR=${CMAKE_CURRENT_BINARY_DIR}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/test_gameplay_configuration_cli.cmake)
+endif()
+
+if(NOT EMSCRIPTEN)
+    foreach(LOGGING_SETTING 0 1)
+        add_test(NAME LoggingPolicy.Environment${LOGGING_SETTING}
+            COMMAND ${CMAKE_COMMAND} -E env
+                TANKGAME_VERBOSE_LOGGING=${LOGGING_SETTING}
+                $<TARGET_FILE:tankgame_tests> --gtest_filter=LoggerPolicy.ReadsEnvironmentOverride)
+    endforeach()
 endif()

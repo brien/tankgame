@@ -32,10 +32,10 @@ void IRenderer::CheckGLError(const char* operation) const
                 errorStr = "GL_OUT_OF_MEMORY";
                 break;
             default:
-                Logger::Get().Write("OpenGL Error in %s: Unknown error code: %d\n", operation, error);
+                Logger::Get().WriteError("OpenGL Error in %s: Unknown error code: %d\n", operation, error);
                 return;
         }
-        Logger::Get().Write("OpenGL Error in %s: %s\n", operation, errorStr);
+        Logger::Get().WriteError("OpenGL Error in %s: %s\n", operation, errorStr);
     }
 #else
     // In release builds, do nothing to avoid performance impact

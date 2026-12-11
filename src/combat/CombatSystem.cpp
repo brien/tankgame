@@ -179,7 +179,7 @@ void CombatSystem::UpdatePlayerCombos(int playerIndex, Tank* target, Bullet* bul
     const auto& rules = bullet->GetGameplayDefinitions().combat;
     // Safety: Validate playerIndex bounds for TankHandler arrays (size 2)
     if (playerIndex < 0 || playerIndex >= 2) {
-        Logger::Get().Write("WARNING: UpdatePlayerCombos - invalid playerIndex=%d\n", playerIndex);
+        Logger::Get().WriteWarning("WARNING: UpdatePlayerCombos - invalid playerIndex=%d\n", playerIndex);
         return;
     }
     
@@ -189,7 +189,7 @@ void CombatSystem::UpdatePlayerCombos(int playerIndex, Tank* target, Bullet* bul
     // Get player from PlayerManager
     Player* player = App::GetSingleton().gameTask->GetPlayerManager()->GetPlayer(playerIndex);
     if (!player) {
-        Logger::Get().Write("WARNING: UpdatePlayerCombos - no player found for index=%d\n", playerIndex);
+        Logger::Get().WriteWarning("WARNING: UpdatePlayerCombos - no player found for index=%d\n", playerIndex);
         return;
     }
     

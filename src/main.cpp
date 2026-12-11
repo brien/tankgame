@@ -43,9 +43,12 @@ bool App::Initialize(int argc, char *argv[])
         const auto options = Gameplay::ParseDefinitionOptions(argc, argv);
         std::string diagnostic;
         definitions = Gameplay::LoadStartupDefinitions(options, &diagnostic);
-        Logger::Get().Write("Gameplay configuration: %.900s\n", diagnostic.c_str());
+        if (diagnostic.find("Could not load ") == 0)
+            Logger::Get().WriteWarning("WARNING: Gameplay configuration: %.900s\n", diagnostic.c_str());
+        else
+            Logger::Get().Write("Gameplay configuration: %.900s\n", diagnostic.c_str());
     } catch (const std::exception& e) {
-        Logger::Get().Write("FATAL: Gameplay configuration: %s\n", e.what());
+        Logger::Get().WriteError("FATAL: Gameplay configuration: %s\n", e.what());
         return false;
     }
 
@@ -74,42 +77,42 @@ bool App::Initialize(int argc, char *argv[])
     videoTask->priority = 100;
     if (!TaskHandler::GetSingleton().AddTask(videoTask))
     {
-        Logger::Get().Write("FATAL: VideoTask failed to initialize.\n");
+        Logger::Get().WriteError("FATAL: VideoTask failed to initialize.\n");
         return false;
     }
 
     inputTask->priority = 90;
     if (!TaskHandler::GetSingleton().AddTask(inputTask))
     {
-        Logger::Get().Write("FATAL: InputTask failed to initialize.\n");
+        Logger::Get().WriteError("FATAL: InputTask failed to initialize.\n");
         return false;
     }
 
     graphicsTask->priority = 80;
     if (!TaskHandler::GetSingleton().AddTask(graphicsTask))
     {
-        Logger::Get().Write("FATAL: GraphicsTask failed to initialize.\n");
+        Logger::Get().WriteError("FATAL: GraphicsTask failed to initialize.\n");
         return false;
     }
 
     soundTask->priority = 70;
     if (!TaskHandler::GetSingleton().AddTask(soundTask))
     {
-        Logger::Get().Write("FATAL: SoundTask failed to initialize.\n");
+        Logger::Get().WriteError("FATAL: SoundTask failed to initialize.\n");
         return false;
     }
 
     gameTask->priority = 60;
     if (!TaskHandler::GetSingleton().AddTask(gameTask))
     {
-        Logger::Get().Write("FATAL: GameTask failed to initialize.\n");
+        Logger::Get().WriteError("FATAL: GameTask failed to initialize.\n");
         return false;
     }
 
     globalTimer->priority = 10;
     if (!TaskHandler::GetSingleton().AddTask(globalTimer))
     {
-        Logger::Get().Write("FATAL: GlobalTimer failed to initialize.\n");
+        Logger::Get().WriteError("FATAL: GlobalTimer failed to initialize.\n");
         return false;
     }
 
@@ -405,7 +408,7 @@ void BrowserFrame(void *appPointer)
         bool recovered = false;
         try { recovered = app->graphicsTask->Start(); }
         catch (const std::exception& error) {
-            Logger::Get().Write("Graphics recovery failed: %s\n", error.what());
+            Logger::Get().WriteError("Graphics recovery failed: %s\n", error.what());
         }
         if (!recovered)
         {
@@ -493,7 +496,7 @@ int main(int argc, char *argv[])
 #ifdef __EMSCRIPTEN__
     if (!App::GetSingleton().Initialize(argc, argv))
     {
-        Logger::Get().Write("FATAL: Browser application initialization failed.\n");
+        Logger::Get().WriteError("FATAL: Browser application initialization failed.\n");
         EM_ASM({ Module.onAbort('Game initialization failed'); });
         return 1;
     }

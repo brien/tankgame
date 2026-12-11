@@ -113,14 +113,9 @@ bool LevelHandler::Load(const char filePath[])
         // Error checking
         if (!filein)
         {
-            Logger::Get().Write("ERROR: LevelHandler: failed to open file: %s  \n", filePath);
-
             errnum = errno;
-            Logger::Get().Write("Value of errno: %d\n", errno);
-            perror("Error printed by perror");
-            Logger::Get().Write("Error opening file: %s\n", strerror(errnum));
-
-            Logger::Get().Write("ERROR: LevelHandler: errnum: %d", strerror(errnum));
+            Logger::Get().WriteError("ERROR: LevelHandler: failed to open %s: %s (errno %d)\n",
+                                     filePath, strerror(errnum), errnum);
 
             return false;
         }
@@ -771,7 +766,7 @@ bool LevelHandler::LoadMetadata(const std::string &levelPath)
     const std::string metadataPath = GetMetadataPath(levelPath);
     std::ifstream file(metadataPath);
     if (!file.is_open()) {
-        Logger::Get().Write("LevelHandler: No metadata file found: %s, using defaults\n", metadataPath.c_str());
+        Logger::Get().WriteWarning("LevelHandler: No metadata file found: %s, using defaults\n", metadataPath.c_str());
         return false;
     }
     try {
@@ -782,7 +777,7 @@ bool LevelHandler::LoadMetadata(const std::string &levelPath)
         Logger::Get().Write("LevelHandler: Successfully loaded metadata from: %s\n", metadataPath.c_str());
         return true;
     } catch (const std::exception& error) {
-        Logger::Get().Write("LevelHandler: Invalid metadata file %s: %s; using defaults\n",
+        Logger::Get().WriteWarning("LevelHandler: Invalid metadata file %s: %s; using defaults\n",
                             metadataPath.c_str(), error.what());
         return false;
     }

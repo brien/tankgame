@@ -47,7 +47,7 @@ bool GraphicsTask::Start()
     resourceManager = std::make_unique<ResourceManager>();
     if (!resourceManager->Initialize())
     {
-        Logger::Get().Write("ERROR: Failed to initialize renderer resources\n");
+        Logger::Get().WriteError("ERROR: Failed to initialize renderer resources\n");
         return false;
     }
 
@@ -155,7 +155,7 @@ void GraphicsTask::InitializeNewRenderingPipeline()
 
         if (!renderingPipeline->Initialize())
         {
-            Logger::Get().Write("ERROR: Failed to initialize RenderingPipeline\n");
+            Logger::Get().WriteError("ERROR: Failed to initialize RenderingPipeline\n");
             renderingPipeline->Cleanup();
             renderingPipeline.reset();
             return;
@@ -165,7 +165,7 @@ void GraphicsTask::InitializeNewRenderingPipeline()
     }
     catch (const std::exception &e)
     {
-        Logger::Get().Write("ERROR: Exception during rendering pipeline initialization: %s\n", e.what());
+        Logger::Get().WriteError("ERROR: Exception during rendering pipeline initialization: %s\n", e.what());
         if (renderingPipeline) renderingPipeline->Cleanup();
         renderingPipeline.reset();
     }
@@ -212,7 +212,7 @@ void GraphicsTask::RenderWithNewPipeline()
 {
     if (!sceneDataBuilder || !renderingPipeline)
     {
-        Logger::Get().Write("ERROR: New rendering pipeline not properly initialized!\n");
+        Logger::Get().WriteError("ERROR: New rendering pipeline not properly initialized!\n");
         return;
     }
 
@@ -237,7 +237,7 @@ void GraphicsTask::RenderWithNewPipeline()
     }
     catch (const std::exception &e)
     {
-        Logger::Get().Write("ERROR: Exception during centralized rendering: %s\n", e.what());
+        Logger::Get().WriteError("ERROR: Exception during centralized rendering: %s\n", e.what());
     }
 }
 

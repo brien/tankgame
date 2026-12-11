@@ -4,6 +4,11 @@ project(TankGame)
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+option(TANKGAME_VERBOSE_LOGGING "Enable verbose logging by default (including browser builds)" OFF)
+if(TANKGAME_VERBOSE_LOGGING)
+    add_compile_definitions(TANKGAME_VERBOSE_LOGGING_DEFAULT)
+endif()
+
 include(FetchContent)
 
 # Use an installed package when available, with a pinned fallback so every

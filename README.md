@@ -56,6 +56,34 @@ renderer has been retired; `TANKGAME_RENDERER` overrides (including
 `compatibility`) are ignored. Linux/Windows retain OpenGL 2.1/GLSL 1.20,
 macOS uses OpenGL 3.2 core/GLSL 1.50, and the browser uses WebGL 1.
 
+## Logging
+
+Normal runs log warnings and errors to the console and `applog.txt` in the
+working directory. Enable gameplay and startup diagnostics on Linux/macOS with:
+
+```sh
+TANKGAME_VERBOSE_LOGGING=1 ./tankgame-linux
+```
+
+On Windows PowerShell, set `$env:TANKGAME_VERBOSE_LOGGING = "1"` before launching.
+Set it to `0` to disable diagnostics. For browser builds (or a verbose native
+build default), configure with `-DTANKGAME_VERBOSE_LOGGING=ON`; the default is
+`OFF` in every build configuration. Native environment settings override the
+build default. The browser performance script requires this option because it
+reads diagnostic lifecycle and performance messages.
+
+Each fixed message template is limited to once per second, even when its IDs or
+coordinates change. Its next emitted message reports the number of suppressed
+repeats; repeats at shutdown are not separately reported. File writes are
+buffered and flushed on normal shutdown, so an abrupt crash can lose the tail.
+The log is overwritten at startup. Messages longer than 1023 bytes are truncated.
+
+To compare gameplay performance, repeat the same level, player count, and firing
+pattern with diagnostics disabled and enabled, keeping the terminal and graphics
+settings the same. Compare frame times as well as FPS; rate limiting also applies
+in verbose mode. This comparison measures the new optional logging overhead,
+not the cost of the old unlimited logging.
+
 ## Model assets
 
 Player parts, enemy parts and pickups load from the six GLB files in

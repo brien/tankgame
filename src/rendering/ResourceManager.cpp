@@ -30,7 +30,7 @@ bool ResourceManager::Initialize() {
         fontTexture = std::make_shared<GpuTexture>(fontAtlas.image, TextureUploadOptions{false, false});
         for (int i = 0; i < FontAtlas::Count; ++i) fontGlyphs[i].SetGeometry(fontAtlas.glyphs[i].geometry);
     } catch (const std::exception& error) {
-        Logger::Get().Write("Font atlas initialization failed: %s\n", error.what());
+        Logger::Get().WriteError("Font atlas initialization failed: %s\n", error.what());
         success = false;
     }
     
@@ -90,7 +90,7 @@ bool ResourceManager::InitializeMeshes() {
         
         meshesLoaded = true;
     } catch (const std::exception& error) {
-        Logger::Get().Write("Model initialization failed: %s\n", error.what());
+        Logger::Get().WriteError("Model initialization failed: %s\n", error.what());
         CleanupMeshes();
     }
     

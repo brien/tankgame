@@ -56,7 +56,7 @@ std::vector<TankRenderData> TankDataExtractor::ExtractPlayerData(
     // Safety: Clamp numPlayers to prevent array bounds errors
     int safeNumPlayers = std::min(numPlayers, static_cast<int>(TankHandler::MAX_PLAYERS));
     if (safeNumPlayers != numPlayers) {
-        Logger::Get().Write("WARNING: TankDataExtractor numPlayers=%d clamped to %d\n", numPlayers, safeNumPlayers);
+        Logger::Get().WriteWarning("WARNING: TankDataExtractor numPlayers=%d clamped to %d\n", numPlayers, safeNumPlayers);
     }
     
     renderData.reserve(safeNumPlayers);
@@ -66,7 +66,7 @@ std::vector<TankRenderData> TankDataExtractor::ExtractPlayerData(
             // Validate tank ID before extraction
             int tankId = players[i].identity.GetLegacyId();
             if (tankId >= 0 || tankId < -2) {
-                Logger::Get().Write("WARNING: TankDataExtractor - player %d has invalid id=%d, skipping\n", i, tankId);
+                Logger::Get().WriteWarning("WARNING: TankDataExtractor - player %d has invalid id=%d, skipping\n", i, tankId);
                 continue;
             }
             
@@ -90,7 +90,7 @@ std::vector<TankRenderData> TankDataExtractor::ExtractPlayerDataFromPointers(
     // Safety: Clamp numPlayers to prevent array bounds errors
     int safeNumPlayers = std::min(numPlayers, static_cast<int>(TankHandler::MAX_PLAYERS));
     if (safeNumPlayers != numPlayers) {
-        Logger::Get().Write("WARNING: TankDataExtractor numPlayers=%d clamped to %d\\n", numPlayers, safeNumPlayers);
+        Logger::Get().WriteWarning("WARNING: TankDataExtractor numPlayers=%d clamped to %d\n", numPlayers, safeNumPlayers);
     }
     
     renderData.reserve(safeNumPlayers);

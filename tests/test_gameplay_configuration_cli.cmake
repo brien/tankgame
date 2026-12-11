@@ -32,7 +32,9 @@ file(REMOVE "${config}" "${invalid}")
 set(startup_dir "${TEST_DIR}/gameplay-startup-fixture")
 file(MAKE_DIRECTORY "${startup_dir}")
 function(check_startup expected)
+    # Successful config selection is an opt-in informational diagnostic.
     execute_process(COMMAND "${CMAKE_COMMAND}" -E env SDL_VIDEODRIVER=invalid
+        TANKGAME_VERBOSE_LOGGING=1
         "${GAME}" ${ARGN} WORKING_DIRECTORY "${startup_dir}"
         RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
     string(FIND "${output}" "${expected}" found)

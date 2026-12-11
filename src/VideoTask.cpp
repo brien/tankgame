@@ -28,8 +28,8 @@ bool VideoTask::Start()
 
     if (-1 == SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK))
     {
-        Logger::Get().Write("VideoTask::Start Failed:\n", SDL_GetError());
-        Logger::Get().Write("VideoTask::Start: SDL_InitSubSystem failed.\n");
+        Logger::Get().WriteError("VideoTask::Start Failed: %s\n", SDL_GetError());
+        Logger::Get().WriteError("VideoTask::Start: SDL_InitSubSystem failed.\n");
         return false;
     }
     GraphicsPlatform platform = GraphicsPlatform::Linux;
@@ -67,7 +67,7 @@ bool VideoTask::Start()
 
     if (!filein)
     {
-        Logger::Get().Write("VideoTask::Start: Failed to open settings.txt\n");
+        Logger::Get().WriteError("VideoTask::Start: Failed to open settings.txt\n");
         Logger::Get().Write("VideoTask::Start: Using default settings\n");
 
         flags = SDL_WINDOW_OPENGL;
@@ -147,20 +147,20 @@ bool VideoTask::Start()
     window = SDL_CreateWindow("tankgame", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, scrWidth, scrHeight, flags);
     if (!window)
     {
-        Logger::Get().Write("VideoTask::Start: SDL_CreateWindow failed: %s\n", SDL_GetError());
+        Logger::Get().WriteError("VideoTask::Start: SDL_CreateWindow failed: %s\n", SDL_GetError());
         return false;
     }
 
     glContext = SDL_GL_CreateContext(window);
     if (!glContext)
     {
-        Logger::Get().Write("VideoTask::Start: WebGL/OpenGL context creation failed: %s\n", SDL_GetError());
+        Logger::Get().WriteError("VideoTask::Start: WebGL/OpenGL context creation failed: %s\n", SDL_GetError());
         return false;
     }
 
     if (SDL_GL_MakeCurrent(window, glContext) != 0)
     {
-        Logger::Get().Write("VideoTask::Start: context activation failed: %s\n", SDL_GetError());
+        Logger::Get().WriteError("VideoTask::Start: context activation failed: %s\n", SDL_GetError());
         return false;
     }
 
@@ -169,7 +169,7 @@ bool VideoTask::Start()
     std::string loaderError;
     if (!GLFunctions::Initialize(loaderError))
     {
-        Logger::Get().Write("VideoTask::Start: %s\n", loaderError.c_str());
+        Logger::Get().WriteError("VideoTask::Start: %s\n", loaderError.c_str());
         SDL_GL_DeleteContext(glContext);
         glContext = nullptr;
         SDL_DestroyWindow(window);

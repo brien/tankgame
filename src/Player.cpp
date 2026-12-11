@@ -78,7 +78,7 @@ Tank *Player::CreatePlayerTank(float x, float y, float z)
 
     if (!gameWorld)
     {
-        Logger::Get().Write("ERROR: Player %d CreatePlayerTank - gameWorld is null!\n", playerIndex);
+        Logger::Get().WriteError("ERROR: Player %d CreatePlayerTank - gameWorld is null!\n", playerIndex);
         return nullptr;
     }
 
@@ -108,7 +108,7 @@ Tank *Player::CreatePlayerTank(float x, float y, float z)
     }
     else
     {
-        Logger::Get().Write("ERROR: Player %d CreatePlayerTank - GameWorld::CreateTank returned null!\n", playerIndex);
+        Logger::Get().WriteError("ERROR: Player %d CreatePlayerTank - GameWorld::CreateTank returned null!\n", playerIndex);
     }
 
     return tank;
@@ -269,7 +269,7 @@ void Player::Respawn()
     }
     else
     {
-        Logger::Get().Write("Player %d respawn FAILED - CreatePlayerTank returned null!\n", playerIndex);
+        Logger::Get().WriteError("Player %d respawn FAILED - CreatePlayerTank returned null!\n", playerIndex);
     }
 }
 

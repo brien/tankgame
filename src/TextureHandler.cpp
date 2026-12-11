@@ -10,7 +10,7 @@ void TextureHandler::LoadTexture(const char* fileName, TextureNames id, bool wra
         textures[id] = std::make_shared<GpuTexture>(*images[id],
                                                     TextureUploadOptions{wrap, true});
     } catch (const std::exception& error) {
-        Logger::Get().Write("TextureHandler: %s\n", error.what());
+        Logger::Get().WriteWarning("TextureHandler: %s\n", error.what());
     }
 }
 

@@ -1,6 +1,6 @@
 #include "ModernRenderer.h"
 
-#include <cstdio>
+#include "../Logger.h"
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -28,7 +28,7 @@ GLuint CompileShader(GLenum type, const char* source)
         GLFunctions::GetShaderiv(shader, GL_INFO_LOG_LENGTH, &length);
         std::vector<char> log(static_cast<std::size_t>(length > 0 ? length : 1));
         GLFunctions::GetShaderInfoLog(shader, length, nullptr, log.data());
-        std::fprintf(stderr, "Modern renderer shader compilation failed: %s\n", log.data());
+        Logger::Get().WriteError("Modern renderer shader compilation failed: %s\n", log.data());
         GLFunctions::DeleteShader(shader);
         throw std::runtime_error("Modern renderer shader compilation failed");
     }
@@ -85,7 +85,7 @@ public:
             GLFunctions::GetProgramiv(handle, GL_INFO_LOG_LENGTH, &length);
             std::vector<char> log(static_cast<std::size_t>(length > 0 ? length : 1));
             GLFunctions::GetProgramInfoLog(handle, length, nullptr, log.data());
-            std::fprintf(stderr, "Modern renderer program link failed: %s\n", log.data());
+            Logger::Get().WriteError("Modern renderer program link failed: %s\n", log.data());
             GLFunctions::DeleteProgram(handle);
             handle = 0;
             throw std::runtime_error("Modern renderer program link failed");
