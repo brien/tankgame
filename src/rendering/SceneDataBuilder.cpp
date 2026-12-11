@@ -24,7 +24,16 @@ SceneData SceneDataBuilder::BuildScene() const {
     scene.cameras = ExtractCameraData();
     
     // Extract UI data for HUD/Menu/Debug rendering
-    scene.uiData = ExtractUIData();
+    auto uiData = ExtractUIData();
+    // Count the whole level before any player-specific visibility filtering.
+    int enemiesRemaining = 0;
+    for (const auto& tank : scene.tanks) {
+        if (tank.alive && !tank.isPlayer) ++enemiesRemaining;
+    }
+    for (auto& hud : uiData->playerHUDs) {
+        hud.enemiesRemaining = enemiesRemaining;
+    }
+    scene.uiData = std::move(uiData);
     
     // Extract game state information
     ExtractGameState(scene);

@@ -69,26 +69,33 @@ TEST(UITextTest, StatusUsesPlayerValuesColorsAndIndependentVisibility) {
     hud.health = 37; hud.maxHealth = 150;
     hud.energy = 12; hud.maxEnergy = 200;
     hud.comboNumber = 7; hud.special = 125;
+    hud.enemiesRemaining = 3;
     hud.showFPSCounter = false;
     const auto lines = TextRenderer::StatusLines(hud, 801, 301);
-    ASSERT_EQ(lines.size(), 4u);
+    ASSERT_EQ(lines.size(), 5u);
     EXPECT_EQ(lines[0].text, "Health: 37 / 150");
     EXPECT_EQ(lines[1].text, "Energy: 12 / 200");
     EXPECT_EQ(lines[2].text, "Combo: 7");
     EXPECT_EQ(lines[3].text, "Special: 125");
+    EXPECT_EQ(lines[4].text, "Enemies: 3");
+    EXPECT_FLOAT_EQ(lines[4].x, 12);
+    EXPECT_FLOAT_EQ(lines[4].y, 271);
     EXPECT_FLOAT_EQ(lines[0].color.x, hud.healthColor.x);
     EXPECT_FLOAT_EQ(lines[1].color.y, hud.energyColor.y);
     EXPECT_FLOAT_EQ(lines[2].color.z, hud.comboColor.z);
     EXPECT_FLOAT_EQ(lines[3].color.x, hud.specialColor.x);
     hud.showHealthBar = hud.showComboMeter = false;
     const auto hidden = TextRenderer::StatusLines(hud, 801, 301);
-    ASSERT_EQ(hidden.size(), 2u);
+    ASSERT_EQ(hidden.size(), 3u);
     EXPECT_EQ(hidden[0].text, lines[1].text);
     EXPECT_EQ(hidden[1].text, lines[3].text);
     EXPECT_EQ(hidden[0].y, lines[1].y);
     EXPECT_EQ(hidden[1].y, lines[3].y);
     hud.showEnergyBar = hud.showSpecialMeter = false;
-    EXPECT_TRUE(TextRenderer::StatusLines(hud, 801, 301).empty());
+    hud.enemiesRemaining = 0;
+    const auto cleared = TextRenderer::StatusLines(hud, 801, 301);
+    ASSERT_EQ(cleared.size(), 1u);
+    EXPECT_EQ(cleared[0].text, "Enemies: 0");
 }
 
 TEST(UITextTest, StatusUsesLocalViewportAndHandlesInvalidNumbers) {

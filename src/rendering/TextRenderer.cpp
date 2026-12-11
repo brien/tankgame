@@ -55,7 +55,7 @@ std::vector<UITextLine> TextRenderer::StatusLines(const HUDRenderData& data, int
     // Fixed rows keep changing values and visibility from moving other labels.
     // Coordinates are local to the current drawable viewport, including splits.
     if (width <= 0 || height <= 0) return {};
-    const float top = float(std::max(0, height - 96));
+    const float top = float(std::max(0, height - 118));
     const auto number = [](float value) {
         if (!std::isfinite(value)) return std::string("?");
         char text[64];
@@ -75,6 +75,8 @@ std::vector<UITextLine> TextRenderer::StatusLines(const HUDRenderData& data, int
     if (data.showSpecialMeter)
         lines.push_back({"Special: " + number(data.special),
             12, top + 66, data.specialColor});
+    lines.push_back({"Enemies: " + std::to_string(data.enemiesRemaining),
+        12, top + 88, Vector3(1,1,1)});
     return lines;
 }
 

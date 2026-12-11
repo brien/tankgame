@@ -11,6 +11,7 @@
 #include "InputTask.h"
 #include "GlobalTimer.h"
 #include "rendering/HUDDataExtractor.h"
+#include "rendering/SceneDataBuilder.h"
 
 class GameTaskStateTest : public ::testing::Test {
 protected:
@@ -101,6 +102,29 @@ protected:
     InputTask input;
     float savedDelta = 0;
 };
+
+TEST_F(GameTaskStateTest, EnemyCounterTracksLivingEnemiesForBothPlayers) {
+    StartMode(1);
+    for (const auto& tank : World().GetTanks()) {
+        if (tank->identity.IsEnemy()) tank->Kill();
+    }
+    SceneDataBuilder builder(TankHandler::GetSingleton(), LevelHandler::GetSingleton(),
+        &World(), task.GetPlayerManager());
+    const auto expectCount = [&](int expected) {
+        const auto scene = builder.BuildSceneForPlayer(1);
+        ASSERT_EQ(scene.uiData->playerHUDs.size(), 2u);
+        for (const auto& hud : scene.uiData->playerHUDs)
+            EXPECT_EQ(hud.enemiesRemaining, expected);
+    };
+    expectCount(0);
+    Tank* enemy = World().CreateTank();
+    enemy->identity = TankIdentity::Enemy(0);
+    enemy->alive = true;
+    enemy->x = 10000; // Off-screen enemies still count toward the level total.
+    expectCount(1);
+    enemy->Kill(); // Still owned by the world until cleanup.
+    expectCount(0);
+}
 
 TEST_F(GameTaskStateTest, ReturningToMenuRestoresInitialTitleScene) {
     ASSERT_TRUE(task.Start());

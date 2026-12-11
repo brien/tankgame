@@ -40,6 +40,7 @@ struct HUDRenderData {
     float combo;                        // Combo meter (0.0 - 100.0)
     float special;                      // Special ability meter (0.0 - 100.0)
     int comboNumber;                    // Current combo number for display
+    int enemiesRemaining = 0;           // Living enemy tanks across the level
     
     // HUD element visibility and states
     bool showTargeting;                 // Show targeting line
