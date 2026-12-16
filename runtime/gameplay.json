@@ -9,132 +9,243 @@
     "combinations": [
       {
         "overrides": {
-          "attack": 50.0,
-          "fireCost": 20.0,
-          "fireIntervalSeconds": 0.4000000059604645
+          "attack": 12,
+          "fireCost": 8,
+          "fireIntervalSeconds": 0.12,
+          "bounces": 0
         },
         "primary": "red",
         "secondary": "grey"
       },
       {
         "overrides": {
-          "attack": 200.0,
-          "fireCost": 20.0,
-          "fireIntervalSeconds": 0.10000000149011612
+          "attack": 25,
+          "fireCost": 18,
+          "fireIntervalSeconds": 0.28,
+          "bounces": 0
         },
         "primary": "red",
         "secondary": "blue"
       },
       {
         "overrides": {
-          "attack": 120.0,
+          "attack": 22,
           "bounces": 2,
-          "fireCost": 12.5,
-          "fireIntervalSeconds": 0.07500000298023224
+          "fireCost": 8,
+          "fireIntervalSeconds": 0.1
         },
         "primary": "red",
         "secondary": "yellow"
       },
       {
         "overrides": {
-          "attack": 100.0,
-          "fireCost": 66.66666412353516
+          "attack": 75,
+          "fireCost": 30,
+          "fireIntervalSeconds": 0.5,
+          "bounces": 0
         },
         "primary": "blue",
         "secondary": "grey"
       },
       {
         "overrides": {
-          "attack": 200.0,
-          "fireCost": 66.66666412353516
+          "attack": 50,
+          "fireCost": 24,
+          "fireIntervalSeconds": 0.38,
+          "bounces": 0
         },
         "primary": "blue",
         "secondary": "red"
       },
       {
         "overrides": {
-          "attack": 800.0,
+          "attack": 40,
           "bounces": 1,
-          "fireCost": 66.66666412353516
+          "fireCost": 26,
+          "fireIntervalSeconds": 0.42
         },
         "primary": "blue",
         "secondary": "yellow"
       },
       {
         "overrides": {
-          "attack": 500.0,
+          "attack": 45,
           "bounces": 1,
-          "fireCost": 66.66666412353516
+          "fireCost": 28,
+          "fireIntervalSeconds": 0.45
         },
         "primary": "blue",
         "secondary": "purple"
       },
       {
         "overrides": {
-          "attack": 150.0,
+          "attack": 35,
           "bounces": 64,
-          "fireCost": 25.0,
-          "fireIntervalSeconds": 0.25
+          "fireCost": 18,
+          "fireIntervalSeconds": 0.38
         },
         "primary": "yellow",
         "secondary": "red"
       },
       {
         "overrides": {
-          "attack": 400.0,
+          "attack": 45,
           "bounces": 32,
-          "fireCost": 50.0,
-          "fireIntervalSeconds": 0.800000011920929
+          "fireCost": 28,
+          "fireIntervalSeconds": 0.55
         },
         "primary": "yellow",
         "secondary": "blue"
       },
       {
         "overrides": {
-          "attack": 500.0,
+          "attack": 40,
           "bounces": 64,
-          "fireCost": 50.0,
-          "fireIntervalSeconds": 0.800000011920929
+          "fireCost": 26,
+          "fireIntervalSeconds": 0.52
         },
         "primary": "yellow",
         "secondary": "purple"
       },
       {
         "overrides": {
-          "attack": 150.0,
-          "fireCost": 25.0,
-          "fireIntervalSeconds": 0.25
+          "attack": 30,
+          "fireCost": 20,
+          "fireIntervalSeconds": 0.5,
+          "bounces": 64
         },
         "primary": "purple",
         "secondary": "grey"
       },
       {
         "overrides": {
-          "attack": 150.0,
-          "fireCost": 25.0,
-          "fireIntervalSeconds": 0.25
+          "attack": 30,
+          "fireCost": 18,
+          "fireIntervalSeconds": 0.42,
+          "bounces": 64
         },
         "primary": "purple",
         "secondary": "red"
       },
       {
         "overrides": {
-          "attack": 500.0,
-          "fireCost": 50.0,
-          "fireIntervalSeconds": 0.800000011920929
+          "attack": 45,
+          "fireCost": 28,
+          "fireIntervalSeconds": 0.55,
+          "bounces": 64
         },
         "primary": "purple",
         "secondary": "blue"
       },
       {
         "overrides": {
-          "attack": 500.0,
+          "attack": 35,
           "bounces": 64,
-          "fireCost": 50.0,
-          "fireIntervalSeconds": 0.800000011920929
+          "fireCost": 22,
+          "fireIntervalSeconds": 0.48
         },
         "primary": "purple",
         "secondary": "yellow"
+      },
+      {
+        "primary": "red",
+        "secondary": "red",
+        "overrides": {
+          "attack": 25,
+          "fireIntervalSeconds": 0.12,
+          "fireCost": 10,
+          "bounces": 0
+        }
+      },
+      {
+        "primary": "red",
+        "secondary": "purple",
+        "overrides": {
+          "attack": 25,
+          "fireIntervalSeconds": 0.24,
+          "fireCost": 16,
+          "bounces": 0
+        }
+      },
+      {
+        "primary": "blue",
+        "secondary": "blue",
+        "overrides": {
+          "attack": 75,
+          "fireIntervalSeconds": 0.5,
+          "fireCost": 30,
+          "bounces": 0
+        }
+      },
+      {
+        "primary": "yellow",
+        "secondary": "grey",
+        "overrides": {
+          "attack": 30,
+          "fireIntervalSeconds": 0.45,
+          "fireCost": 18,
+          "bounces": 400
+        }
+      },
+      {
+        "primary": "yellow",
+        "secondary": "yellow",
+        "overrides": {
+          "attack": 30,
+          "fireIntervalSeconds": 0.45,
+          "fireCost": 20,
+          "bounces": 400
+        }
+      },
+      {
+        "primary": "purple",
+        "secondary": "purple",
+        "overrides": {
+          "attack": 30,
+          "fireIntervalSeconds": 0.5,
+          "fireCost": 20,
+          "bounces": 64
+        }
+      },
+      {
+        "primary": "grey",
+        "secondary": "red",
+        "overrides": {
+          "attack": 35,
+          "fireIntervalSeconds": 0.45,
+          "fireCost": 14,
+          "bounces": 0
+        }
+      },
+      {
+        "primary": "grey",
+        "secondary": "blue",
+        "overrides": {
+          "attack": 40,
+          "fireIntervalSeconds": 0.55,
+          "fireCost": 22,
+          "bounces": 0
+        }
+      },
+      {
+        "primary": "grey",
+        "secondary": "yellow",
+        "overrides": {
+          "attack": 30,
+          "fireIntervalSeconds": 0.45,
+          "fireCost": 18,
+          "bounces": 0
+        }
+      },
+      {
+        "primary": "grey",
+        "secondary": "purple",
+        "overrides": {
+          "attack": 30,
+          "fireIntervalSeconds": 0.5,
+          "fireCost": 18,
+          "bounces": 0
+        }
       }
     ],
     "difficulties": {
@@ -322,7 +433,7 @@
     "projectile": {
       "childBounces": 4,
       "collisionRadius": 0.10000000149011612,
-      "firstBouncePowerMultiplier": 1.5,
+      "firstBouncePowerMultiplier": 1.8,
       "lifetimeSeconds": 100.0,
       "purpleChildBounces": 16,
       "purpleChildPowerMultiplier": 2.0,
@@ -382,11 +493,11 @@
     },
     "types": {
       "blue": {
-        "attack": 2200.0,
+        "attack": 175,
         "b": 1.0,
         "bounces": 0,
         "energyRegen": 50.0,
-        "fireCost": 100.0,
+        "fireCost": 30,
         "fireIntervalSeconds": 0.5,
         "g": 0.0,
         "maxEnergy": 100.0,
@@ -394,11 +505,11 @@
         "r": 0.0
       },
       "grey": {
-        "attack": 200.0,
+        "attack": 35,
         "b": 0.5,
         "bounces": 0,
         "energyRegen": 50.0,
-        "fireCost": 50.0,
+        "fireCost": 12.5,
         "fireIntervalSeconds": 0.5,
         "g": 0.5,
         "maxEnergy": 100.0,
@@ -406,11 +517,11 @@
         "r": 0.5
       },
       "purple": {
-        "attack": 300.0,
+        "attack": 30,
         "b": 1.0,
         "bounces": 64,
         "energyRegen": 50.0,
-        "fireCost": 25.0,
+        "fireCost": 20,
         "fireIntervalSeconds": 0.5,
         "g": 0.0,
         "maxEnergy": 100.0,
@@ -418,24 +529,24 @@
         "r": 1.0
       },
       "red": {
-        "attack": 100.0,
+        "attack": 25,
         "b": 0.0,
         "bounces": 0,
         "energyRegen": 55.0,
-        "fireCost": 10.0,
-        "fireIntervalSeconds": 0.05000000074505806,
+        "fireCost": 8,
+        "fireIntervalSeconds": 0.12,
         "g": 0.0,
         "maxEnergy": 100.0,
         "moveCost": 0.0,
         "r": 1.0
       },
       "yellow": {
-        "attack": 300.0,
+        "attack": 30,
         "b": 0.0,
-        "bounces": 400,
+        "bounces": 20,
         "energyRegen": 50.0,
-        "fireCost": 25.0,
-        "fireIntervalSeconds": 0.5,
+        "fireCost": 18,
+        "fireIntervalSeconds": 0.45,
         "g": 1.0,
         "maxEnergy": 100.0,
         "moveCost": 0.0,
