@@ -27,7 +27,6 @@ void ValidateConfig(const TankTypeConfig& config, const std::string& path) {
     Nonnegative(config.energyRegen, path + ".energyRegen");
     Nonnegative(config.moveCost, path + ".moveCost");
     Nonnegative(config.fireCost, path + ".fireCost");
-    Nonnegative(config.specialChargeCost, path + ".specialChargeCost");
     Require(config.bounces >= 0, path + ".bounces");
     Require(std::isfinite(config.r) && config.r >= 0 && config.r <= 1, path + ".r");
     Require(std::isfinite(config.g) && config.g >= 0 && config.g <= 1, path + ".g");
@@ -46,13 +45,20 @@ TankTypeConfig ResolveTankType(const GameplayDefinitions& definitions,
         overrides.fireIntervalSeconds.Apply(result.fireIntervalSeconds);
         overrides.attack.Apply(result.attack);
         overrides.fireCost.Apply(result.fireCost);
-        overrides.specialChargeCost.Apply(result.specialChargeCost);
         overrides.bounces.Apply(result.bounces);
     }
     return result;
 }
 
 void ValidateDefinitions(const GameplayDefinitions& definitions) {
+    std::map<std::string, bool> ids;
+    for (const auto& d : definitions.charging) {
+        Special::ValidateDefinition(d);
+        Require(ids.emplace(d.id, true).second, "charging.duplicateId");
+    }
+    Require(ids.count(definitions.defaultChargingPolicy), "defaultChargingPolicy");
+    for (const auto& id : definitions.playerChargingPolicies)
+        Require(ids.count(id), "playerChargingPolicies");
     Nonnegative(definitions.input.mouseTurretScale, "input.mouseTurretScale");
     Nonnegative(definitions.input.keyboardTurretRate, "input.keyboardTurretRate");
     Nonnegative(definitions.input.keyboardTurboTurretRate, "input.keyboardTurboTurretRate");
@@ -160,9 +166,6 @@ void ValidateDefinitions(const GameplayDefinitions& definitions) {
     Nonnegative(definitions.player.spawnHeight, "player.spawnHeight");
     Nonnegative(definitions.player.respawnDelaySeconds, "player.respawnDelaySeconds");
     Nonnegative(definitions.player.versusRespawnDelaySeconds, "player.versusRespawnDelaySeconds");
-    Nonnegative(definitions.player.comboDecayPerSecond, "player.comboDecayPerSecond");
-    Nonnegative(definitions.player.comboChargeFraction, "player.comboChargeFraction");
-    Require(std::isfinite(definitions.player.specialChargeMax) && definitions.player.specialChargeMax > 0, "player.specialChargeMax");
     Nonnegative(definitions.player.matchingPickupEnergyFraction, "player.matchingPickupEnergyFraction");
     Nonnegative(definitions.player.otherPickupEnergyFraction, "player.otherPickupEnergyFraction");
     Require(definitions.player.pickupScore >= 0, "player.pickupScore");
@@ -170,16 +173,6 @@ void ValidateDefinitions(const GameplayDefinitions& definitions) {
     Require(std::isfinite(definitions.combat.energyReturnDivisor) && definitions.combat.energyReturnDivisor > 0, "combat.energyReturnDivisor");
     Nonnegative(definitions.combat.friendlyResourceThresholdMultiplier, "combat.friendlyResourceThresholdMultiplier");
     Nonnegative(definitions.combat.blueSpecialHitPowerBonus, "combat.blueSpecialHitPowerBonus");
-    Require(std::isfinite(definitions.combat.hitComboDivisor) && definitions.combat.hitComboDivisor > 0, "combat.hitComboDivisor");
-    Require(definitions.combat.streakThreshold >= 0, "combat.streakThreshold");
-    Require(std::isfinite(definitions.combat.streakComboDivisor) && definitions.combat.streakComboDivisor > 0, "combat.streakComboDivisor");
-    Nonnegative(definitions.combat.distanceThreshold, "combat.distanceThreshold");
-    Require(std::isfinite(definitions.combat.distanceComboDivisor) && definitions.combat.distanceComboDivisor > 0, "combat.distanceComboDivisor");
-    Nonnegative(definitions.combat.bounceBonusMaxAgeSeconds, "combat.bounceBonusMaxAgeSeconds");
-    Nonnegative(definitions.combat.bounceBonusBase, "combat.bounceBonusBase");
-    Require(std::isfinite(definitions.combat.bounceAgeDivisor) && definitions.combat.bounceAgeDivisor > 0, "combat.bounceAgeDivisor");
-    Nonnegative(definitions.combat.killBonus, "combat.killBonus");
-    Require(std::isfinite(definitions.combat.killComboDivisor) && definitions.combat.killComboDivisor > 0, "combat.killComboDivisor");
     Require(definitions.projectile.purpleMaxPower >= definitions.projectile.purpleMinPower, "projectile.purpleMaxPower");
     const auto& tank = definitions.tank;
     Require(std::isfinite(tank.maxHealth) && tank.maxHealth > 0, "tank.maxHealth");

@@ -76,6 +76,9 @@ public:
     float GetPower() const { return power; }
     TankType GetType1() const { return type1; }
     TankType GetType2() const { return type2; }
+    Special::AttackOrigin GetAttackOrigin() const { return attackOrigin; }
+    unsigned long long GetOwnerGeneration() const { return ownerGeneration; }
+    void SetOwnerGeneration(unsigned long long value) { ownerGeneration = value; }
     const TankIdentity& GetOwnerIdentity() const { return ownerIdentity; }
     int GetTankId() const { return ownerIdentity.GetLegacyId(); }  // Backward compatibility
     float GetMoveRate() const { return moveRate; }
@@ -93,6 +96,8 @@ public:
     void HandleLevelCollision(float xpp, float zpp, float ory);
 
 private:
+    Special::AttackOrigin attackOrigin = Special::AttackOrigin::Normal;
+    unsigned long long ownerGeneration = 0;
     // A projectile and its copied children retain their original session rules.
     std::shared_ptr<const Gameplay::GameplayDefinitions> gameplayDefinitions;
     float x = 0.0f, y = 0.0f, z = 0.0f;

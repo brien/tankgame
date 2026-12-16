@@ -83,7 +83,7 @@ GameplayDefinitions LoadStartupDefinitions(const DefinitionOptions& options, std
     const std::string path = options.path.empty() ? "gameplay.json" : options.path;
     try {
         auto definitions = LoadDefinitionFile(path);
-        if (diagnostic) *diagnostic = "Loaded " + path + " (schema version 1)";
+        if (diagnostic) *diagnostic = "Loaded " + path + " (schema version 2)";
         return definitions;
     } catch (const std::exception& e) {
         if (diagnostic) *diagnostic = "Could not load " + path + ": " + e.what() +

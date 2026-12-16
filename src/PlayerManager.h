@@ -50,7 +50,9 @@ public:
     void NextFrame(); // Called by GameTask
     
     // Player-specific game logic (migrated from TankHandler)
-    void UpdatePlayerCombos();
+    void UpdateSpecials();
+    unsigned long long GetPlayerGeneration(int index) const { return index >= 0 && index < MAX_PLAYERS ? playerGenerations[index] : 0; }
+    void OnCombatResult(const Special::CombatResult& result);
     void UpdatePlayerTargeting(); 
     void UpdateVersusMode();
     
@@ -80,18 +82,14 @@ public:
     // Compatibility with existing rendering system
     // These methods provide access to player data in the format expected by current renderers
     const std::array<Tank*, MAX_PLAYERS> GetPlayerTanks() const;
-    const std::array<float, MAX_PLAYERS> GetSpecialCharges() const;
     const std::array<int, MAX_PLAYERS> GetScores() const;
     const std::array<int, MAX_PLAYERS> GetWins() const;
-    const std::array<float, MAX_PLAYERS> GetCombos() const;
-    const std::array<int, MAX_PLAYERS> GetComboNumbers() const;
-    const std::array<int, MAX_PLAYERS> GetHitCombos() const;
     
     // Helper methods for accessing player data via tank ID (negative for players)
     Player* GetPlayerByTankId(int tankId);
-    void ResetHitComboByTankId(int tankId);
 
 private:
+    std::array<unsigned long long, MAX_PLAYERS> playerGenerations{{0, 0}};
     // Player instances
     std::array<std::unique_ptr<Player>, MAX_PLAYERS> players;
     int numPlayers = 1;

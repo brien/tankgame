@@ -17,10 +17,12 @@ public:
     CombatSystem(const CombatSystem&) = delete;
     CombatSystem& operator=(const CombatSystem&) = delete;
     
+    void SetPlayerManager(class PlayerManager* value) { players = value; }
     void Initialize();
     void Shutdown();
     
 private:
+    class PlayerManager* players = nullptr;
     // Event handlers for different collision types
     void OnBulletCollision(const BulletCollisionEvent& event);
     void OnBulletLevelCollision(const BulletLevelCollisionEvent& event);
@@ -32,7 +34,5 @@ private:
     CollisionOutcome HandleBulletTankCollision(class Bullet* bullet, class Tank* tank);
     void HandleBulletPlayerCollision(class Bullet* bullet, class Tank* player);
     void ApplyTankDamage(class Tank* tank, float damage, class Bullet* source);
-    void UpdatePlayerCombos(int playerIndex, class Tank* target, class Bullet* bullet);
     void CreateCollisionEffects(float x, float y, float z, float r, float g, float b, float angle);
-    void ResetPlayerCombo(int playerIndex);
 };

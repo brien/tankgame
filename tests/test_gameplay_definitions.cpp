@@ -45,7 +45,6 @@ TEST(GameplayDefinitionsTest, AllOrderedPairsHaveExpectedResolvedWeaponValues) {
         EXPECT_FLOAT_EQ(config.fireIntervalSeconds, intervals[p][s]);
         EXPECT_FLOAT_EQ(config.fireCost, costs[p][s]);
         EXPECT_EQ(config.bounces, bounces[p][s]);
-        EXPECT_FLOAT_EQ(config.specialChargeCost, 2);
         EXPECT_FLOAT_EQ(config.maxEnergy, 100);
         EXPECT_FLOAT_EQ(config.energyRegen, p == 1 ? 55 : 50);
     }
@@ -108,7 +107,6 @@ TEST(GameplayDefinitionsTest, TypeApplicationUsesResolvedCostsAndPreservesLiveSt
     tank.SetType(TankType::TYPE_BLUE, TankType::TYPE_GREY);
     EXPECT_FLOAT_EQ(tank.GetStats().weapon.fireCost, 100/1.5f);
     EXPECT_FLOAT_EQ(tank.GetStats().weapon.fireIntervalSeconds, .5f);
-    EXPECT_FLOAT_EQ(tank.GetStats().weapon.specialChargeCost, 2);
     EXPECT_FLOAT_EQ(tank.health, 37);
     EXPECT_FLOAT_EQ(tank.energy, 71);
     EXPECT_FLOAT_EQ(tank.fireTimer, .3f);
@@ -340,15 +338,11 @@ protected:
         definitions.player.spawnHeight = 20;
         definitions.player.respawnDelaySeconds = .2f;
         definitions.player.versusRespawnDelaySeconds = .3f;
-        definitions.player.comboChargeFraction = .25f;
-        definitions.player.comboDecayPerSecond = 2;
-        definitions.player.specialChargeMax = 40;
         definitions.player.pickupScore = 250;
         definitions.player.otherPickupEnergyFraction = .25f;
         definitions.combat.healthReturnDivisor = 4;
         definitions.combat.energyReturnDivisor = 5;
         definitions.combat.blueSpecialHitPowerBonus = 17;
-        definitions.combat.hitComboDivisor = 5;
         definitions.tank.turboEnergyPerSecond = 70;
         definitions.tank.turretInputScale = 5;
         definitions.tank.turretMaxStepDegrees = 1;
@@ -422,7 +416,7 @@ TEST_F(GameplayRulesTest, PurpleChargingAndYellowChildrenUseConfiguredParameters
     }
 }
 
-TEST_F(GameplayRulesTest, CombatHealingPowerBonusesAndComboUseSessionRules) {
+TEST_F(GameplayRulesTest, CombatHealingAndPowerBonusesUseSessionRules) {
     auto* player = task.GetPlayerManager()->GetPlayer(1);
     auto* target = player->CreatePlayerTank(45, 2, 45);
     target->health = 20;
@@ -441,8 +435,8 @@ TEST_F(GameplayRulesTest, CombatHealingPowerBonusesAndComboUseSessionRules) {
     EXPECT_FLOAT_EQ(enemy.health, 800);
     EXPECT_FLOAT_EQ(blue->GetPower(), 217);
     auto* shooter = task.GetPlayerManager()->GetPlayer(0);
-    EXPECT_FLOAT_EQ(shooter->GetCombo(), .2f);
-    EXPECT_FLOAT_EQ(shooter->GetSpecialCharge(), .05f);
+
+    EXPECT_FLOAT_EQ(shooter->GetSpecialStatus().progress, 0);
 }
 
 TEST_F(GameplayRulesTest, SelfHitGracePeriodUsesSameRuleInCombat) {
@@ -466,12 +460,11 @@ TEST_F(GameplayRulesTest, PlayerRewardsSpawnAndHudUseSessionRules) {
     auto* tank = player->GetControlledTank();
     ASSERT_NE(tank, nullptr);
     EXPECT_FLOAT_EQ(tank->y, 20);
-    player->AddCombo(10, 1);
-    EXPECT_FLOAT_EQ(player->GetSpecialCharge(), 2.5f);
-    player->UpdateComboDecay();
-    EXPECT_NEAR(player->GetCombo(), 9.8f, .0001f);
-    player->AddSpecialCharge(100);
-    EXPECT_FLOAT_EQ(player->GetSpecialCharge(), 40);
+    player->GetSpecialController().Grant(.25);
+    EXPECT_FLOAT_EQ(player->GetSpecialStatus().progress, .25f);
+
+    player->GetSpecialController().Grant(1);
+    EXPECT_FLOAT_EQ(player->GetSpecialStatus().progress, 1);
     tank->SetPosition(30, 2, 30);
     tank->energy = 0;
     configuredWorld->CreateItem(30, 2.1f, 30, TankType::TYPE_BLUE);
@@ -479,7 +472,7 @@ TEST_F(GameplayRulesTest, PlayerRewardsSpawnAndHudUseSessionRules) {
     EXPECT_FLOAT_EQ(tank->energy, tank->GetStats().weapon.maxEnergy * .25f);
     EXPECT_EQ(player->GetScore(), 250);
     const auto hud = HUDDataExtractor::ExtractPlayerHUD(*tank, 0);
-    EXPECT_FLOAT_EQ(hud.maxSpecialCharge, 40);
+    EXPECT_FLOAT_EQ(hud.maxSpecialCharge, 1);
 }
 
 TEST_F(GameplayRulesTest, MovementRulesAreIndependentOfJumpCost) {
@@ -536,7 +529,7 @@ TEST(GameplayDefinitionsTest, InvalidRuleRangesRejectConfiguration) {
     definitions.projectile.yellowRedChildCount = 1025;
     EXPECT_THROW(ValidateDefinitions(definitions), std::invalid_argument);
     definitions = BuildBuiltInDefinitions();
-    definitions.player.specialChargeMax = std::numeric_limits<float>::infinity();
+    definitions.charging[0].damagePerActivation = std::numeric_limits<double>::infinity();
     EXPECT_THROW(ValidateDefinitions(definitions), std::invalid_argument);
 }
 
@@ -595,7 +588,7 @@ TEST_F(GameplayRulesTest, SpecialLayoutsAndNormalMuzzleUseSessionDefinitions) {
     const auto shoot = [&](TankType primary, TankType secondary) {
         tank->SetType(primary, secondary);
         tank->fireTimer = 10;
-        player->SetSpecialCharge(40);
+        player->GetSpecialController().Grant(1);
         const size_t start = configuredWorld->GetBullets().size();
         tank->Special(1);
         return start;

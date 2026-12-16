@@ -1,4 +1,5 @@
 #include "GameWorld.h"
+#include "PlayerManager.h"
 #include "Tank.h"
 #include "Bullet.h"
 #include "Item.h"
@@ -91,6 +92,8 @@ Bullet* GameWorld::CreateBullet(const Bullet& prototype) {
 }
 
 Bullet* GameWorld::RegisterBullet(Bullet* bullet) {
+    if (bullet && playerManager && bullet->GetOwnerGeneration() == 0 && bullet->GetOwnerIdentity().IsPlayer())
+        bullet->SetOwnerGeneration(playerManager->GetPlayerGeneration(bullet->GetOwnerIdentity().GetPlayerIndex()));
     // Set GameWorld reference so bullet can create FX
     if (bullet) {
         bullet->SetGameWorld(this);

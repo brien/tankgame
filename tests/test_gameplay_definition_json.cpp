@@ -26,7 +26,6 @@ void Equal(const TankTypeConfig& a, const TankTypeConfig& b) {
     EXPECT_EQ(a.energyRegen, b.energyRegen) << "TankTypeConfig.energyRegen";
     EXPECT_EQ(a.moveCost, b.moveCost) << "TankTypeConfig.moveCost";
     EXPECT_EQ(a.fireCost, b.fireCost) << "TankTypeConfig.fireCost";
-    EXPECT_EQ(a.specialChargeCost, b.specialChargeCost) << "TankTypeConfig.specialChargeCost";
     EXPECT_EQ(a.bounces, b.bounces) << "TankTypeConfig.bounces";
     EXPECT_EQ(a.r, b.r) << "TankTypeConfig.r";
     EXPECT_EQ(a.g, b.g) << "TankTypeConfig.g";
@@ -78,9 +77,6 @@ void Equal(const PlayerRules& a, const PlayerRules& b) {
     EXPECT_EQ(a.spawnHeight, b.spawnHeight) << "PlayerRules.spawnHeight";
     EXPECT_EQ(a.respawnDelaySeconds, b.respawnDelaySeconds) << "PlayerRules.respawnDelaySeconds";
     EXPECT_EQ(a.versusRespawnDelaySeconds, b.versusRespawnDelaySeconds) << "PlayerRules.versusRespawnDelaySeconds";
-    EXPECT_EQ(a.comboDecayPerSecond, b.comboDecayPerSecond) << "PlayerRules.comboDecayPerSecond";
-    EXPECT_EQ(a.comboChargeFraction, b.comboChargeFraction) << "PlayerRules.comboChargeFraction";
-    EXPECT_EQ(a.specialChargeMax, b.specialChargeMax) << "PlayerRules.specialChargeMax";
     EXPECT_EQ(a.matchingPickupEnergyFraction, b.matchingPickupEnergyFraction) << "PlayerRules.matchingPickupEnergyFraction";
     EXPECT_EQ(a.otherPickupEnergyFraction, b.otherPickupEnergyFraction) << "PlayerRules.otherPickupEnergyFraction";
     EXPECT_EQ(a.pickupScore, b.pickupScore) << "PlayerRules.pickupScore";
@@ -90,16 +86,6 @@ void Equal(const CombatRules& a, const CombatRules& b) {
     EXPECT_EQ(a.energyReturnDivisor, b.energyReturnDivisor) << "CombatRules.energyReturnDivisor";
     EXPECT_EQ(a.friendlyResourceThresholdMultiplier, b.friendlyResourceThresholdMultiplier) << "CombatRules.friendlyResourceThresholdMultiplier";
     EXPECT_EQ(a.blueSpecialHitPowerBonus, b.blueSpecialHitPowerBonus) << "CombatRules.blueSpecialHitPowerBonus";
-    EXPECT_EQ(a.hitComboDivisor, b.hitComboDivisor) << "CombatRules.hitComboDivisor";
-    EXPECT_EQ(a.streakThreshold, b.streakThreshold) << "CombatRules.streakThreshold";
-    EXPECT_EQ(a.streakComboDivisor, b.streakComboDivisor) << "CombatRules.streakComboDivisor";
-    EXPECT_EQ(a.distanceThreshold, b.distanceThreshold) << "CombatRules.distanceThreshold";
-    EXPECT_EQ(a.distanceComboDivisor, b.distanceComboDivisor) << "CombatRules.distanceComboDivisor";
-    EXPECT_EQ(a.bounceBonusMaxAgeSeconds, b.bounceBonusMaxAgeSeconds) << "CombatRules.bounceBonusMaxAgeSeconds";
-    EXPECT_EQ(a.bounceBonusBase, b.bounceBonusBase) << "CombatRules.bounceBonusBase";
-    EXPECT_EQ(a.bounceAgeDivisor, b.bounceAgeDivisor) << "CombatRules.bounceAgeDivisor";
-    EXPECT_EQ(a.killBonus, b.killBonus) << "CombatRules.killBonus";
-    EXPECT_EQ(a.killComboDivisor, b.killComboDivisor) << "CombatRules.killComboDivisor";
 }
 void Equal(const InputRules& a, const InputRules& b) {
     EXPECT_EQ(a.mouseTurretScale, b.mouseTurretScale) << "InputRules.mouseTurretScale";
@@ -203,8 +189,6 @@ void Equal(const GameplayDefinitions& a, const GameplayDefinitions& b) {
         if (x.attack.present) EXPECT_EQ(x.attack.value, y.attack.value);
         EXPECT_EQ(x.fireCost.present, y.fireCost.present);
         if (x.fireCost.present) EXPECT_EQ(x.fireCost.value, y.fireCost.value);
-        EXPECT_EQ(x.specialChargeCost.present, y.specialChargeCost.present);
-        if (x.specialChargeCost.present) EXPECT_EQ(x.specialChargeCost.value, y.specialChargeCost.value);
         EXPECT_EQ(x.bounces.present, y.bounces.present);
         if (x.bounces.present) EXPECT_EQ(x.bounces.value, y.bounces.value);
     }
@@ -299,7 +283,7 @@ TEST(GameplayDefinitionJson, OverridesDistinguishOmissionZeroAndOrderedPairs) {
 
 TEST(GameplayDefinitionJson, RejectsInvalidStructureAndNumbersWithDiagnostics) {
     auto original = BuiltInJson();
-    for (const auto& version : {Json(), Json(true), Json(1.0), Json(2), Json("1")}) {
+    for (const auto& version : {Json(), Json(true), Json(2.0), Json(1), Json("2")}) {
         auto j = original; j["schemaVersion"] = version; Reject(j, "schemaVersion");
     }
     auto j = original; j.erase("schemaVersion"); Reject(j, "schemaVersion");
@@ -496,5 +480,32 @@ TEST(GameplayDefinitionLoader, StartupFailuresFallBackWithSourceAndReason) {
     EXPECT_NE(diagnostic.find("maxHealth"), std::string::npos);
     file.Write(SerializeDefinitionJson(BuildBuiltInDefinitions()));
     Equal(BuildBuiltInDefinitions(), LoadStartupDefinitions(options, &diagnostic));
-    EXPECT_EQ(diagnostic, "Loaded " + file.path + " (schema version 1)");
+    EXPECT_EQ(diagnostic, "Loaded " + file.path + " (schema version 2)");
+}
+
+TEST(GameplayDefinitionJson, ChargingDefinitionsSelectionsAndVersionTwoRoundTrip) {
+    auto d = BuildBuiltInDefinitions();
+    d.playerChargingPolicies[1] = "timed";
+    auto copy = ParseDefinitionJson(SerializeDefinitionJson(d));
+    ASSERT_EQ(copy.charging.size(), 2u);
+    EXPECT_EQ(copy.defaultChargingPolicy, "damage");
+    EXPECT_EQ(copy.playerChargingPolicies[1], "timed");
+    EXPECT_DOUBLE_EQ(copy.charging[0].damagePerActivation, 100);
+    EXPECT_DOUBLE_EQ(copy.charging[1].secondsPerActivation, 12);
+    auto j = BuiltInJson();
+    j["definitions"]["playerChargingPolicies"][1] = nullptr;
+    EXPECT_EQ(ParseDefinitionJson(j.dump()).playerChargingPolicies[1], "damage");
+    j["schemaVersion"] = 1;
+    Reject(j, "unsupported version 1");
+    for (const auto& change : std::vector<std::function<void(Json&)>>{
+        [](Json& j) { j["definitions"]["charging"][0]["kind"] = "unknown"; },
+        [](Json& j) { j["definitions"]["charging"][0]["id"] = ""; },
+        [](Json& j) { j["definitions"]["charging"][1]["id"] = "damage"; },
+        [](Json& j) { j["definitions"]["charging"][0]["damagePerActivation"] = 0; },
+        [](Json& j) { j["definitions"]["charging"][0]["secondsPerActivation"] = 2; },
+        [](Json& j) { j["definitions"]["playerChargingPolicies"][0] = "missing"; },
+        [](Json& j) { j["definitions"]["defaultChargingPolicy"] = "missing"; }}) {
+        auto invalid = BuiltInJson(); change(invalid);
+        EXPECT_THROW(ParseDefinitionJson(invalid.dump()), std::invalid_argument);
+    }
 }

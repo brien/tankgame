@@ -51,18 +51,6 @@ TEST_F(PlayerTest, Constructor_InitializesScoreToZero) {
     EXPECT_EQ(player.GetScore(), 0);
 }
 
-TEST_F(PlayerTest, Constructor_InitializesComboToZero) {
-    Player player(0, gameWorld);
-    EXPECT_FLOAT_EQ(player.GetCombo(), 0.0f);
-    EXPECT_EQ(player.GetComboNumber(), 0);
-    EXPECT_EQ(player.GetHitCombo(), 0);
-}
-
-TEST_F(PlayerTest, Constructor_InitializesSpecialChargeToZero) {
-    Player player(0, gameWorld);
-    EXPECT_FLOAT_EQ(player.GetSpecialCharge(), 0.0f);
-}
-
 TEST_F(PlayerTest, Constructor_InitializesWinsToZero) {
     Player player(0, gameWorld);
     EXPECT_EQ(player.GetWins(), 0);
@@ -89,113 +77,6 @@ TEST_F(PlayerTest, ResetScore_SetsScoreToZero) {
     player.AddScore(500);
     player.ResetScore();
     EXPECT_EQ(player.GetScore(), 0);
-}
-
-// === COMBO SYSTEM ===
-
-TEST_F(PlayerTest, AddCombo_IncreasesComboValue) {
-    Player player(0, gameWorld);
-    player.AddCombo(10.0f, 1);
-    EXPECT_FLOAT_EQ(player.GetCombo(), 10.0f);
-    EXPECT_EQ(player.GetComboNumber(), 1);
-}
-
-TEST_F(PlayerTest, AddCombo_AccumulatesComboPoints) {
-    Player player(0, gameWorld);
-    player.AddCombo(10.0f, 1);
-    player.AddCombo(20.0f, 2);
-    EXPECT_FLOAT_EQ(player.GetCombo(), 30.0f);
-    EXPECT_EQ(player.GetComboNumber(), 2);
-}
-
-TEST_F(PlayerTest, AddCombo_AddsSpecialCharge) {
-    Player player(0, gameWorld);
-    player.AddCombo(100.0f, 1);
-    // Special charge should be 10% of combo = 10.0f
-    EXPECT_FLOAT_EQ(player.GetSpecialCharge(), 10.0f);
-}
-
-TEST_F(PlayerTest, ResetCombo_ClearsAllComboValues) {
-    Player player(0, gameWorld);
-    player.AddCombo(50.0f, 5);
-    player.IncrementHitCombo();
-    player.IncrementHitCombo();
-    
-    player.ResetCombo();
-    
-    EXPECT_FLOAT_EQ(player.GetCombo(), 0.0f);
-    EXPECT_EQ(player.GetComboNumber(), 0);
-    EXPECT_EQ(player.GetHitCombo(), 0);
-}
-
-TEST_F(PlayerTest, IncrementHitCombo_IncreasesHitCombo) {
-    Player player(0, gameWorld);
-    player.IncrementHitCombo();
-    player.IncrementHitCombo();
-    player.IncrementHitCombo();
-    EXPECT_EQ(player.GetHitCombo(), 3);
-}
-
-TEST_F(PlayerTest, ResetHitCombo_SetsHitComboToZero) {
-    Player player(0, gameWorld);
-    player.IncrementHitCombo();
-    player.IncrementHitCombo();
-    player.ResetHitCombo();
-    EXPECT_EQ(player.GetHitCombo(), 0);
-}
-
-// === SPECIAL CHARGE SYSTEM ===
-
-TEST_F(PlayerTest, AddSpecialCharge_IncreasesCharge) {
-    Player player(0, gameWorld);
-    player.AddSpecialCharge(25.0f);
-    EXPECT_FLOAT_EQ(player.GetSpecialCharge(), 25.0f);
-}
-
-TEST_F(PlayerTest, AddSpecialCharge_CapsAtMaximum) {
-    Player player(0, gameWorld);
-    player.AddSpecialCharge(150.0f); // Exceeds SPECIAL_CHARGE_MAX (100.0f)
-    EXPECT_FLOAT_EQ(player.GetSpecialCharge(), 100.0f);
-}
-
-TEST_F(PlayerTest, AddSpecialCharge_AccumulatesUpToMax) {
-    Player player(0, gameWorld);
-    player.AddSpecialCharge(60.0f);
-    player.AddSpecialCharge(50.0f);
-    EXPECT_FLOAT_EQ(player.GetSpecialCharge(), 100.0f);
-}
-
-TEST_F(PlayerTest, UseSpecialCharge_DecreasesCharge) {
-    Player player(0, gameWorld);
-    player.AddSpecialCharge(50.0f);
-    player.UseSpecialCharge(20.0f);
-    EXPECT_FLOAT_EQ(player.GetSpecialCharge(), 30.0f);
-}
-
-TEST_F(PlayerTest, UseSpecialCharge_FlooredAtZero) {
-    Player player(0, gameWorld);
-    player.AddSpecialCharge(10.0f);
-    player.UseSpecialCharge(20.0f);
-    EXPECT_FLOAT_EQ(player.GetSpecialCharge(), 0.0f);
-}
-
-TEST_F(PlayerTest, SetSpecialCharge_SetsExactValue) {
-    Player player(0, gameWorld);
-    player.SetSpecialCharge(75.0f);
-    EXPECT_FLOAT_EQ(player.GetSpecialCharge(), 75.0f);
-}
-
-TEST_F(PlayerTest, CanUseSpecial_ReturnsTrueWhenSufficientCharge) {
-    Player player(0, gameWorld);
-    player.AddSpecialCharge(50.0f);
-    EXPECT_TRUE(player.CanUseSpecial(30.0f));
-    EXPECT_TRUE(player.CanUseSpecial(50.0f));
-}
-
-TEST_F(PlayerTest, CanUseSpecial_ReturnsFalseWhenInsufficientCharge) {
-    Player player(0, gameWorld);
-    player.AddSpecialCharge(30.0f);
-    EXPECT_FALSE(player.CanUseSpecial(50.0f));
 }
 
 // === WINS TRACKING ===
@@ -254,35 +135,35 @@ TEST_F(PlayerTest, MultiplePlayersHaveUniqueIndices) {
 
 // === INTEGRATION TESTS ===
 
-TEST_F(PlayerTest, FullGameScenario_ScoreComboAndSpecial) {
-    Player player(0, gameWorld);
-    
-    // Start with no score or combo
-    EXPECT_EQ(player.GetScore(), 0);
-    EXPECT_FLOAT_EQ(player.GetCombo(), 0.0f);
-    
-    // Hit enemy, gain score and combo
-    player.AddScore(100);
-    player.AddCombo(10.0f, 1);
-    
-    EXPECT_EQ(player.GetScore(), 100);
-    EXPECT_FLOAT_EQ(player.GetCombo(), 10.0f);
-    EXPECT_FLOAT_EQ(player.GetSpecialCharge(), 1.0f); // 10% of 10
-    
-    // Continue combo
-    player.AddScore(200);
-    player.AddCombo(20.0f, 2);
-    
-    EXPECT_EQ(player.GetScore(), 300);
-    EXPECT_FLOAT_EQ(player.GetCombo(), 30.0f);
-    EXPECT_FLOAT_EQ(player.GetSpecialCharge(), 3.0f); // 10% of 30 total
-    
-    // Use special attack
-    player.UseSpecialCharge(2.0f);
-    EXPECT_FLOAT_EQ(player.GetSpecialCharge(), 1.0f);
-    
-    // Break combo
-    player.ResetCombo();
-    EXPECT_FLOAT_EQ(player.GetCombo(), 0.0f);
-    EXPECT_EQ(player.GetScore(), 300); // Score persists
+TEST_F(PlayerTest, TwoPlayersUseIndependentSessionPoliciesAndOnlyLivingTanksTick) {
+    auto definitions = Gameplay::BuildBuiltInDefinitions();
+    definitions.playerChargingPolicies[1] = "timed";
+    GameWorld configured(definitions);
+    Player damage(0, &configured), timed(1, &configured);
+    Tank* first = configured.CreateTank(); Tank* second = configured.CreateTank();
+    damage.TakeControlOf(first); timed.TakeControlOf(second);
+    damage.UpdateSpecial(6); timed.UpdateSpecial(6);
+    EXPECT_DOUBLE_EQ(damage.GetSpecialStatus().progress, 0);
+    EXPECT_DOUBLE_EQ(timed.GetSpecialStatus().progress, .5);
+    damage.GetSpecialController().OnCombatResult({0, 4, true, Special::AttackOrigin::Normal, 25, false});
+    EXPECT_DOUBLE_EQ(damage.GetSpecialStatus().progress, .25);
+    EXPECT_EQ(timed.GetSpecialStatus().policyId, "timed");
+    // Weapon pickup and difficulty changes preserve policy and progress.
+    second->SetType(TankType::TYPE_BLUE, TankType::TYPE_PURPLE);
+    timed.ApplyDifficultySettings(0);
+    EXPECT_DOUBLE_EQ(timed.GetSpecialStatus().progress, .5);
+    second->health = 0; timed.UpdateSpecial(6);
+    EXPECT_DOUBLE_EQ(timed.GetSpecialStatus().progress, 0);
+    damage.ReleaseTank(); timed.ReleaseTank();
+}
+
+TEST_F(PlayerTest, DestroyingPlayerDetachesTankPresentationAndActivationOwner) {
+    auto* tank = gameWorld->CreateTank();
+    {
+        Player player(0, gameWorld);
+        player.TakeControlOf(tank);
+        EXPECT_EQ(tank->GetSpecialOwner(), &player);
+    }
+    EXPECT_EQ(tank->GetSpecialOwner(), nullptr);
+    EXPECT_FALSE(tank->isPlayer);
 }

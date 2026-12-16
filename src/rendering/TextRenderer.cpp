@@ -69,12 +69,11 @@ std::vector<UITextLine> TextRenderer::StatusLines(const HUDRenderData& data, int
     if (data.showEnergyBar)
         lines.push_back({"Energy: " + number(data.energy) + " / " + number(data.maxEnergy),
             12, top + 22, data.energyColor});
-    if (data.showComboMeter)
-        lines.push_back({"Combo: " + std::to_string(data.comboNumber),
-            12, top + 44, data.comboColor});
-    if (data.showSpecialMeter)
-        lines.push_back({"Special: " + number(data.special),
-            12, top + 66, data.specialColor});
+    if (data.showSpecialMeter) {
+        lines.push_back({data.specialLabel, 12, top + 44, data.specialColor});
+        lines.push_back({data.specialRule, 12, top + 66, data.specialColor});
+        if (!data.specialFeedback.empty()) lines.push_back({data.specialFeedback, 12, std::max(0.0f, top - 22), data.specialColor});
+    }
     lines.push_back({"Enemies: " + std::to_string(data.enemiesRemaining),
         12, top + 88, Vector3(1,1,1)});
     return lines;

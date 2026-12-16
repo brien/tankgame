@@ -115,11 +115,11 @@ void PlayerTankRenderer::RenderEffectBody(const TankRenderData& tank)
 
 void PlayerTankRenderer::RenderEffectTurret(const TankRenderData& tank)
 {
-    if (tank.charge >= tank.specialChargeCost) {
+    if (tank.specialStatus.state == Special::ActivationState::Ready || tank.specialPulse > 0) {
         BasicMaterial material = App::GetSingleton().graphicsTask->Resources().GetMaterial(MaterialResource::StarOverlay);
         material.red = tank.secondaryColor.r;
         material.green = tank.secondaryColor.g;
-        material.blue = tank.secondaryColor.b;
+        material.blue = tank.secondaryColor.b + tank.specialPulse;
         RenderContext::Current().Draw(App::GetSingleton().graphicsTask->Resources().GetGeometry(GeometryResource::TankTurret),
                                       PlayerTurretModel(tank), material);
     }

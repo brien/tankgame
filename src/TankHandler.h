@@ -22,8 +22,6 @@ public:
     static constexpr int VERSUS_ENEMY_POSITION_2 = 9;
 
     // REMOVED: Player management arrays fully migrated to PlayerManager
-    // All player data (combo, special, comboNum, hitCombo, wins) now accessed via:
-    //   PlayerManager::GetCombos(), GetSpecialCharges(), GetComboNumbers(), GetHitCombos(), GetWins()
     // Or directly through Player objects via PlayerManager::GetPlayer(index)
     
     // Interface to GameWorld (for enemy tanks only)

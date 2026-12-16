@@ -11,6 +11,7 @@
 
 void KeyboardMouseInputHandler::HandleInput(Tank& tank)
 {
+    usingPad = false;
     const auto& rules = tank.GetGameplayDefinitions().input;
 #ifdef __EMSCRIPTEN__
     // Browser pads can appear only after their first button gesture. Keep the
@@ -22,6 +23,7 @@ void KeyboardMouseInputHandler::HandleInput(Tank& tank)
         padActive |= InputTask::GetButton(tank.jid, button) != 0;
     if (padActive)
     {
+        usingPad = true;
         GenericJoystickInputHandler joystick;
         joystick.HandleInput(tank);
         return;

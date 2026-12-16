@@ -11,6 +11,7 @@
 #endif
 
 #include "Tank.h"
+#include "special/SpecialActivation.h"
 #include "math.h"
 
 #include <algorithm>
@@ -117,7 +118,6 @@ Color Tank::GetSecondaryColor() const
     const auto& config = Definitions().types.at(type2);
     return Color(config.r, config.g, config.b, 1);
 }
-
 
 void Tank::SetInputMode(InputMode mode)
 {
@@ -229,172 +229,6 @@ void Tank::Fire(float dTpressed)
         fireTimer = 0;
 
         energy -= effectiveStats.weapon.fireCost;
-    }
-}
-
-void Tank::Special(float dTpressed)
-{
-    // Safety: Dead tanks cannot use special attacks
-    if (!alive) return;
-
-    // Safety: Validate position is not NaN
-    if (std::isnan(x) || std::isnan(y) || std::isnan(z)) {
-        Logger::Get().WriteWarning("WARNING: Tank %d has NaN position, cannot use special\n", identity.GetLegacyId());
-        return;
-    }
-
-    // Safety: Validate rotation values are not NaN
-    if (std::isnan(ry) || std::isnan(rty) || std::isnan(rx) || std::isnan(rtx) || std::isnan(rz) || std::isnan(rtz)) {
-        Logger::Get().WriteWarning("WARNING: Tank %d has NaN rotation (ry=%.2f, rty=%.2f), cannot use special\n", identity.GetLegacyId(), ry, rty);
-        return;
-    }
-
-    // Safety: Special() is only for player tanks
-    if (identity.IsEnemy()) {
-        Logger::Get().WriteWarning("WARNING: Tank::Special called for non-player tank (id=%d)\n", identity.GetLegacyId());
-        return;
-    }
-
-    // Safety: Validate array index for TankHandler::special (size 2)
-    // Get player from PlayerManager
-    Player* player = App::GetSingleton().gameTask->GetPlayerManager()->GetPlayerByTankId(identity.GetLegacyId());
-    if (!player) {
-        Logger::Get().WriteWarning("WARNING: Tank::Special - no player found for tank id=%d\n", identity.GetLegacyId());
-        return;
-    }
-
-    if (player->CanUseSpecial(effectiveStats.weapon.specialChargeCost) && fireTimer > effectiveStats.weapon.fireIntervalSeconds)
-    {
-        // Get player tank from PlayerManager for audio positioning
-        auto playerTanks = App::GetSingleton().gameTask->GetPlayerManager()->GetPlayerTanks();
-        Tank* player0 = playerTanks[0];
-        if (!player0 || !player0->alive) return; // No valid player tank available
-
-        float dx = x - player0->x;
-        float dz = z - player0->z;
-        float ryp;
-
-        // Safety: Check for division by zero
-        if (std::abs(dx) < 0.001f) {
-            ryp = (dz > 0.0f ? 90.0f : -90.0f);
-        } else {
-            float ratio = dz / dx;
-            ryp = toDegrees(atan(ratio));
-
-            if (player0->x < x)
-            {
-                ryp += 180;
-            }
-        }
-
-        ryp -= (player0->ry + player0->rty);
-
-        float dist = sqrt(dx * dx + dz * dz);
-
-        Mix_SetPosition(2, ryp, 10 * static_cast<int>(dist));
-
-        App::GetSingleton().soundTask->PlayChannel(2);
-
-        const float bulletMovRate = Definitions().projectile.speed;
-
-        if (type1 == TankType::TYPE_RED)
-        {
-            // Get colors for this tank
-            Color primaryColor = GetPrimaryColor();
-            Color secondaryColor = GetSecondaryColor();
-
-            for (int i = 0; i < Definitions().special.redArcCount; i++)
-            {
-                CreateBullet(identity, effectiveStats.weapon.attack, type1, type2, Definitions().special.redArcBounces,
-                            dTpressed,
-                            Color(1.0, 0.0, 0.0), // Red for TYPE_RED bullets
-                            Color(0.5, 0.5, 0.5), // Grey secondary
-                            x,
-                            y + Definitions().special.muzzleHeight,
-                            z,
-                            rtx + rx, rty + ry + i * Definitions().special.redArcStepDegrees + Definitions().special.redArcStartDegrees, rtz + rz, true);
-            }
-
-            for (float angle : Definitions().special.redForwardAnglesDegrees) {
-                CreateBullet(identity, effectiveStats.weapon.attack, type1, type2, effectiveStats.weapon.bounces,
-                            dTpressed,
-                            primaryColor, secondaryColor,
-                            x + (GlobalTimer::dT * bulletMovRate) * std::cos((rty + ry) * DTR),
-                            y + Definitions().special.muzzleHeight,
-                            z + (GlobalTimer::dT * bulletMovRate) * std::sin((rty + ry) * DTR),
-                            rtx + rx, rty + ry + angle, rtz + rz, true);
-            }
-        }
-        if (type1 == TankType::TYPE_BLUE)
-        {
-            Color primaryColor = GetPrimaryColor();
-            Color secondaryColor = GetSecondaryColor();
-
-            if (type2 != TankType::TYPE_RED)
-            {
-                CreateBullet(identity, effectiveStats.weapon.attack, type1, type2, effectiveStats.weapon.bounces,
-                            dTpressed,
-                            primaryColor, secondaryColor,
-                            x + (GlobalTimer::dT * bulletMovRate) * std::cos((rty + ry) * DTR),
-                            y + Definitions().special.blueCenterHeight,
-                            z + (GlobalTimer::dT * bulletMovRate) * std::sin((rty + ry) * DTR),
-                            rtx + rx, rty + ry, rtz + rz, true);
-            }
-
-            CreateBullet(identity, effectiveStats.weapon.attack, type1, type2, effectiveStats.weapon.bounces,
-                        dTpressed,
-                        primaryColor, secondaryColor,
-                        x + (GlobalTimer::dT * bulletMovRate) * std::cos((rty + ry) * DTR) + Definitions().special.blueSideOffset * std::cos((rty + ry + 90) * DTR),
-                        y + Definitions().special.muzzleHeight,
-                        z + (GlobalTimer::dT * bulletMovRate) * std::sin((rty + ry) * DTR) + Definitions().special.blueSideOffset * std::sin((rty + ry + 90) * DTR),
-                        rtx + rx, rty + ry, rtz + rz, true);
-        }
-
-        if (type1 == TankType::TYPE_YELLOW)
-        {
-            Color primaryColor = GetPrimaryColor();
-            Color secondaryColor = GetSecondaryColor();
-
-            if (type2 != TankType::TYPE_YELLOW)
-            {
-                CreateBullet(identity, effectiveStats.weapon.attack, type1, type2, Definitions().special.yellowBounces,
-                            dTpressed,
-                            primaryColor, secondaryColor,
-                            x + (GlobalTimer::dT * bulletMovRate) * std::cos((rty + ry) * DTR),
-                            y + Definitions().special.muzzleHeight,
-                            z + (GlobalTimer::dT * bulletMovRate) * std::sin((rty + ry) * DTR),
-                            rtx + rx, rty + ry, rtz + rz, true);
-            }
-
-            // Note: This was creating the same bullet twice - likely a bug. Keeping for compatibility.
-            CreateBullet(identity, effectiveStats.weapon.attack, type1, type2, Definitions().special.yellowBounces,
-                        dTpressed,
-                        primaryColor, secondaryColor,
-                        x + (GlobalTimer::dT * bulletMovRate) * std::cos((rty + ry) * DTR),
-                        y + Definitions().special.muzzleHeight,
-                        z + (GlobalTimer::dT * bulletMovRate) * std::sin((rty + ry) * DTR),
-                        rtx + rx, rty + ry, rtz + rz, true);
-        }
-
-        if (type1 == TankType::TYPE_PURPLE)
-        {
-            Color primaryColor = GetPrimaryColor();
-            Color secondaryColor = GetSecondaryColor();
-
-            for (float angle : Definitions().special.purpleAnglesDegrees) {
-                CreateBullet(identity, effectiveStats.weapon.attack, type1, type2, effectiveStats.weapon.bounces,
-                            dTpressed,
-                            primaryColor, secondaryColor,
-                            x + (GlobalTimer::dT * bulletMovRate) * std::cos((rty + ry) * DTR),
-                            y + Definitions().special.muzzleHeight,
-                            z + (GlobalTimer::dT * bulletMovRate) * std::sin((rty + ry) * DTR),
-                            rtx + rx, rty + ry + angle, rtz + rz, true);
-            }
-        }
-
-        fireTimer = 0;
-
-        player->UseSpecialCharge(effectiveStats.weapon.specialChargeCost);
     }
 }
 
@@ -525,13 +359,9 @@ Tank::Tank(std::shared_ptr<const Gameplay::GameplayDefinitions> definitions)
     jid = 0;
     inputMode = InputMode::MODE_KEYBOARD_MOUSE;
     identity = TankIdentity::Enemy(0);  // Default to enemy, will be overridden
-    hitNum = 0;
-    hitAlpha = 0.0f;
 
     type1 = Definitions().player.startingPrimaryType;
     type2 = Definitions().player.startingSecondaryType;
-    bonus = 0;
-    bonusTime = 0.0f;
     deadtime = 0.0f;
     jumpTime = 0.0f;
     isJumping = false;
@@ -584,11 +414,7 @@ Tank::Tank(Tank&& other) noexcept
       isGrounded(other.isGrounded),
       jumpTime(other.jumpTime),
       turbo(other.turbo),
-      bonus(other.bonus),
-      bonusTime(other.bonusTime),
       deadtime(other.deadtime),
-      hitAlpha(other.hitAlpha),
-      hitNum(other.hitNum),
       type1(other.type1),
       type2(other.type2),
       effectiveStats(other.effectiveStats),
@@ -635,11 +461,7 @@ Tank& Tank::operator=(Tank&& other) noexcept
         isGrounded = other.isGrounded;
         jumpTime = other.jumpTime;
         turbo = other.turbo;
-        bonus = other.bonus;
-        bonusTime = other.bonusTime;
         deadtime = other.deadtime;
-        hitAlpha = other.hitAlpha;
-        hitNum = other.hitNum;
 
         // Copy collision points array
         for (int i = 0; i < 21; ++i) {
@@ -783,30 +605,6 @@ void Tank::NextFrame()
         jumpTime = 0.0f;
     }
 
-    bonusTime += GlobalTimer::dT;
-    if (bonusTime > 1)
-    {
-        bonus = 0;
-    }
-
-    if (hitAlpha > 0)
-    {
-        hitAlpha -= 1 * GlobalTimer::dT;
-    }
-
-    // Safety: Only update hitCombo for player tanks
-    if (identity.IsPlayer()) {
-        Player* player = App::GetSingleton().gameTask->GetPlayerManager()->GetPlayerByTankId(identity.GetLegacyId());
-        if (player) {
-            int currentHitCombo = player->GetHitCombo();
-            if (currentHitCombo != hitNum)
-            {
-                hitAlpha = 1.0;
-            }
-            hitNum = currentHitCombo;
-        }
-    }
-
     // === REFACTORED: Update health and energy systems ===
 
     // Clamp health to valid range
@@ -844,6 +642,7 @@ void Tank::NextFrame()
     if (health <= 0 && alive)
     {
         alive = false;
+        if (specialOwner) specialOwner->ResetSpecial(Special::ResetReason::Death);
     }
     else
     {
@@ -1143,16 +942,14 @@ void Tank::HandleInput()
     // Common debug controls that apply to all input modes
     if (InputTask::KeyDown(SDL_SCANCODE_I) && App::GetSingleton().gameTask->IsDebugMode())
     {
-        Player* player = App::GetSingleton().gameTask->GetPlayerManager()->GetPlayer(0);
-        if (player) player->AddSpecialCharge(100);
+        if (specialOwner) specialOwner->GetSpecialController().Grant(1);
         health += effectiveStats.tank.maxHealth * 20;
         energy += effectiveStats.weapon.maxEnergy * 20;
     }
 
     if (InputTask::KeyDown(SDL_SCANCODE_HOME) && App::GetSingleton().gameTask->IsDebugMode())
     {
-        Player* player = App::GetSingleton().gameTask->GetPlayerManager()->GetPlayer(0);
-        if (player) player->SetSpecialCharge(10);
+        if (specialOwner) specialOwner->GetSpecialController().Grant(1);
         health = effectiveStats.tank.maxHealth;
         energy = effectiveStats.weapon.maxEnergy;
     }
@@ -1456,4 +1253,16 @@ void Tank::Hunt(Tank &player)
             Fire(Definitions().enemyBehavior.shotCharge);
         }
     }
+}
+
+void Tank::Special(float input) {
+    if (specialOwner && gameWorld) {
+        const auto outcome = Special::SpecialActivation::Request(*specialOwner, *gameWorld, input, GlobalTimer::dT);
+        specialOwner->RecordSpecialRequest(outcome);
+    }
+}
+
+void Tank::Kill() {
+    alive = false;
+    if (specialOwner) specialOwner->ResetSpecial(Special::ResetReason::Death);
 }

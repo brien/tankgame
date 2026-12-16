@@ -2,19 +2,9 @@
   "definitions": {
     "combat": {
       "blueSpecialHitPowerBonus": 100.0,
-      "bounceAgeDivisor": 2.0,
-      "bounceBonusBase": 1.0,
-      "bounceBonusMaxAgeSeconds": 10.0,
-      "distanceComboDivisor": 10.0,
-      "distanceThreshold": 20.0,
       "energyReturnDivisor": 8.0,
       "friendlyResourceThresholdMultiplier": 2.0,
-      "healthReturnDivisor": 2.0,
-      "hitComboDivisor": 10.0,
-      "killBonus": 10.0,
-      "killComboDivisor": 10.0,
-      "streakComboDivisor": 2.0,
-      "streakThreshold": 9
+      "healthReturnDivisor": 2.0
     },
     "combinations": [
       {
@@ -320,14 +310,11 @@
       "rewardThresholdFraction": 0.6666666865348816
     },
     "player": {
-      "comboChargeFraction": 0.10000000149011612,
-      "comboDecayPerSecond": 1.0,
       "matchingPickupEnergyFraction": 1.0,
       "otherPickupEnergyFraction": 0.5,
       "pickupScore": 100,
       "respawnDelaySeconds": 0.5,
       "spawnHeight": 24.0,
-      "specialChargeMax": 100.0,
       "startingPrimaryType": "red",
       "startingSecondaryType": "blue",
       "versusRespawnDelaySeconds": 1.5
@@ -404,8 +391,7 @@
         "g": 0.0,
         "maxEnergy": 100.0,
         "moveCost": 0.0,
-        "r": 0.0,
-        "specialChargeCost": 2.0
+        "r": 0.0
       },
       "grey": {
         "attack": 200.0,
@@ -417,8 +403,7 @@
         "g": 0.5,
         "maxEnergy": 100.0,
         "moveCost": 0.0,
-        "r": 0.5,
-        "specialChargeCost": 2.0
+        "r": 0.5
       },
       "purple": {
         "attack": 300.0,
@@ -430,8 +415,7 @@
         "g": 0.0,
         "maxEnergy": 100.0,
         "moveCost": 0.0,
-        "r": 1.0,
-        "specialChargeCost": 2.0
+        "r": 1.0
       },
       "red": {
         "attack": 100.0,
@@ -443,8 +427,7 @@
         "g": 0.0,
         "maxEnergy": 100.0,
         "moveCost": 0.0,
-        "r": 1.0,
-        "specialChargeCost": 2.0
+        "r": 1.0
       },
       "yellow": {
         "attack": 300.0,
@@ -456,10 +439,26 @@
         "g": 1.0,
         "maxEnergy": 100.0,
         "moveCost": 0.0,
-        "r": 1.0,
-        "specialChargeCost": 2.0
+        "r": 1.0
       }
-    }
+    },
+    "charging": [
+      {
+        "id": "damage",
+        "kind": "damage",
+        "damagePerActivation": 100
+      },
+      {
+        "id": "timed",
+        "kind": "timed",
+        "secondsPerActivation": 12
+      }
+    ],
+    "defaultChargingPolicy": "damage",
+    "playerChargingPolicies": [
+      "damage",
+      "damage"
+    ]
   },
-  "schemaVersion": 1
+  "schemaVersion": 2
 }

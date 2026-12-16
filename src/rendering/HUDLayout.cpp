@@ -15,12 +15,7 @@ const HUDRenderData* FindPlayer(const std::vector<HUDRenderData>& players, int p
     return nullptr;
 }
 
-int SpecialIndicatorCount(const HUDRenderData& data) {
-    const float count = data.special / data.specialChargeCost;
-    if (data.specialChargeCost <= 0 || !std::isfinite(count) || count <= 0) return 0;
-    // Bound malformed DTOs without changing the current game's cost range.
-    return static_cast<int>(std::min(count, 1024.0f));
-}
+int SpecialIndicatorCount(const HUDRenderData& data) { return data.specialStatus.storedActivations; }
 
 std::vector<Draw> Build(const HUDRenderData& data) {
     std::vector<Draw> draws;
@@ -44,13 +39,12 @@ std::vector<Draw> Build(const HUDRenderData& data) {
                 -.95f + .29f * (data.jumpCost/data.maxEnergy), .86f, 0, .03f, Vector3(.2f,1,.8f)});
         }
     }
-    if (data.showComboMeter) draws.push_back({Shape::Quad, .50f, -.37f, .01f, data.combo/100, data.comboColor});
     if (data.showSpecialMeter) {
         const float scale = data.maxSpecialCharge > 0 ? 1.0f / data.maxSpecialCharge : 0;
         draws.push_back({Shape::Quad, .52f, -.37f, .01f, data.special * scale, data.specialColor,
             data.hasSpecialAvailable ? 1.0f : .5f, Icon::None,
             data.hasSpecialAvailable ? Blend::Opaque : Blend::Alpha});
-        const float step = data.specialChargeCost * scale;
+        const float step = 1;
         for (int i = 1; i <= SpecialIndicatorCount(data); ++i)
             draws.push_back({Shape::Line, .52f, -.37f + step*i, .01f, 0, Vector3(1,1,1)});
         draws.push_back({Shape::Line, .52f, -.37f, .01f, 0, Vector3(1,1,1)});

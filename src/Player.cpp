@@ -1,4 +1,6 @@
 #include "Player.h"
+#include "InputTask.h"
+#include "special/SpecialActivation.h"
 #include "GameWorld.h"
 #include "Item.h"
 #include "LevelHandler.h"
@@ -14,6 +16,14 @@
 #include "events/CollisionEvents.h"
 #include <cmath>
 
+namespace {
+const Special::ChargeDefinition& SelectedPolicy(int index, GameWorld* world) {
+    const auto& d = world ? *world->GetGameplayDefinitions() : Gameplay::BuiltInDefinitions();
+    const auto& id = index >= 0 && index < 2 ? d.playerChargingPolicies[index] : d.defaultChargingPolicy;
+    for (const auto& policy : d.charging) if (policy.id == id) return policy;
+    throw std::invalid_argument("unknown player charging policy");
+}
+}
 const Gameplay::PlayerRules& Player::GetRules() const
 {
     return gameWorld ? gameWorld->GetGameplayDefinitions()->player : Gameplay::BuiltInDefinitions().player;
@@ -21,9 +31,15 @@ const Gameplay::PlayerRules& Player::GetRules() const
 
 Player::Player(int playerIndex, GameWorld *world)
     : playerIndex(playerIndex), gameWorld(world),
-      savedType1(GetRules().startingPrimaryType), savedType2(GetRules().startingSecondaryType)
+      savedType1(GetRules().startingPrimaryType), savedType2(GetRules().startingSecondaryType),
+      specialController(SelectedPolicy(playerIndex, world))
 {
     Logger::Get().Write("Created Player %d\n", playerIndex);
+}
+
+Player::~Player()
+{
+    ReleaseTank();
 }
 
 void Player::TakeControlOf(Tank *tank)
@@ -60,7 +76,11 @@ void Player::ReleaseTank()
 {
     if (controlledTank)
     {
+        if (!controlledTank->alive || controlledTank->health <= 0)
+            ResetSpecial(Special::ResetReason::Death);
+        else ResetSpecial(Special::ResetReason::Transport);
         RememberTankTypes();
+        controlledTank->SetSpecialOwner(nullptr);
         controlledTank->isPlayer = false;
         controlledTank->ConfigureStats({true, 2, 1});
 
@@ -114,33 +134,6 @@ Tank *Player::CreatePlayerTank(float x, float y, float z)
     return tank;
 }
 
-void Player::AddCombo(float comboPoints, int comboNum)
-{
-    combo += comboPoints;
-    comboNumber = comboNum;
-
-    // Add special charge based on combo
-    float chargeBonus = comboPoints * GetRules().comboChargeFraction;
-    AddSpecialCharge(chargeBonus);
-}
-
-void Player::ResetCombo()
-{
-    combo = 0.0f;
-    comboNumber = 0;
-    hitCombo = 0;
-}
-
-void Player::AddSpecialCharge(float charge)
-{
-    specialCharge = std::min(specialCharge + charge, GetRules().specialChargeMax);
-}
-
-void Player::UseSpecialCharge(float cost)
-{
-    specialCharge = std::max(0.0f, specialCharge - cost);
-}
-
 void Player::HandleInput()
 {
     static int inputLogCounter = 0;
@@ -164,6 +157,9 @@ void Player::HandleInput()
         TANKGAME_LOG_DEBUG("Player::HandleInput() - Player %d processing input via NEW PlayerManager path (tank id=%d)\n",
                             playerIndex, controlledTank->identity.GetLegacyId());
     }
+
+    if (App::GetSingleton().gameTask && App::GetSingleton().gameTask->IsDebugMode() &&
+        InputTask::KeyDown(SDL_SCANCODE_I)) specialController.Grant(1);
 
     // Delegate input handling to the input handler
     inputHandler->HandleInput(*controlledTank);
@@ -227,15 +223,28 @@ void Player::Update()
     {
         CheckItemCollisions();
         HandleInput();
+        const auto transitions = specialController.TakeTransitions();
+        specialPresentation.Update(GlobalTimer::dT, transitions);
+        if (transitions.activated || transitions.rejected) {
+            TANKGAME_LOG_DEBUG("Special player=%d policy=%s active=%.2f firstUse=%.2f ready=%.2f uses=%u outcome=%d rejected=[%u,%u,%u,%u]\n",
+                playerIndex, GetSpecialStatus().policyId.c_str(), specialMetrics.activeSeconds,
+                specialMetrics.firstActivationSeconds, specialMetrics.readySeconds, specialMetrics.activations,
+                static_cast<int>(specialMetrics.lastRequest), specialMetrics.rejections[1], specialMetrics.rejections[2],
+                specialMetrics.rejections[3], specialMetrics.rejections[4]);
+        }
+        if ((transitions.charged || transitions.activated) && App::GetSingleton().soundTask)
+            App::GetSingleton().soundTask->PlaySpecialCue(playerIndex, transitions.activated);
     }
 }
 
 void Player::OnTankDestroyed()
 {
+    ResetSpecial(Special::ResetReason::Death);
     if (controlledTank)
     {
         Logger::Get().Write("Player %d tank destroyed\n", playerIndex);
         RememberTankTypes();
+        controlledTank->SetSpecialOwner(nullptr);
         controlledTank = nullptr;
 
         // TODO: Start respawn timer
@@ -252,6 +261,7 @@ void Player::Respawn()
         return; // Already have a living tank
     }
 
+    ResetSpecial(Special::ResetReason::Respawn);
     // Get spawn position from LevelHandler
     float spawnX = LevelHandler::GetSingleton().start[0];
     float spawnZ = LevelHandler::GetSingleton().start[1];
@@ -277,18 +287,6 @@ void Player::ApplyDifficultySettings(int value)
 {
     difficulty = std::max(0, std::min(value, 2));
     if (controlledTank) controlledTank->ConfigureStats({false, difficulty, 1});
-}
-
-void Player::UpdateComboDecay()
-{
-    if (combo > 0.0f)
-    {
-        combo -= GetRules().comboDecayPerSecond * GlobalTimer::dT;
-        if (combo <= 0.0f)
-        {
-            ResetCombo();
-        }
-    }
 }
 
 void Player::ApplyItemEffect(const Item *item)
@@ -328,8 +326,39 @@ void Player::SetupTankForPlayer(Tank *tank)
 
     tank->ConfigureStats({false, difficulty, 1});
     tank->isPlayer = true;
+    tank->SetSpecialOwner(this);
     tank->identity = TankIdentity::Player(playerIndex);
 
     // Set up input handler ID for tank
     tank->jid = playerIndex; // Joystick ID matches player index
+}
+
+Special::Status Player::GetSpecialStatus() const {
+    return specialController.GetStatus(Special::SpecialActivation::Context(*this));
+}
+void Player::UpdateSpecial(double dt) {
+    if (controlledTank && controlledTank->alive && controlledTank->health > 0) {
+        if (std::isfinite(dt) && dt >= 0) {
+            specialMetrics.activeSeconds += dt;
+            if (GetSpecialStatus().state == Special::ActivationState::Ready) specialMetrics.readySeconds += dt;
+        }
+        specialController.Update(dt);
+    }
+    else ResetSpecial(Special::ResetReason::Death);
+}
+
+void Player::ResetSpecial(Special::ResetReason reason) {
+    specialController.Reset(reason);
+    if (reason != Special::ResetReason::Transport) specialPresentation = {};
+}
+
+void Player::RecordSpecialRequest(Special::ActivationState outcome) {
+    specialMetrics.lastRequest = outcome;
+    if (outcome == Special::ActivationState::Ready) {
+        ++specialMetrics.activations;
+        if (specialMetrics.firstActivationSeconds < 0)
+            specialMetrics.firstActivationSeconds = specialMetrics.activeSeconds;
+    } else {
+        ++specialMetrics.rejections[static_cast<size_t>(outcome)];
+    }
 }

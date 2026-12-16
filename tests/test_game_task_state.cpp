@@ -98,7 +98,12 @@ protected:
     App app;
     GraphicsTask graphics;
     SoundTask sound;
-    GameTask task;
+    static Gameplay::GameplayDefinitions Definitions() {
+        auto definitions = Gameplay::BuildBuiltInDefinitions();
+        definitions.playerChargingPolicies[1] = "timed";
+        return definitions;
+    }
+    GameTask task{Definitions()};
     InputTask input;
     float savedDelta = 0;
 };
@@ -285,8 +290,7 @@ TEST_F(GameTaskStateTest, PauseFreezesModeUntilSecondEscapeEndsSession) {
         auto* player = task.GetPlayerManager()->GetPlayer(0);
         player->AddScore(100);
         player->AddWin();
-        player->AddCombo(10, 2);
-        player->SetSpecialCharge(50);
+        player->GetSpecialController().Grant(.5);
         FX* effect = CreateMovingEffect();
         auto* bullet = World().CreateBullet(Bullet{});
         World().CreateItem(1, 2, 3, TankType::TYPE_RED);
@@ -330,8 +334,7 @@ TEST_F(GameTaskStateTest, PauseFreezesModeUntilSecondEscapeEndsSession) {
         EXPECT_EQ(player->GetControlledTank(), nullptr);
         EXPECT_EQ(player->GetScore(), 0);
         EXPECT_EQ(player->GetWins(), 0);
-        EXPECT_FLOAT_EQ(player->GetCombo(), 0);
-        EXPECT_FLOAT_EQ(player->GetSpecialCharge(), 0);
+        EXPECT_FLOAT_EQ(player->GetSpecialStatus().progress, 0);
         StartMode(mode);
         EXPECT_FALSE(task.IsPaused());
         ExpectOwnedPlayers(mode == 0 ? 1 : 2);
@@ -347,8 +350,7 @@ TEST_F(GameTaskStateTest, EveryModeTransitionStartsFreshSession) {
             auto* player = task.GetPlayerManager()->GetPlayer(0);
             player->AddScore(100);
             player->AddWin();
-            player->AddCombo(10, 2);
-            player->SetSpecialCharge(50);
+            player->GetSpecialController().Grant(.5);
             World().CreateBullet(Bullet{});
             CreateMovingEffect();
             StartMode(to);
@@ -360,8 +362,7 @@ TEST_F(GameTaskStateTest, EveryModeTransitionStartsFreshSession) {
             player = task.GetPlayerManager()->GetPlayer(0);
             EXPECT_EQ(player->GetScore(), 0);
             EXPECT_EQ(player->GetWins(), 0);
-            EXPECT_FLOAT_EQ(player->GetCombo(), 0);
-            EXPECT_FLOAT_EQ(player->GetSpecialCharge(), 0);
+            EXPECT_FLOAT_EQ(player->GetSpecialStatus().progress, 0);
             EXPECT_EQ(World().GetTanks().size(), static_cast<size_t>(
                 LevelHandler::GetSingleton().GetEnemyCountForLevel(48) + (to == 0 ? 1 : 2)));
         }
@@ -510,4 +511,66 @@ TEST_F(GameTaskStateTest, DirectRespawnPreservesTypesBeforeAndAfterDestructionNo
         EXPECT_EQ(tank->GetSecondaryType(), TankType::TYPE_PURPLE);
         EXPECT_FLOAT_EQ(tank->y, Gameplay::BuiltInDefinitions().player.spawnHeight);
     }
+}
+
+TEST_F(GameTaskStateTest, SpecialProgressSurvivesTransportAndOnlyDeadCoopPlayerResets) {
+    StartMode(1);
+    auto* manager = task.GetPlayerManager();
+    manager->GetPlayer(0)->GetSpecialController().Grant(.6);
+    manager->GetPlayer(1)->GetSpecialController().Grant(.4);
+    LevelHandler::GetSingleton().RequestNextLevel(true);
+    LevelHandler::GetSingleton().ProcessPendingLevelChange();
+    EXPECT_DOUBLE_EQ(manager->GetPlayer(0)->GetSpecialStatus().progress, .6);
+    EXPECT_DOUBLE_EQ(manager->GetPlayer(1)->GetSpecialStatus().progress, .4);
+    manager->GetPlayer(1)->GetControlledTank()->health = 0;
+    LevelHandler::GetSingleton().RequestNextLevel(false);
+    LevelHandler::GetSingleton().ProcessPendingLevelChange();
+    EXPECT_DOUBLE_EQ(manager->GetPlayer(0)->GetSpecialStatus().progress, .6);
+    EXPECT_DOUBLE_EQ(manager->GetPlayer(1)->GetSpecialStatus().progress, 0);
+}
+
+TEST_F(GameTaskStateTest, VersusDamageUsesActualHealthAndRoundResetClearsBothPlayers) {
+    StartMode(2);
+    auto* manager = task.GetPlayerManager();
+    auto* target = manager->GetPlayer(1)->GetControlledTank();
+    target->health = 25;
+    auto* bullet = World().CreateBullet(TankIdentity::Player(0), 200,
+        TankType::TYPE_GREY, TankType::TYPE_GREY, 0, 1, Color(1,1,1), Color(1,1,1),
+        30,2,30,0,0,0,false);
+    manager->GetPlayer(1)->GetSpecialController().Grant(.7);
+    Events::GetBus().Publish(BulletCollisionEvent(bullet, target, 30,2,30));
+    EXPECT_DOUBLE_EQ(manager->GetPlayer(0)->GetSpecialStatus().progress, .25);
+    EXPECT_DOUBLE_EQ(manager->GetPlayer(1)->GetSpecialStatus().progress, 0);
+    LevelHandler::GetSingleton().RequestNextLevel(true);
+    LevelHandler::GetSingleton().ProcessPendingLevelChange();
+    EXPECT_DOUBLE_EQ(manager->GetPlayer(0)->GetSpecialStatus().progress, 0);
+    EXPECT_DOUBLE_EQ(manager->GetPlayer(1)->GetSpecialStatus().progress, 0);
+}
+
+TEST_F(GameTaskStateTest, QueuedOldSessionDamageCannotRewardNewPlayers) {
+    StartMode(0);
+    auto* target = World().CreateTank(); target->identity = TankIdentity::Enemy(17);
+    auto* bullet = World().CreateBullet(TankIdentity::Player(0), 200,
+        TankType::TYPE_GREY, TankType::TYPE_GREY, 0, 1, Color(1,1,1), Color(1,1,1),
+        30,2,30,0,0,0,false);
+    Events::GetBus().Post(BulletCollisionEvent(bullet, target, 30,2,30));
+    ReturnToMenu(); StartMode(0);
+    Events::ProcessQueuedEvents();
+    EXPECT_DOUBLE_EQ(task.GetPlayerManager()->GetPlayer(0)->GetSpecialStatus().progress, 0);
+}
+
+TEST_F(GameTaskStateTest, TimedChargingFreezesInPauseMenuAndGameOver) {
+    StartMode(1);
+    auto* player = task.GetPlayerManager()->GetPlayer(1);
+    task.Update();
+    const auto progress = player->GetSpecialStatus().progress;
+    EXPECT_GT(progress, 0);
+    InputTask::keys[SDL_SCANCODE_ESCAPE] = 1; task.Update();
+    InputTask::keys[SDL_SCANCODE_ESCAPE] = 0;
+    task.Update(); task.Update();
+    EXPECT_DOUBLE_EQ(player->GetSpecialStatus().progress, progress);
+    GameOver(); task.Update(); task.Update();
+    EXPECT_DOUBLE_EQ(player->GetSpecialStatus().progress, progress);
+    ReturnToMenu(); task.Update();
+    EXPECT_DOUBLE_EQ(task.GetPlayerManager()->GetPlayer(0)->GetSpecialStatus().progress, 0);
 }

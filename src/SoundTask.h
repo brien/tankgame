@@ -16,6 +16,7 @@ public:
     void Stop();
 
     void PlayChannel(int ID);
+    void PlaySpecialCue(int playerIndex, bool activated);
     void PlayMusic(int ID);
     void PauseMusic();
     void SetActive(bool active);

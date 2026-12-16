@@ -1,6 +1,6 @@
 # External gameplay configuration format
 
-Version 1 stores a complete immutable gameplay snapshot. An editable starting
+Version 2 stores a complete immutable gameplay snapshot. An editable starting
 snapshot is included at [`runtime/gameplay.json`](../runtime/gameplay.json).
 Edit it or copy it, validate it, then select it at startup. You can also export
 a fresh snapshot from the built-ins:
@@ -22,7 +22,7 @@ failure. During normal startup, any configuration loading failure is logged with
 the path/reason and falls back to built-ins, including explicitly selected files.
 The validation command still returns failure for invalid or unreadable files.
 
-The root has exactly `schemaVersion` (integer 1) and `definitions`. The
+The root has exactly `schemaVersion` (integer 2) and `definitions`. The
 [JSON Schema](gameplay-configuration.schema.json) provides every field and basic
 bound for editor assistance. The shipped snapshot was generated from the built-in
 provider using the export command. Built-ins remain the fallback when loading
@@ -32,15 +32,15 @@ should refresh the shipped snapshot via export when built-in tuning changes.
 ## File rules
 
 - All sections and complete-record fields are required. Unknown keys, duplicate
-  object keys, null values, comments and trailing documents are rejected.
+  object keys, comments and trailing documents are rejected. Null is accepted only
+  for per-player charging selections (use the default).
 - Type names are `grey`, `red`, `blue`, `yellow`, `purple`. Difficulties are keyed
   by `easy`, `normal`, `hard`; numeric enum values are never accepted.
 - `types` contains all five type records. `difficulties` contains all three records.
 - `combinations` is a required array of `{primary, secondary, overrides}` records.
   It may be empty. Pairs are ordered and unique. Missing pairs inherit the primary
   type. Within `overrides`, only `fireIntervalSeconds`, `attack`, `fireCost`,
-  `specialChargeCost` and `bounces` are permitted. Each is optional: omission
-  inherits, whereas explicit zero overrides. `{}` is a valid override object.
+  and `bounces` are allowed. An omitted value inherits, whereas explicit zero overrides. `{}` is a valid override object.
 - Enemy type cycles contain ordered `{primary, secondary}` records. Repeated
   entries are meaningful and preserved, unlike duplicate combination definitions.
 - Integers require integer tokens (`1`, not `1.0`), within signed 32-bit range and
@@ -48,7 +48,7 @@ should refresh the shipped snapshot via export when built-in tuning changes.
   range, and reject nonzero values that underflow to zero. Decimal values undergo
   normal float rounding. Numeric strings and booleans are not numbers.
 - Documents are limited to 1 MiB and parser depth 32. Arrays are limited to 1,024
-  entries; combinations to 25. Limits apply before world construction.
+  entries in the legacy tuning groups; combinations to 25. Limits apply before world construction.
 - The C++ decoder and `ValidateDefinitions()` are authoritative: JSON Schema alone
   cannot enforce duplicate keys, integer token spelling, unique ordered pairs,
   float representability, min/max relationships or composed-stat overflow.
@@ -79,7 +79,7 @@ performs no runtime fetching, local upload or persisted browser selection.
 ## Version policy
 
 Adding required fields or changing field meaning requires a new schema version.
-Version 1 is the only supported external version. Unknown versions fail with the
+Version 2 is the only supported external version. Unknown versions fail with the
 supported version in the diagnostic. Future versions must explicitly decode and
 migrate any supported older format into the current model, then validate it. No
 version 0, implicit default merging or speculative migration is supported.
@@ -147,9 +147,6 @@ is used by both `joystick` and `gameCube`.
 | `spawnHeight` | `float` | World units |
 | `respawnDelaySeconds` | `float` | Seconds |
 | `versusRespawnDelaySeconds` | `float` | Seconds |
-| `comboDecayPerSecond` | `float` | Combo units per second |
-| `comboChargeFraction` | `float` | Dimensionless multiplier or fraction |
-| `specialChargeMax` | `float` | Special charge units |
 | `matchingPickupEnergyFraction` | `float` | Dimensionless multiplier or fraction |
 | `otherPickupEnergyFraction` | `float` | Dimensionless multiplier or fraction |
 | `pickupScore` | `int` | Score points |
@@ -162,16 +159,6 @@ is used by both `joystick` and `gameCube`.
 | `energyReturnDivisor` | `float` | Damage-to-energy divisor |
 | `friendlyResourceThresholdMultiplier` | `float` | Dimensionless multiplier or fraction |
 | `blueSpecialHitPowerBonus` | `float` | Projectile input power |
-| `hitComboDivisor` | `float` | Hit-count divisor for combo contribution |
-| `streakThreshold` | `int` | Integral count or level offset |
-| `streakComboDivisor` | `float` | Streak-count divisor for combo contribution |
-| `distanceThreshold` | `float` | World units |
-| `distanceComboDivisor` | `float` | World units per combo unit |
-| `bounceBonusMaxAgeSeconds` | `float` | Seconds |
-| `bounceBonusBase` | `float` | Combo units |
-| `bounceAgeDivisor` | `float` | Seconds per combo unit |
-| `killBonus` | `float` | Combo units before diminishing returns |
-| `killComboDivisor` | `float` | Combo units in diminishing-return divisor |
 
 ### EnemyRules
 
@@ -272,7 +259,6 @@ is used by both `joystick` and `gameCube`.
 | `energyRegen` | `float` | Energy units per second |
 | `moveCost` | `float` | Energy units per second at unit movement input |
 | `fireCost` | `float` | Energy units |
-| `specialChargeCost` | `float` | Special charge units |
 | `bounces` | `int` | Integral count or level offset |
 | `r` | `float` | RGB channel [0,1] |
 | `g` | `float` | RGB channel [0,1] |
@@ -287,3 +273,27 @@ is used by both `joystick` and `gameCube`.
 | `energy` | `float` | Dimensionless multiplier or fraction |
 | `energyRegen` | `float` | Dimensionless energy regeneration multiplier |
 
+
+
+## Charging definitions (version 2)
+
+`definitions.charging` contains named policy definitions. A damage entry has
+`id`, `kind: "damage"`, and positive finite `damagePerActivation`. A timed entry
+has `id`, `kind: "timed"`, and positive finite `secondsPerActivation`. Parameters
+from another kind are rejected. IDs must be nonempty and unique.
+
+`defaultChargingPolicy` names an entry. `playerChargingPolicies` contains two
+IDs, one per player; JSON `null` resolves to the explicit default at load time.
+Selections are independent of weapon types. Built-ins select damage for both
+players, provisionally 100 actual hostile normal-attack damage per activation.
+The alternative timed policy takes 12 seconds alive. These are playtest values.
+The existing `special` group describes attack patterns, not recharge.
+
+Version 1 files are rejected with an unsupported-version diagnostic and startup
+falls back to logged built-ins. Export a version-2 snapshot as the migration
+base. Carry over tank, projectile, input, joystick, gameCube, enemy, difficulty,
+landing and attack-pattern values. Carry over player spawn/pickup values and
+combat healing/blue-hit power values. Carry over type and combination tuning
+except the removed per-type special cost. Do not copy combo/streak/distance/
+bounce reward fields or the old special capacity; select a charging definition
+instead. The JSON Schema and strict loader reject obsolete fields.

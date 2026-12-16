@@ -1,4 +1,5 @@
 #include "TankDataExtractor.h"
+#include "../Player.h"
 #include "../Logger.h"
 
 TankRenderData TankDataExtractor::ExtractRenderData(const Tank& tank) {
@@ -16,7 +17,6 @@ TankRenderData TankDataExtractor::ExtractRenderData(const Tank& tank) {
     data.charge = tank.energy;      // Charge field now represents energy for actions
     data.maxCharge = tank.GetStats().weapon.maxEnergy;
     data.fireCost = tank.GetStats().weapon.fireCost;
-    data.specialChargeCost = tank.GetStats().weapon.specialChargeCost;
     
     // Extract colors
     // Get colors dynamically from tank types
@@ -37,18 +37,17 @@ TankRenderData TankDataExtractor::ExtractRenderData(const Tank& tank) {
     data.isJumping = tank.isJumping;
     data.velocity = Vector3(tank.vx, tank.vy, tank.vz);
     
+    if (const auto* owner = tank.GetSpecialOwner()) {
+        data.specialStatus = owner->GetSpecialStatus();
+        data.specialPulse = owner->GetSpecialPresentation().Pulse();
+    }
     // Extract special effects data
-    data.bonus = tank.bonus;
-    data.bonusTime = tank.bonusTime;
-    data.hitAlpha = tank.hitAlpha;
-    data.hitNum = tank.hitNum;
     
     return data;
 }
 
 std::vector<TankRenderData> TankDataExtractor::ExtractPlayerData(
     const std::array<Tank, TankHandler::MAX_PLAYERS>& players,
-    const std::array<float, TankHandler::MAX_PLAYERS>& special,
     int numPlayers) {
     
     std::vector<TankRenderData> renderData;
@@ -71,8 +70,6 @@ std::vector<TankRenderData> TankDataExtractor::ExtractPlayerData(
             }
             
             TankRenderData data = ExtractRenderData(players[i]);
-            // Add special charge information for players
-            // Note: special array might be used for additional effects
             renderData.push_back(data);
         }
     }
@@ -82,7 +79,6 @@ std::vector<TankRenderData> TankDataExtractor::ExtractPlayerData(
 
 std::vector<TankRenderData> TankDataExtractor::ExtractPlayerDataFromPointers(
     const std::array<Tank*, TankHandler::MAX_PLAYERS>& players,
-    const std::array<float, TankHandler::MAX_PLAYERS>& special,
     int numPlayers) {
     
     std::vector<TankRenderData> renderData;
@@ -134,13 +130,12 @@ std::vector<TankRenderData> TankDataExtractor::ExtractEnemyData(const std::vecto
 std::vector<TankRenderData> TankDataExtractor::ExtractAllTankData(
     const std::array<Tank, TankHandler::MAX_PLAYERS>& players,
     const std::vector<Tank>& enemyTanks,
-    const std::array<float, TankHandler::MAX_PLAYERS>& special,
     int numPlayers) {
     
     std::vector<TankRenderData> allRenderData;
     
     // Extract player data
-    auto playerData = ExtractPlayerData(players, special, numPlayers);
+    auto playerData = ExtractPlayerData(players, numPlayers);
     allRenderData.insert(allRenderData.end(), playerData.begin(), playerData.end());
     
     // Extract enemy data

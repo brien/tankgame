@@ -62,8 +62,7 @@ Tank TankHandler::CreateEnemyTank(int index)
     SetEnemyType(tank, index);
     tank.Init();
     SetEnemyPosition(tank, index);
-    
-    
+
     // Set GameWorld reference
     tank.SetGameWorld(gameWorld);
     
@@ -107,7 +106,6 @@ void TankHandler::SetEnemyType(Tank& tank, int index)
 
 // Removed: All player-related update methods
 // - NextFrame() - No longer needed, enemies update via GameWorld
-// - UpdatePlayerCombos/States/Targeting/VersusMode() - Handled by PlayerManager
 // - UpdateEnemyTanks() - Handled by GameWorld's EntityManager
 
 std::vector<const Tank*> TankHandler::GetAllEnemyTanks() const {

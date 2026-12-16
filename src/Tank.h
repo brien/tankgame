@@ -86,7 +86,7 @@ public:
     }
     bool IsAlive() const override { return alive; }
     void OnDestroy() override { Die(); }
-    void Kill() override { alive = false; }
+    void Kill() override;
 
     void Init();
     // Refresh tuning without healing or resetting movement/cooldown state.
@@ -157,6 +157,8 @@ public:
     void NextFrame();
     
     // GameWorld access for bullet and FX creation
+    void SetSpecialOwner(class Player* player) { specialOwner = player; }
+    class Player* GetSpecialOwner() const { return specialOwner; }
     void SetGameWorld(GameWorld* world) { gameWorld = world; }
     
     // Descriptive FX helper methods (encapsulate effect creation logic)
@@ -173,16 +175,13 @@ private:
                      float x, float y, float z, float rx, float ry, float rz, bool isSpecial = false);
 
 public:
-    int bonus;
-    float bonusTime;
     float deadtime;
-    float hitAlpha;
-    int hitNum;
 
 private:
     TankType type1;
     TankType type2;
     Gameplay::ResolvedTankConfig effectiveStats;
+    class Player* specialOwner = nullptr;
     GameWorld* gameWorld = nullptr;
     std::shared_ptr<const Gameplay::GameplayDefinitions> gameplayDefinitions;
     Gameplay::TankContext statContext;

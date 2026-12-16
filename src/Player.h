@@ -1,8 +1,10 @@
 #pragma once
 
 #include "Tank.h"
+#include "special/SpecialPresentation.h"
 #include "InputHandler.h"
 #include <memory>
+#include <array>
 
 // Forward declarations
 class GameWorld;
@@ -16,15 +18,15 @@ class InputHandler;
 class Player {
 public:
     Player(int playerIndex, GameWorld* world);
-    ~Player() = default;
+    ~Player();
 
     // Delete copy operations for clear ownership semantics
     Player(const Player&) = delete;
     Player& operator=(const Player&) = delete;
 
-    // Move operations allowed
-    Player(Player&&) = default;
-    Player& operator=(Player&&) = default;
+    // Tanks keep an owning-player reference; player addresses remain stable.
+    Player(Player&&) = delete;
+    Player& operator=(Player&&) = delete;
 
     const Gameplay::PlayerRules& GetRules() const;
     float GetSpawnHeight() const { return GetRules().spawnHeight; }
@@ -57,21 +59,23 @@ public:
     void AddScore(int points) { score += points; }
     void ResetScore() { score = 0; }
 
-    // Combo system
-    float GetCombo() const { return combo; }
-    int GetComboNumber() const { return comboNumber; }
-    int GetHitCombo() const { return hitCombo; }
-    void AddCombo(float comboPoints, int comboNum);
-    void IncrementHitCombo() { hitCombo++; }
-    void ResetCombo();
-    void ResetHitCombo() { hitCombo = 0; }
-
-    // Special weapon charge
-    float GetSpecialCharge() const { return specialCharge; }
-    void AddSpecialCharge(float charge);
-    void UseSpecialCharge(float cost);
-    void SetSpecialCharge(float charge) { specialCharge = charge; }
-    bool CanUseSpecial(float cost) const { return specialCharge >= cost; }
+    Special::SpecialController& GetSpecialController() { return specialController; }
+    const Special::SpecialController& GetSpecialController() const { return specialController; }
+    Special::Status GetSpecialStatus() const;
+    void UpdateSpecial(double dt);
+    void ResetSpecial(Special::ResetReason reason);
+    struct SpecialMetrics {
+        double activeSeconds = 0;
+        double readySeconds = 0;
+        double firstActivationSeconds = -1;
+        unsigned activations = 0;
+        std::array<unsigned, 5> rejections{{0, 0, 0, 0, 0}};
+        Special::ActivationState lastRequest = Special::ActivationState::Charging;
+    };
+    const SpecialMetrics& GetSpecialMetrics() const { return specialMetrics; }
+    void RecordSpecialRequest(Special::ActivationState outcome);
+    const Special::SpecialPresentation& GetSpecialPresentation() const { return specialPresentation; }
+    const char* GetSpecialInputHint() const { return inputHandler ? inputHandler->SpecialHint() : "Special"; }
 
     // Match statistics
     int GetWins() const { return wins; }
@@ -98,7 +102,7 @@ public:
     void CheckItemCollisions();
 
     /**
-     * Update player state each frame (combo decay, special charge, etc.)
+     * Update player input, pickups, and special feedback each frame
      */
     void Update();
 
@@ -115,12 +119,6 @@ public:
 
     // === DIFFICULTY AND SETTINGS ===
     void ApplyDifficultySettings(int difficulty);
-    
-    // === COMBO AND GAME STATE MANAGEMENT ===
-    /**
-     * Update combo decay for this player (called by PlayerManager)
-     */
-    void UpdateComboDecay();
 
 private:
     // Player identification
@@ -138,13 +136,9 @@ private:
     int score = 0;
     int wins = 0;
 
-    // Combo system
-    float combo = 0.0f;
-    int comboNumber = 0;
-    int hitCombo = 0;  // Consecutive hits without missing
-    
-    // Special weapon system
-    float specialCharge = 0.0f;
+    Special::SpecialController specialController;
+    Special::SpecialPresentation specialPresentation;
+    SpecialMetrics specialMetrics;
 
     // Input handling
     std::unique_ptr<InputHandler> inputHandler;

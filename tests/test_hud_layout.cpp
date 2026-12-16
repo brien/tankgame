@@ -18,7 +18,7 @@ TEST(HUDLayoutTest, SparseAndReorderedPlayersRetainTheirViewportIdentity) {
 
 TEST(HUDLayoutTest, HiddenMetersDoNotLeaveIconsOrCostMarkers) {
     HUDRenderData data;
-    data.showHealthBar = data.showEnergyBar = data.showComboMeter = data.showSpecialMeter = false;
+    data.showHealthBar = data.showEnergyBar = data.showSpecialMeter = false;
     // Text and targeting flags do not create geometry in the meter slice.
     EXPECT_TRUE(HUDLayout::Build(data).empty());
     data.showDebugInfo = true;
@@ -42,7 +42,7 @@ TEST(HUDLayoutTest, HealthAndEnergyFillStayWithinBarsForInvalidOrOverchargedValu
 
 TEST(HUDLayoutTest, ActionMarkersReflectAffordabilityAndDistinctCosts) {
     HUDRenderData data;
-    data.showHealthBar = data.showComboMeter = data.showSpecialMeter = false;
+    data.showHealthBar = data.showSpecialMeter = false;
     data.jumpCost = data.fireCost;
     const auto affordable = HUDLayout::Build(data);
     ASSERT_EQ(affordable.size(), 5u);
@@ -54,38 +54,21 @@ TEST(HUDLayoutTest, ActionMarkersReflectAffordabilityAndDistinctCosts) {
     EXPECT_GT(depleted[5].x, depleted[4].x);
 }
 
-TEST(HUDLayoutTest, SpecialTicksHandleZeroNegativeAndNonfiniteCostsWithoutUnboundedWork) {
+TEST(HUDLayoutTest, SingleActivationMeterDistinguishesStoredFromUsable) {
     HUDRenderData data;
-    data.special = 100; data.specialChargeCost = 10;
-    EXPECT_EQ(HUDLayout::SpecialIndicatorCount(data), 10);
-    for (float cost : {0.f, -10.f, std::numeric_limits<float>::infinity(),
-                       std::numeric_limits<float>::quiet_NaN()}) {
-        data.specialChargeCost = cost;
-        EXPECT_EQ(HUDLayout::SpecialIndicatorCount(data), 0);
-    }
-    data.specialChargeCost = .00001f;
-    EXPECT_EQ(HUDLayout::SpecialIndicatorCount(data), 1024);
-}
-
-TEST(HUDLayoutTest, SpecialTicksAreIndependentOfNormalFiringCost) {
-    HUDRenderData data;
-    data.special = 10;
-    data.specialChargeCost = 2;
-    data.fireCost = 10;
-    EXPECT_EQ(HUDLayout::SpecialIndicatorCount(data), 5);
-    data.fireCost = 100;
-    EXPECT_EQ(HUDLayout::SpecialIndicatorCount(data), 5);
-}
-
-TEST(HUDLayoutTest, SpecialMeterUsesConfiguredCapacity) {
-    HUDRenderData data;
-    data.showHealthBar = data.showEnergyBar = data.showComboMeter = false;
-    data.maxSpecialCharge = 40;
-    data.special = 20;
-    data.specialChargeCost = 10;
-    const auto draws = HUDLayout::Build(data);
-    ASSERT_EQ(draws.size(), 4u);
-    EXPECT_FLOAT_EQ(draws[0].height, .5f);
-    EXPECT_NEAR(draws[1].y, -.37f + .25f, .00001f);
-    EXPECT_NEAR(draws[2].y, -.37f + .5f, .00001f);
+    data.showHealthBar = data.showEnergyBar = false;
+    data.special = .5;
+    auto draws = HUDLayout::Build(data);
+    ASSERT_EQ(draws.size(), 2u);
+    EXPECT_FLOAT_EQ(draws[0].height, .5);
+    data.special = 1;
+    data.specialStatus.storedActivations = 1;
+    data.specialStatus.state = Special::ActivationState::WeaponRecovering;
+    draws = HUDLayout::Build(data);
+    EXPECT_EQ(draws.size(), 3u);
+    EXPECT_EQ(HUDLayout::SpecialIndicatorCount(data), 1);
+    EXPECT_FLOAT_EQ(draws[0].alpha, .5);
+    data.hasSpecialAvailable = true;
+    data.specialStatus.state = Special::ActivationState::Ready;
+    EXPECT_FLOAT_EQ(HUDLayout::Build(data)[0].alpha, 1);
 }

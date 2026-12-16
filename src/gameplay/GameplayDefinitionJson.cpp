@@ -68,6 +68,13 @@ template<> struct Codec<float> {
         value = static_cast<float>(number);
     }
 };
+template<> struct Codec<double> {
+    static Json Write(double value) { return value; }
+    static void Read(const Json& j, double& value, const std::string& path) {
+        if (!j.is_number() || !std::isfinite(j.get<double>())) Fail(path, "expected finite number");
+        value = j.get<double>();
+    }
+};
 template<> struct Codec<TankType> {
     static Json Write(TankType value) { return TypeName(value); }
     static void Read(const Json& j, TankType& value, const std::string& path) { value = ReadType(j, path); }
@@ -127,7 +134,6 @@ template<class A> void Visit(TankTypeConfig& v, A& a) {
     a.Field("energyRegen", v.energyRegen);
     a.Field("moveCost", v.moveCost);
     a.Field("fireCost", v.fireCost);
-    a.Field("specialChargeCost", v.specialChargeCost);
     a.Field("bounces", v.bounces);
     a.Field("r", v.r);
     a.Field("g", v.g);
@@ -179,9 +185,6 @@ template<class A> void Visit(PlayerRules& v, A& a) {
     a.Field("spawnHeight", v.spawnHeight);
     a.Field("respawnDelaySeconds", v.respawnDelaySeconds);
     a.Field("versusRespawnDelaySeconds", v.versusRespawnDelaySeconds);
-    a.Field("comboDecayPerSecond", v.comboDecayPerSecond);
-    a.Field("comboChargeFraction", v.comboChargeFraction);
-    a.Field("specialChargeMax", v.specialChargeMax);
     a.Field("matchingPickupEnergyFraction", v.matchingPickupEnergyFraction);
     a.Field("otherPickupEnergyFraction", v.otherPickupEnergyFraction);
     a.Field("pickupScore", v.pickupScore);
@@ -191,16 +194,6 @@ template<class A> void Visit(CombatRules& v, A& a) {
     a.Field("energyReturnDivisor", v.energyReturnDivisor);
     a.Field("friendlyResourceThresholdMultiplier", v.friendlyResourceThresholdMultiplier);
     a.Field("blueSpecialHitPowerBonus", v.blueSpecialHitPowerBonus);
-    a.Field("hitComboDivisor", v.hitComboDivisor);
-    a.Field("streakThreshold", v.streakThreshold);
-    a.Field("streakComboDivisor", v.streakComboDivisor);
-    a.Field("distanceThreshold", v.distanceThreshold);
-    a.Field("distanceComboDivisor", v.distanceComboDivisor);
-    a.Field("bounceBonusMaxAgeSeconds", v.bounceBonusMaxAgeSeconds);
-    a.Field("bounceBonusBase", v.bounceBonusBase);
-    a.Field("bounceAgeDivisor", v.bounceAgeDivisor);
-    a.Field("killBonus", v.killBonus);
-    a.Field("killComboDivisor", v.killComboDivisor);
 }
 template<class A> void Visit(InputRules& v, A& a) {
     a.Field("mouseTurretScale", v.mouseTurretScale);
@@ -315,20 +308,18 @@ Json WriteOverrides(const TankTypeOverride& v) {
     if (v.fireIntervalSeconds.present) j["fireIntervalSeconds"] = v.fireIntervalSeconds.value;
     if (v.attack.present) j["attack"] = v.attack.value;
     if (v.fireCost.present) j["fireCost"] = v.fireCost.value;
-    if (v.specialChargeCost.present) j["specialChargeCost"] = v.specialChargeCost.value;
     if (v.bounces.present) j["bounces"] = v.bounces.value;
     return j;
 }
 TankTypeOverride ReadOverrides(const Json& j, const std::string& path) {
     if (!j.is_object()) Fail(path, "expected an object");
-    const std::set<std::string> allowed = {"fireIntervalSeconds","attack","fireCost","specialChargeCost","bounces"};
+    const std::set<std::string> allowed = {"fireIntervalSeconds", "attack", "fireCost", "bounces"};
     for (auto it = j.begin(); it != j.end(); ++it)
         if (!allowed.count(it.key())) Fail(path + "." + it.key(), "unknown override");
     TankTypeOverride v;
     ReadOverride(j, "fireIntervalSeconds", v.fireIntervalSeconds, path);
     ReadOverride(j, "attack", v.attack, path);
     ReadOverride(j, "fireCost", v.fireCost, path);
-    ReadOverride(j, "specialChargeCost", v.specialChargeCost, path);
     ReadOverride(j, "bounces", v.bounces, path);
     return v;
 }
@@ -352,13 +343,43 @@ GameplayDefinitions ParseDefinitionJson(const std::string& text) {
     Keys(document, {"schemaVersion", "definitions"}, "$");
     int version;
     Decode(document.at("schemaVersion"), version, "$.schemaVersion");
-    if (version != 1) Fail("$.schemaVersion", "unsupported version " + std::to_string(version) + "; supported: 1");
+    if (version != 2) Fail("$.schemaVersion", "unsupported version " + std::to_string(version) + "; supported: 2; migrate charging definitions from version 1");
     GameplayDefinitions result;
     const auto& j = document.at("definitions");
     Reader reader(j, "$.definitions");
     VisitGroups(result, reader);
     reader.fields.insert("types"); reader.fields.insert("difficulties"); reader.fields.insert("combinations");
+    reader.fields.insert("charging"); reader.fields.insert("defaultChargingPolicy"); reader.fields.insert("playerChargingPolicies");
     reader.Finish();
+    if (!j.contains("charging") || !j.at("charging").is_array()) Fail("$.definitions.charging", "expected array");
+    for (const auto& entry : j.at("charging")) {
+        if (!entry.contains("kind") || !entry.at("kind").is_string()) Fail("charging.kind", "required policy kind");
+        Special::ChargeDefinition d;
+        const auto kind = entry.at("kind").get<std::string>();
+        if (kind == "damage") {
+            Keys(entry, {"id", "kind", "damagePerActivation"}, "charging");
+            d.kind = Special::PolicyKind::Damage;
+            double value; Decode(entry.at("damagePerActivation"), value, "charging.damagePerActivation");
+            d.damagePerActivation = value;
+        } else if (kind == "timed") {
+            Keys(entry, {"id", "kind", "secondsPerActivation"}, "charging");
+            d.kind = Special::PolicyKind::Timed;
+            double value; Decode(entry.at("secondsPerActivation"), value, "charging.secondsPerActivation");
+            d.secondsPerActivation = value;
+        } else Fail("charging.kind", "unknown policy kind");
+        if (!entry.at("id").is_string()) Fail("charging.id", "expected string");
+        d.id = entry.at("id").get<std::string>();
+        result.charging.push_back(d);
+    }
+    if (!j.contains("defaultChargingPolicy") || !j.at("defaultChargingPolicy").is_string()) Fail("defaultChargingPolicy", "required string");
+    result.defaultChargingPolicy = j.at("defaultChargingPolicy").get<std::string>();
+    if (!j.contains("playerChargingPolicies") || !j.at("playerChargingPolicies").is_array() || j.at("playerChargingPolicies").size() != 2)
+        Fail("playerChargingPolicies", "expected two player selections (null uses default)");
+    for (int i = 0; i < 2; ++i) {
+        const auto& id = j.at("playerChargingPolicies")[i];
+        if (!id.is_null() && !id.is_string()) Fail("playerChargingPolicies", "expected policy ID or null");
+        result.playerChargingPolicies[i] = id.is_null() ? result.defaultChargingPolicy : id.get<std::string>();
+    }
     for (auto name : {"types", "difficulties", "combinations"})
         if (!j.count(name)) Fail(std::string("$.definitions.") + name, "required field missing");
     const auto& types = j.at("types");
@@ -389,13 +410,22 @@ std::string SerializeDefinitionJson(const GameplayDefinitions& definitions) {
     Writer writer;
     VisitGroups(copy, writer);
     auto& j = writer.result;
+    j["charging"] = Json::array();
+    for (const auto& d : definitions.charging) {
+        Json entry = {{"id", d.id}, {"kind", d.kind == Special::PolicyKind::Damage ? "damage" : "timed"}};
+        if (d.kind == Special::PolicyKind::Damage) entry["damagePerActivation"] = d.damagePerActivation;
+        else entry["secondsPerActivation"] = d.secondsPerActivation;
+        j["charging"].push_back(entry);
+    }
+    j["defaultChargingPolicy"] = definitions.defaultChargingPolicy;
+    j["playerChargingPolicies"] = definitions.playerChargingPolicies;
     for (int i = 0; i < 5; ++i) j["types"][TypeNames[i]] = Encode(definitions.types.at(Types[i]));
     for (int i = 0; i < 3; ++i) j["difficulties"][DifficultyNames[i]] = Encode(definitions.difficulties[i]);
     j["combinations"] = Json::array();
     for (const auto& combo : definitions.combinations)
         j["combinations"].push_back({{"primary", TypeName(combo.first.first)},
             {"secondary", TypeName(combo.first.second)}, {"overrides", WriteOverrides(combo.second)}});
-    const std::string text = Json({{"schemaVersion", 1}, {"definitions", j}}).dump(2) + "\n";
+    const std::string text = Json({{"schemaVersion", 2}, {"definitions", j}}).dump(2) + "\n";
     if (text.size() > MaxBytes) Fail("$", "export exceeds 1 MiB");
     return text;
 }

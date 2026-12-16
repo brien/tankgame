@@ -51,34 +51,6 @@ TEST_F(PlayerManagerRegressionTest, GetPlayerByTankId_RejectsInvalidIds) {
     EXPECT_EQ(playerManager.GetPlayerByTankId(-99), nullptr);
 }
 
-TEST_F(PlayerManagerRegressionTest, ResetHitComboByTankId_OnlyResetsTargetPlayer) {
-    playerManager.SetNumPlayers(2);
-
-    Player* player0 = playerManager.GetPlayer(0);
-    Player* player1 = playerManager.GetPlayer(1);
-
-    ASSERT_NE(player0, nullptr);
-    ASSERT_NE(player1, nullptr);
-
-    player0->IncrementHitCombo();
-    player0->IncrementHitCombo();
-    player1->IncrementHitCombo();
-    player1->IncrementHitCombo();
-    player1->IncrementHitCombo();
-
-    ASSERT_EQ(player0->GetHitCombo(), 2);
-    ASSERT_EQ(player1->GetHitCombo(), 3);
-
-    playerManager.ResetHitComboByTankId(-1);
-    EXPECT_EQ(player0->GetHitCombo(), 0);
-    EXPECT_EQ(player1->GetHitCombo(), 3);
-
-    playerManager.ResetHitComboByTankId(1);   // non-player tank id
-    playerManager.ResetHitComboByTankId(-99); // out-of-range player id
-    EXPECT_EQ(player0->GetHitCombo(), 0);
-    EXPECT_EQ(player1->GetHitCombo(), 3);
-}
-
 TEST_F(PlayerManagerRegressionTest, EnsurePlayerTankSetup_RevalidatesPlayerIdentityFields) {
     Player* player0 = playerManager.GetPlayer(0);
     ASSERT_NE(player0, nullptr);

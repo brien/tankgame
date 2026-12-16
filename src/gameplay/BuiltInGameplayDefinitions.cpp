@@ -4,6 +4,10 @@ namespace Gameplay {
 GameplayDefinitions BuildBuiltInDefinitions()
 {
     GameplayDefinitions definitions;
+    definitions.charging = {{"damage", Special::PolicyKind::Damage, 100, 0},
+                            {"timed", Special::PolicyKind::Timed, 0, 12}};
+    definitions.defaultChargingPolicy = "damage";
+    definitions.playerChargingPolicies = {{"damage", "damage"}};
 
     definitions.input.mouseTurretScale = 2;
     definitions.input.keyboardTurretRate = 200;
@@ -116,9 +120,6 @@ GameplayDefinitions BuildBuiltInDefinitions()
     definitions.player.spawnHeight = 24;
     definitions.player.respawnDelaySeconds = .5f;
     definitions.player.versusRespawnDelaySeconds = 1.5f;
-    definitions.player.comboDecayPerSecond = 1;
-    definitions.player.comboChargeFraction = .1f;
-    definitions.player.specialChargeMax = 100;
     definitions.player.matchingPickupEnergyFraction = 1;
     definitions.player.otherPickupEnergyFraction = .5f;
     definitions.player.pickupScore = 100;
@@ -127,16 +128,6 @@ GameplayDefinitions BuildBuiltInDefinitions()
     definitions.combat.energyReturnDivisor = 8;
     definitions.combat.friendlyResourceThresholdMultiplier = 2;
     definitions.combat.blueSpecialHitPowerBonus = 100;
-    definitions.combat.hitComboDivisor = 10;
-    definitions.combat.streakThreshold = 9;
-    definitions.combat.streakComboDivisor = 2;
-    definitions.combat.distanceThreshold = 20;
-    definitions.combat.distanceComboDivisor = 10;
-    definitions.combat.bounceBonusMaxAgeSeconds = 10;
-    definitions.combat.bounceBonusBase = 1;
-    definitions.combat.bounceAgeDivisor = 2;
-    definitions.combat.killBonus = 10;
-    definitions.combat.killComboDivisor = 10;
 
     definitions.enemy.openingLevelWeakenedIndex = 4;
     definitions.enemy.openingLevelAttackScale = 1.0f / 3.0f;
@@ -151,7 +142,6 @@ GameplayDefinitions BuildBuiltInDefinitions()
     const float defaultEnergyRegen = 50.0f;
     const float defaultMoveCost = 0.0f;
     const float defaultFireCost = 50.0f;
-    const float defaultSpecialChargeCost = 2.0f;
     const int defaultBounces = 0;
     definitions.types[TankType::TYPE_GREY].fireIntervalSeconds = defaultFireRate;
     definitions.types[TankType::TYPE_GREY].attack = defaultAttack;
@@ -159,7 +149,6 @@ GameplayDefinitions BuildBuiltInDefinitions()
     definitions.types[TankType::TYPE_GREY].energyRegen = defaultEnergyRegen;
     definitions.types[TankType::TYPE_GREY].moveCost = defaultMoveCost;
     definitions.types[TankType::TYPE_GREY].fireCost = defaultFireCost;
-    definitions.types[TankType::TYPE_GREY].specialChargeCost = defaultSpecialChargeCost;
     definitions.types[TankType::TYPE_GREY].bounces = defaultBounces;
     definitions.types[TankType::TYPE_GREY].r = 0.5f;
     definitions.types[TankType::TYPE_GREY].g = 0.5f;
@@ -171,7 +160,6 @@ GameplayDefinitions BuildBuiltInDefinitions()
     definitions.types[TankType::TYPE_RED].energyRegen = defaultEnergyRegen * 1.1f;
     definitions.types[TankType::TYPE_RED].moveCost = defaultMoveCost;
     definitions.types[TankType::TYPE_RED].fireCost = defaultMaxEnergy / 10.0f;
-    definitions.types[TankType::TYPE_RED].specialChargeCost = defaultSpecialChargeCost;
     definitions.types[TankType::TYPE_RED].bounces = defaultBounces;
     definitions.types[TankType::TYPE_RED].r = 1.0f;
     definitions.types[TankType::TYPE_RED].g = 0.0f;
@@ -183,7 +171,6 @@ GameplayDefinitions BuildBuiltInDefinitions()
     definitions.types[TankType::TYPE_BLUE].energyRegen = defaultEnergyRegen;
     definitions.types[TankType::TYPE_BLUE].moveCost = defaultMoveCost;
     definitions.types[TankType::TYPE_BLUE].fireCost = defaultMaxEnergy;
-    definitions.types[TankType::TYPE_BLUE].specialChargeCost = defaultSpecialChargeCost;
     definitions.types[TankType::TYPE_BLUE].bounces = defaultBounces;
     definitions.types[TankType::TYPE_BLUE].r = 0.0f;
     definitions.types[TankType::TYPE_BLUE].g = 0.0f;
@@ -195,7 +182,6 @@ GameplayDefinitions BuildBuiltInDefinitions()
     definitions.types[TankType::TYPE_YELLOW].energyRegen = defaultEnergyRegen;
     definitions.types[TankType::TYPE_YELLOW].moveCost = defaultMoveCost;
     definitions.types[TankType::TYPE_YELLOW].fireCost = defaultMaxEnergy / 4.0f;
-    definitions.types[TankType::TYPE_YELLOW].specialChargeCost = defaultSpecialChargeCost;
     definitions.types[TankType::TYPE_YELLOW].bounces = 400;
     definitions.types[TankType::TYPE_YELLOW].r = 1.0f;
     definitions.types[TankType::TYPE_YELLOW].g = 1.0f;
@@ -207,7 +193,6 @@ GameplayDefinitions BuildBuiltInDefinitions()
     definitions.types[TankType::TYPE_PURPLE].energyRegen = defaultEnergyRegen;
     definitions.types[TankType::TYPE_PURPLE].moveCost = defaultMoveCost;
     definitions.types[TankType::TYPE_PURPLE].fireCost = defaultMaxEnergy / 4.0f;
-    definitions.types[TankType::TYPE_PURPLE].specialChargeCost = defaultSpecialChargeCost;
     definitions.types[TankType::TYPE_PURPLE].bounces = 64;
     definitions.types[TankType::TYPE_PURPLE].r = 1.0f;
     definitions.types[TankType::TYPE_PURPLE].g = 0.0f;
@@ -270,7 +255,6 @@ GameplayDefinitions BuildBuiltInDefinitions()
     definitions.combinations[{TankType::TYPE_PURPLE, TankType::TYPE_YELLOW}].attack = 500.0f;
     definitions.combinations[{TankType::TYPE_PURPLE, TankType::TYPE_YELLOW}].fireCost = definitions.types[TankType::TYPE_PURPLE].maxEnergy / 2.0f;
     definitions.combinations[{TankType::TYPE_PURPLE, TankType::TYPE_YELLOW}].bounces = 64;
-
 
     ValidateDefinitions(definitions);
     return definitions;

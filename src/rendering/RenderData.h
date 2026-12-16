@@ -1,4 +1,5 @@
 #pragma once
+#include "../special/SpecialController.h"
 
 #include <vector>
 #include <memory>
@@ -50,8 +51,6 @@ struct TankRenderData {
     float charge;               // Current charge for charge bar
     float maxCharge;            // Maximum charge for charge bar percentage
     float fireCost;             // Cost to fire (for charge indicator line)
-    
-    float specialChargeCost;    // Cost from the player special-charge meter
 
     // Tank colors
     Color primaryColor;              // Primary color (0.0 - 1.0)
@@ -62,11 +61,9 @@ struct TankRenderData {
     bool isPlayer;              // Different rendering for player vs enemy tanks
     int playerId;               // -1, -2 for players, positive for enemies
     
+    Special::Status specialStatus;
+    float specialPulse = 0;
     // Special effects data
-    int bonus;                  // Power-up type to display as icon
-    float bonusTime;            // Time remaining for bonus (for animation)
-    float hitAlpha;             // Alpha value for hit flash effect (0.0 - 1.0)
-    int hitNum;                 // Combo hit number for display
     
     // Tank type info (determines mesh and special rendering)
     TankType type1, type2;      // Primary and secondary tank types
@@ -87,16 +84,11 @@ struct TankRenderData {
         , charge(0.0f)
         , maxCharge(100.0f)
         , fireCost(10.0f)
-        , specialChargeCost(0.0f)
         , primaryColor(1.0f, 1.0f, 1.0f, 1.0f)
         , secondaryColor(0.5f, 0.5f, 0.5f, 1.0f)
         , alive(true)
         , isPlayer(false)
         , playerId(0)
-        , bonus(0)
-        , bonusTime(0.0f)
-        , hitAlpha(0.0f)
-        , hitNum(0)
         , type1(TankType::TYPE_GREY)
         , type2(TankType::TYPE_GREY)
         , grounded(true)
