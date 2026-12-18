@@ -129,3 +129,9 @@ if(NOT EMSCRIPTEN)
                 $<TARGET_FILE:tankgame_tests> --gtest_filter=LoggerPolicy.ReadsEnvironmentOverride)
     endforeach()
 endif()
+
+# The charging core runs without the game, SDL, graphics, or application services.
+add_executable(special_controller_tests test_special_controller.cpp
+    ../src/special/SpecialController.cpp ../src/special/SpecialPresentation.cpp)
+target_link_libraries(special_controller_tests GTest::gtest_main)
+gtest_discover_tests(special_controller_tests)

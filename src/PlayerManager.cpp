@@ -16,11 +16,10 @@
 // Static constexpr member definitions (required for ODR-use in C++17)
 constexpr int PlayerManager::MAX_PLAYERS;
 
-
-
 void PlayerManager::Initialize(GameWorld* world) {
     Logger::Get().Write("PlayerManager: Initialize called with GameWorld\n");
     gameWorld = world;
+    if (world) world->SetPlayerManager(this);
     
     // Create initial player (but don't setup input yet)
     Logger::Get().Write("PlayerManager: Creating initial player...\n");
@@ -63,6 +62,8 @@ void PlayerManager::ClaimExistingTanks() {
 }
 
 void PlayerManager::Shutdown() {
+    ReleaseTanks();
+    if (gameWorld) gameWorld->SetPlayerManager(nullptr);
     for (auto& player : players) {
         player.reset();
     }
@@ -159,8 +160,8 @@ void PlayerManager::NextFrame() {
     TANKGAME_LOG_DEBUG("PlayerManager::NextFrame() - Starting\n");
     
     // Update player-specific game logic
-    TANKGAME_LOG_DEBUG("PlayerManager::NextFrame() - UpdatePlayerCombos\n");
-    UpdatePlayerCombos();
+    TANKGAME_LOG_DEBUG("PlayerManager::NextFrame() - UpdateSpecials\n");
+    UpdateSpecials();
     TANKGAME_LOG_DEBUG("PlayerManager::NextFrame() - UpdatePlayerTargeting\n");
     UpdatePlayerTargeting();
     TANKGAME_LOG_DEBUG("PlayerManager::NextFrame() - UpdateVersusMode\n");
@@ -318,18 +319,6 @@ const std::array<Tank*, PlayerManager::MAX_PLAYERS> PlayerManager::GetPlayerTank
     return tanks;
 }
 
-const std::array<float, PlayerManager::MAX_PLAYERS> PlayerManager::GetSpecialCharges() const {
-    std::array<float, MAX_PLAYERS> charges = {0.0f, 0.0f};
-    
-    for (int i = 0; i < numPlayers && i < MAX_PLAYERS; i++) {
-        if (players[i]) {
-            charges[i] = players[i]->GetSpecialCharge();
-        }
-    }
-    
-    return charges;
-}
-
 const std::array<int, PlayerManager::MAX_PLAYERS> PlayerManager::GetScores() const {
     std::array<int, MAX_PLAYERS> scores = {0, 0};
     
@@ -354,46 +343,11 @@ const std::array<int, PlayerManager::MAX_PLAYERS> PlayerManager::GetWins() const
     return wins;
 }
 
-const std::array<float, PlayerManager::MAX_PLAYERS> PlayerManager::GetCombos() const {
-    std::array<float, MAX_PLAYERS> combos = {0.0f, 0.0f};
-    
-    for (int i = 0; i < numPlayers && i < MAX_PLAYERS; i++) {
-        if (players[i]) {
-            combos[i] = players[i]->GetCombo();
-        }
-    }
-    
-    return combos;
-}
-
-const std::array<int, PlayerManager::MAX_PLAYERS> PlayerManager::GetComboNumbers() const {
-    std::array<int, MAX_PLAYERS> comboNums = {0, 0};
-    
-    for (int i = 0; i < numPlayers && i < MAX_PLAYERS; i++) {
-        if (players[i]) {
-            comboNums[i] = players[i]->GetComboNumber();
-        }
-    }
-    
-    return comboNums;
-}
-
-const std::array<int, PlayerManager::MAX_PLAYERS> PlayerManager::GetHitCombos() const {
-    std::array<int, MAX_PLAYERS> hitCombos = {0, 0};
-    
-    for (int i = 0; i < numPlayers && i < MAX_PLAYERS; i++) {
-        if (players[i]) {
-            hitCombos[i] = players[i]->GetHitCombo();
-        }
-    }
-    
-    return hitCombos;
-}
-
 // Private helper methods
 void PlayerManager::CreatePlayer(int index) {
     if (index < 0 || index >= MAX_PLAYERS) return;
     
+    ++playerGenerations[index];
     players[index] = std::make_unique<Player>(index, gameWorld);
     
     // Apply current difficulty settings
@@ -438,7 +392,6 @@ void PlayerManager::SetupPlayerInputHandler(int playerIndex) {
 
 void PlayerManager::UpdatePlayerStates() {
     // Update player-specific states that don't belong on Tank entities
-    // (Combo decay, special charge updates, etc. are handled in Player::Update())
 }
 
 void PlayerManager::CheckForRespawns() {
@@ -511,13 +464,13 @@ void PlayerManager::SetPlayerVersusPosition(Player* player, int playerIndex) {
     
     float spawnY = player->GetSpawnHeight();
     
+    player->ResetSpecial(Special::ResetReason::NewRound);
     player->CreatePlayerTank(spawnX, spawnY, spawnZ);
 }
-void PlayerManager::UpdatePlayerCombos() {
-    // Player combo decay logic (migrated from TankHandler)
+void PlayerManager::UpdateSpecials() {
     for (int i = 0; i < numPlayers; i++) {
         if (players[i]) {
-            players[i]->UpdateComboDecay();
+            players[i]->UpdateSpecial(GlobalTimer::dT);
         }
     }
 }
@@ -564,13 +517,6 @@ Player* PlayerManager::GetPlayerByTankId(int tankId) {
     return players[playerIndex].get();
 }
 
-void PlayerManager::ResetHitComboByTankId(int tankId) {
-    Player* player = GetPlayerByTankId(tankId);
-    if (player) {
-        player->ResetHitCombo();
-    }
-}
-
 void PlayerManager::UpdateVersusMode() {
     // Versus mode logic (migrated from TankHandler)  
     if (!versusMode || roundResolved) return;
@@ -599,4 +545,11 @@ void PlayerManager::UpdateVersusMode() {
         // Trigger level reset for next round
         // (death timer will handle actual respawn via NextLevel)
     }
+}
+
+void PlayerManager::OnCombatResult(const Special::CombatResult& result) {
+    auto* player = GetPlayer(result.attacker);
+    auto* tank = player ? player->GetControlledTank() : nullptr;
+    if (tank && tank->alive && tank->health > 0 && result.attackerGeneration == GetPlayerGeneration(result.attacker))
+        player->GetSpecialController().OnCombatResult(result);
 }

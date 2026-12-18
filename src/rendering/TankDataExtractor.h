@@ -22,25 +22,21 @@ public:
     /**
      * Extracts rendering data from player tanks array.
      * @param players Array of player Tank objects
-     * @param special Array of special charge values for players
      * @param numPlayers Number of active players
      * @return Vector of TankRenderData structures for rendering
      */
     static std::vector<TankRenderData> ExtractPlayerData(
         const std::array<Tank, TankHandler::MAX_PLAYERS>& players,
-        const std::array<float, TankHandler::MAX_PLAYERS>& special,
         int numPlayers);
     
     /**
      * Extracts rendering data from player tanks (pointer version for PlayerManager).
      * @param players Array of pointers to player Tank objects
-     * @param special Array of special charge values for players
      * @param numPlayers Number of active players
      * @return Vector of TankRenderData structures for rendering
      */
     static std::vector<TankRenderData> ExtractPlayerDataFromPointers(
         const std::array<Tank*, TankHandler::MAX_PLAYERS>& players,
-        const std::array<float, TankHandler::MAX_PLAYERS>& special,
         int numPlayers);
     
     /**
@@ -61,13 +57,11 @@ public:
      * Extracts rendering data from all tanks (players + enemies).
      * @param players Array of player Tank objects
      * @param enemyTanks Vector of enemy Tank objects
-     * @param special Array of special charge values for players
      * @param numPlayers Number of active players
      * @return Vector of TankRenderData structures for all tanks
      */
     static std::vector<TankRenderData> ExtractAllTankData(
         const std::array<Tank, TankHandler::MAX_PLAYERS>& players,
         const std::vector<Tank>& enemyTanks,
-        const std::array<float, TankHandler::MAX_PLAYERS>& special,
         int numPlayers);
 };

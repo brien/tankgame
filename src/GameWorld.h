@@ -28,6 +28,7 @@ public:
     GameWorld(const GameWorld&) = delete;
     GameWorld& operator=(const GameWorld&) = delete;
     
+    void SetPlayerManager(class PlayerManager* manager) { playerManager = manager; combatSystem.SetPlayerManager(manager); }
     void Update();
     void Clear();
 
@@ -62,6 +63,7 @@ public:
     CollisionSystem& GetCollisionSystem() { return collisionSystem; }
 
 private:
+    class PlayerManager* playerManager = nullptr;
     // Immutable session definitions outlive every entity that consumes them.
     std::shared_ptr<const Gameplay::GameplayDefinitions> gameplayDefinitions;
     EntityManager<Tank> tanks;

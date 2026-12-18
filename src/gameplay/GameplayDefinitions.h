@@ -1,6 +1,7 @@
 #pragma once
 
 #include "TankType.h"
+#include "../special/SpecialController.h"
 #include <map>
 #include <array>
 #include <vector>
@@ -16,7 +17,6 @@ struct TankTypeConfig {
     float energyRegen = 0;
     float moveCost = 0;
     float fireCost = 0;
-    float specialChargeCost = 0;
     int bounces = 0;
     float r = 0, g = 0, b = 0;
 };
@@ -39,7 +39,6 @@ struct TankTypeOverride {
     Override<float> fireIntervalSeconds;
     Override<float> attack;
     Override<float> fireCost;
-    Override<float> specialChargeCost;
     Override<int> bounces;
 };
 
@@ -91,9 +90,6 @@ struct PlayerRules {
     float spawnHeight = 0;
     float respawnDelaySeconds = 0;
     float versusRespawnDelaySeconds = 0;
-    float comboDecayPerSecond = 0;
-    float comboChargeFraction = 0;
-    float specialChargeMax = 0;
     float matchingPickupEnergyFraction = 0;
     float otherPickupEnergyFraction = 0;
     int pickupScore = 0;
@@ -104,16 +100,6 @@ struct CombatRules {
     float energyReturnDivisor = 0;
     float friendlyResourceThresholdMultiplier = 0;
     float blueSpecialHitPowerBonus = 0;
-    float hitComboDivisor = 0;
-    int streakThreshold = 0;
-    float streakComboDivisor = 0;
-    float distanceThreshold = 0;
-    float distanceComboDivisor = 0;
-    float bounceBonusMaxAgeSeconds = 0;
-    float bounceBonusBase = 0;
-    float bounceAgeDivisor = 0;
-    float killBonus = 0;
-    float killComboDivisor = 0;
 };
 
 struct InputRules {
@@ -212,6 +198,9 @@ struct ResolvedTankConfig {
 };
 
 struct GameplayDefinitions {
+    std::vector<Special::ChargeDefinition> charging;
+    std::string defaultChargingPolicy;
+    std::array<std::string, 2> playerChargingPolicies;
     TankDefaults tank;
     ProjectileRules projectile;
     PlayerRules player;

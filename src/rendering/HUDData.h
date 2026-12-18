@@ -33,20 +33,21 @@ struct HUDRenderData {
     // Action costs (for UI indicators)
     float fireCost;                     // Energy cost to fire (for indicator line)
     float jumpCost;                     // Energy cost to jump
-    float specialChargeCost;                  // Cost from the special-charge meter
-    float maxSpecialCharge = 0;         // Scale supplied by the player's session
-    
-    // Special abilities and combo system
-    float combo;                        // Combo meter (0.0 - 100.0)
-    float special;                      // Special ability meter (0.0 - 100.0)
-    int comboNumber;                    // Current combo number for display
+    float maxSpecialCharge = 1;         // Scale supplied by the player's session
+
+    Special::Status specialStatus;
+    std::string specialLabel;
+    std::string specialRule;
+    std::string specialFeedback;
+    float specialPulse = 0;
+    // Special ability
+    float special;                      // Special ability meter (0.0 - 1.0)
     int enemiesRemaining = 0;           // Living enemy tanks across the level
     
     // HUD element visibility and states
     bool showTargeting;                 // Show targeting line
     bool showHealthBar;                 // Show health bar
     bool showEnergyBar;                 // Show energy bar
-    bool showComboMeter;                // Show combo meter
     bool showSpecialMeter;              // Show special ability meter
     bool showFPSCounter;                // Show FPS counter
     bool showDebugInfo;                 // Show debug information
@@ -55,7 +56,6 @@ struct HUDRenderData {
     Vector3 healthColor;                // Health bar color
     Vector3 energyColor;                // Energy bar color (was chargeColor)
     Vector3 targetingColor;             // Targeting line color
-    Vector3 comboColor;                 // Combo meter color
     Vector3 specialColor;               // Special meter color
     
     // Animation and visual effects
@@ -79,21 +79,16 @@ struct HUDRenderData {
         maxEnergy(100.0f),
         fireCost(10.0f),
         jumpCost(15.0f),
-        specialChargeCost(0.0f),
-        combo(0.0f),
         special(0.0f),
-        comboNumber(0),
         showTargeting(true),
         showHealthBar(true),
         showEnergyBar(true),
-        showComboMeter(true),
         showSpecialMeter(true),
         showFPSCounter(true),
         showDebugInfo(false),
         healthColor(1.0f, 0.4f, 0.6f),
         energyColor(0.5f, 1.0f, 1.0f),
         targetingColor(1.0f, 0.0f, 0.0f),
-        comboColor(1.0f, 1.0f, 0.1f),
         specialColor(0.5f, 1.0f, 1.0f),
         targetingAnimationTime(0.0f),
         reloadAnimationTime(0.0f),

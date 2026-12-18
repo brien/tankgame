@@ -1,0 +1,16 @@
+{
+  "errors": [],
+  "screenshots": [
+    "browser-charging",
+    "browser-timed-progress",
+    "browser-ready",
+    "browser-activation",
+    "browser-recharging",
+    "browser-small"
+  ],
+  "console": [
+    "The ScriptProcessorNode is deprecated. Use AudioWorkletNode instead. (https://bit.ly/audio-worklet)"
+  ],
+  "output": "",
+  "configuration": 2
+}

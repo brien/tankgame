@@ -12,7 +12,6 @@ TEST(TankDataExtractorRegression, ExtractRenderData_MapsCoreFields) {
     definitions.types.at(TankType::TYPE_RED).maxEnergy = 80;
     auto& combo = definitions.combinations[{TankType::TYPE_RED, TankType::TYPE_BLUE}];
     combo.fireCost = 9.5f;
-    combo.specialChargeCost = 3;
     Gameplay::ValidateDefinitions(definitions);
     Tank tank(std::make_shared<const Gameplay::GameplayDefinitions>(definitions));
 
@@ -42,10 +41,6 @@ TEST(TankDataExtractorRegression, ExtractRenderData_MapsCoreFields) {
     tank.vx = 1.1f;
     tank.vy = 2.2f;
     tank.vz = 3.3f;
-    tank.bonus = 4;
-    tank.bonusTime = 5.5f;
-    tank.hitAlpha = 0.6f;
-    tank.hitNum = 7;
 
     TankRenderData data = TankDataExtractor::ExtractRenderData(tank);
 
@@ -65,7 +60,6 @@ TEST(TankDataExtractorRegression, ExtractRenderData_MapsCoreFields) {
     EXPECT_FLOAT_EQ(data.charge, tank.energy);
     EXPECT_FLOAT_EQ(data.maxCharge, tank.GetStats().weapon.maxEnergy);
     EXPECT_FLOAT_EQ(data.fireCost, tank.GetStats().weapon.fireCost);
-    EXPECT_FLOAT_EQ(data.specialChargeCost, tank.GetStats().weapon.specialChargeCost);
 
     EXPECT_TRUE(data.alive);
     EXPECT_TRUE(data.isPlayer);
@@ -76,11 +70,6 @@ TEST(TankDataExtractorRegression, ExtractRenderData_MapsCoreFields) {
     EXPECT_FLOAT_EQ(data.velocity.x, tank.vx);
     EXPECT_FLOAT_EQ(data.velocity.y, tank.vy);
     EXPECT_FLOAT_EQ(data.velocity.z, tank.vz);
-
-    EXPECT_EQ(data.bonus, tank.bonus);
-    EXPECT_FLOAT_EQ(data.bonusTime, tank.bonusTime);
-    EXPECT_FLOAT_EQ(data.hitAlpha, tank.hitAlpha);
-    EXPECT_EQ(data.hitNum, tank.hitNum);
 
     // Color mapping should come from tank type-derived color functions.
     Color expectedPrimary = tank.GetPrimaryColor();
@@ -110,7 +99,7 @@ TEST(TankDataExtractorRegression, ExtractPlayerDataFromPointers_FiltersDead) {
     std::array<float, TankHandler::MAX_PLAYERS> special = {0.0f, 0.0f};
 
     std::vector<TankRenderData> data = TankDataExtractor::ExtractPlayerDataFromPointers(
-        players, special, TankHandler::MAX_PLAYERS);
+        players, TankHandler::MAX_PLAYERS);
 
     ASSERT_EQ(data.size(), 1u);
     EXPECT_FLOAT_EQ(data[0].position.x, 1.0f);
@@ -129,7 +118,7 @@ TEST(TankDataExtractorRegression, ExtractPlayerDataFromPointers_FiltersNull) {
     std::array<float, TankHandler::MAX_PLAYERS> special = {};
 
     auto data = TankDataExtractor::ExtractPlayerDataFromPointers(
-        players, special, TankHandler::MAX_PLAYERS);
+        players, TankHandler::MAX_PLAYERS);
 
     ASSERT_EQ(data.size(), 1u);
     EXPECT_FLOAT_EQ(data[0].position.x, 5.0f);
@@ -152,7 +141,7 @@ TEST(TankDataExtractorRegression, ExtractPlayerDataFromPointers_PreservesAliveOr
     std::array<float, TankHandler::MAX_PLAYERS> special = {0.0f, 0.0f};
 
     std::vector<TankRenderData> data = TankDataExtractor::ExtractPlayerDataFromPointers(
-        players, special, TankHandler::MAX_PLAYERS);
+        players, TankHandler::MAX_PLAYERS);
 
     ASSERT_EQ(data.size(), 2u);
     EXPECT_FLOAT_EQ(data[0].position.x, 11.0f);
@@ -174,7 +163,7 @@ TEST(TankDataExtractorRegression, ExtractPlayerDataFromPointers_ClampsNumPlayers
     std::array<float, TankHandler::MAX_PLAYERS> special = {0.0f, 0.0f};
 
     std::vector<TankRenderData> data = TankDataExtractor::ExtractPlayerDataFromPointers(
-        players, special, TankHandler::MAX_PLAYERS + 10);
+        players, TankHandler::MAX_PLAYERS + 10);
 
     ASSERT_EQ(data.size(), static_cast<size_t>(TankHandler::MAX_PLAYERS));
     EXPECT_FLOAT_EQ(data[0].position.x, 3.0f);

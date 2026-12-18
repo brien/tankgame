@@ -109,6 +109,7 @@ Bullet::Bullet(const TankIdentity& ownerIdentity, float power,
       numbounces(0), maxbounces(maxbounces),
       alive(true)
 {
+    attackOrigin = isSpecial ? Special::AttackOrigin::Special : Special::AttackOrigin::Normal;
     const auto& rules = GetGameplayDefinitions().projectile;
     if (type1 == TankType::TYPE_PURPLE)
     {
@@ -319,6 +320,8 @@ void Bullet::HandleLevelCollision(float xpp, float zpp, float ory)
                     Bullet temp(gameplayDefinitions);
 
                     temp.ownerIdentity = ownerIdentity;
+                    temp.attackOrigin = attackOrigin;
+                    temp.ownerGeneration = ownerGeneration;
 
                     temp.x = x;
                     temp.y = y;
@@ -352,6 +355,8 @@ void Bullet::HandleLevelCollision(float xpp, float zpp, float ory)
                     Bullet temp(gameplayDefinitions);
 
                     temp.ownerIdentity = ownerIdentity;
+                    temp.attackOrigin = attackOrigin;
+                    temp.ownerGeneration = ownerGeneration;
 
                     temp.rx = rx;
                     temp.ry = ry;
@@ -383,6 +388,8 @@ void Bullet::HandleLevelCollision(float xpp, float zpp, float ory)
                 Bullet temp(gameplayDefinitions);
 
                 temp.ownerIdentity = ownerIdentity;
+                temp.attackOrigin = attackOrigin;
+                temp.ownerGeneration = ownerGeneration;
 
                 temp.x = x;
                 temp.y = y;
@@ -411,6 +418,8 @@ void Bullet::HandleLevelCollision(float xpp, float zpp, float ory)
                 Bullet temp(gameplayDefinitions);
 
                 temp.ownerIdentity = ownerIdentity;
+                temp.attackOrigin = attackOrigin;
+                temp.ownerGeneration = ownerGeneration;
 
                 temp.x = x;
                 temp.y = y;
@@ -443,11 +452,6 @@ void Bullet::HandleLevelCollision(float xpp, float zpp, float ory)
     else
     {
         alive = false;
-
-        if (ownerIdentity.IsPlayer())
-        {
-            App::GetSingleton().gameTask->GetPlayerManager()->ResetHitComboByTankId(ownerIdentity.GetLegacyId());
-        }
 
         CreateWallImpactFX(xpp, zpp);
     }

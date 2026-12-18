@@ -17,7 +17,7 @@ normal game creation goes through the validating world boundary.
 
 The external JSON loader builds a complete `GameplayDefinitions`, validates
 it, and passes it to world construction. See the
-[version 1 file format](gameplay-configuration-format.md) and
+[version 2 file format](gameplay-configuration-format.md) and
 [implementation progress](gameplay-external-configuration-progress.md). Settings
 persistence and live reload remain separate work. Startup loads `gameplay.json`
 from the working directory by default; `--gameplay-config` selects another file.
@@ -67,10 +67,10 @@ composed stat overflow before world construction.
 | Group | Meaning / units |
 | --- | --- |
 | `tank` | Health capacity and regeneration per second; movement units/s, rotation degrees/s; collision radius in world units; jump/turbo energy per second, launch/rise/fall speeds in units/s, thrust/gravity in units/s²; turret input multiplier, per-call degree limit and forward-input cap |
-| `types`, `combinations` | Projectile-input attack power; seconds between shots; energy capacity, regeneration/s and shot cost; movement energy/s at unit input; separate special charge/use; integral ricochet budget; RGB channels [0,1] |
+| `types`, `combinations` | Projectile-input attack power; seconds between shots; energy capacity, regeneration/s and shot cost; movement energy/s at unit input; special attack patterns use one activation; integral ricochet budget; RGB channels [0,1] |
 | `difficulties` | Dimensionless health, health-regeneration, energy and energy-regeneration multipliers; indices easy=0, normal=1, hard=2 |
 | `projectile` | Movement units/s; lifetime and self-hit delay in seconds; world-space radii; purple charge/power and angular rules; bounce power multipliers, child counts, spacing, bounce budgets and turn speed |
-| `player` | Starting ordered types; spawn height in world units; respawn delays in seconds; combo decay/s and combo-to-charge fraction; charge capacity, pickup score and capacity-based energy reward fractions |
+| `player` | Starting ordered types; spawn height in world units; respawn delays in seconds; pickup score and capacity-based energy reward fractions |
 | `combat` | Damage/healing/energy divisors; resource thresholds as capacity multipliers; streak/distance/bounce/kill score formulas; age thresholds in seconds and distances in world units |
 | `input` | Mouse-delta multiplier; keyboard turret input/s before tank turret scaling; browser pad activation threshold in raw SDL axis units |
 | `joystick`, `gameCube` | Raw SDL axis deadzones (0–32767), signed trigger thresholds (-32768–32767), positive raw-axis divisors for body/movement/turret/charged shots; unused profile fields retain valid defaults |
@@ -110,12 +110,14 @@ remain C++, not a generic behavior interpreter:
   are structural constants. UI/FX colors, offsets, animation timing, audio
   positioning/volume, diagnostic cadence and debug-cheat quantities remain
   presentation/debug constants.
-- Health/energy overcharge, enemy free-jump eligibility, explicit uncapped
-  `SetSpecialCharge()` and existing kill-combo charge behavior are preserved.
+- Health/energy overcharge and enemy free-jump eligibility are preserved.
+  Special charging follows [the new special-system contract](special-system-contract.md);
+  legacy combo rewards, uncapped setters and per-type charge costs are removed.
   Landing reward fractions can change floating-point rounding at the last bit;
   the default threshold/reward remain two-thirds/one-third of capacity.
 
-No shipped balance values change in this final structural increment. Two alternate
+The earlier configuration-only increment kept balance unchanged. Version 2 changes
+special charging to one stored activation with selectable damage/timed policies. Two alternate
 provider inconsistencies are corrected: muzzle advance honors projectile speed,
 and enemy spawn refills after applying its selected type capacity. Earlier
 intentional firing-cost, combo-inheritance, difficulty, pickup and metadata

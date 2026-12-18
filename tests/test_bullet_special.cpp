@@ -99,7 +99,7 @@ TEST_F(BulletSpecialTest, FiringPatternsChargeAndCooldown) {
                 EXPECT_FALSE(world.GetBullets().back()->GetIsSpecial());
                 EXPECT_FLOAT_EQ(tank.energy, 1000 - tank.GetStats().weapon.fireCost);
                 tank.fireTimer = tank.GetStats().weapon.fireIntervalSeconds + 1;
-                player->SetSpecialCharge(100);
+                player->GetSpecialController().Grant(1);
                 start = world.GetBullets().size();
                 tank.Special(1);
                 size_t count = primary == TankType::TYPE_RED ? 13 : primary == TankType::TYPE_PURPLE ? 4 :
@@ -110,13 +110,13 @@ TEST_F(BulletSpecialTest, FiringPatternsChargeAndCooldown) {
                     EXPECT_TRUE(world.GetBullets()[i]->GetIsSpecial());
                     EXPECT_EQ(world.GetBullets()[i]->GetOwnerIdentity(), TankIdentity::Player(p));
                 }
-                EXPECT_FLOAT_EQ(player->GetSpecialCharge(), 100 - tank.GetStats().weapon.specialChargeCost);
+                EXPECT_FLOAT_EQ(player->GetSpecialStatus().progress, 0);
                 EXPECT_FLOAT_EQ(tank.fireTimer, 0);
                 tank.Special(1);
                 tank.Fire(1);
                 EXPECT_EQ(world.GetBullets().size(), start + count);
                 tank.fireTimer = tank.GetStats().weapon.fireIntervalSeconds + 1;
-                player->SetSpecialCharge(0);
+                player->GetSpecialController().Reset(Special::ResetReason::NewSession);
                 tank.Special(1);
                 EXPECT_EQ(world.GetBullets().size(), start + count);
             }
@@ -125,7 +125,7 @@ TEST_F(BulletSpecialTest, FiringPatternsChargeAndCooldown) {
     for (int p = 0; p < 2; ++p) task.GetPlayerManager()->GetPlayer(p)->ReleaseTank();
 }
 
-TEST_F(BulletSpecialTest, ConfiguredNormalCostDoesNotChangeSpecialChargeCost) {
+TEST_F(BulletSpecialTest, NormalEnergyCostDoesNotChangeActivationUnits) {
     auto* player = task.GetPlayerManager()->GetPlayer(0);
     Tank* tank = player->CreatePlayerTank(30, 2, 30);
     ASSERT_NE(tank, nullptr);
@@ -143,13 +143,13 @@ TEST_F(BulletSpecialTest, ConfiguredNormalCostDoesNotChangeSpecialChargeCost) {
     EXPECT_FLOAT_EQ(tank->energy, 0);
 
     tank->fireTimer = 1;
-    player->SetSpecialCharge(1.99f);
+    player->GetSpecialController().Grant(.99);
     tank->Special(1);
     EXPECT_EQ(world.GetBullets().size(), before + 1);
-    player->SetSpecialCharge(2);
+    player->GetSpecialController().Grant(.01);
     tank->Special(1);
     EXPECT_GT(world.GetBullets().size(), before + 1);
-    EXPECT_FLOAT_EQ(player->GetSpecialCharge(), 0);
+    EXPECT_FLOAT_EQ(player->GetSpecialStatus().progress, 0);
     EXPECT_FLOAT_EQ(tank->energy, 0);
 }
 
@@ -315,4 +315,99 @@ TEST_F(BulletSpecialTest, QueuedWallCollisionSpawnsBeforeUpdateAndCleansUpChildr
             Events::GetBus().Clear();
         }
     }
+}
+
+TEST_F(BulletSpecialTest, ActualHostileDamageExcludesOverkillDeadTargetsAndSpecialDescendants) {
+    auto* player = task.GetPlayerManager()->GetPlayer(0);
+    player->CreatePlayerTank(30, 2, 30);
+    Tank enemy; enemy.identity = TankIdentity::Enemy(10); enemy.health = 25;
+    Hit(Shot(TankType::TYPE_GREY, TankType::TYPE_GREY, false), &enemy);
+    EXPECT_DOUBLE_EQ(player->GetSpecialStatus().progress, .25);
+    Hit(Shot(TankType::TYPE_GREY, TankType::TYPE_GREY, false), &enemy);
+    EXPECT_DOUBLE_EQ(player->GetSpecialStatus().progress, .25);
+    enemy.health = 1000;
+    auto* parent = Shot(TankType::TYPE_YELLOW, TankType::TYPE_RED, true);
+    const auto start = world.GetBullets().size();
+    parent->HandleLevelCollision(1, 0, parent->GetRY());
+    ASSERT_GT(world.GetBullets().size(), start);
+    for (size_t i = start; i < world.GetBullets().size(); ++i) {
+        auto* child = world.GetBullets()[i].get();
+        EXPECT_EQ(child->GetAttackOrigin(), Special::AttackOrigin::Special);
+        Hit(child, &enemy);
+    }
+    EXPECT_DOUBLE_EQ(player->GetSpecialStatus().progress, .25);
+}
+
+TEST_F(BulletSpecialTest, RecreatedPlayerSlotCannotReceiveOldProjectileRewards) {
+    auto* manager = task.GetPlayerManager();
+    manager->GetPlayer(1)->CreatePlayerTank(30, 2, 30);
+    auto* old = Shot(TankType::TYPE_GREY, TankType::TYPE_GREY, false, 1);
+    manager->SetNumPlayers(1); manager->SetNumPlayers(2);
+    auto* replacement = manager->GetPlayer(1);
+    replacement->CreatePlayerTank(30, 2, 30);
+    Tank enemy; enemy.identity = TankIdentity::Enemy(10); enemy.health = 100;
+    Hit(old, &enemy);
+    EXPECT_DOUBLE_EQ(replacement->GetSpecialStatus().progress, 0);
+    enemy.health = 50;
+    Hit(Shot(TankType::TYPE_GREY, TankType::TYPE_GREY, false, 1), &enemy);
+    EXPECT_DOUBLE_EQ(replacement->GetSpecialStatus().progress, .5);
+}
+
+TEST_F(BulletSpecialTest, FriendlyAndSelfEffectsDoNotChargeAndDeadAttackersEarnNothing) {
+    auto* manager = task.GetPlayerManager();
+    auto* shooter = manager->GetPlayer(0);
+    auto* own = shooter->CreatePlayerTank(30, 2, 30);
+    auto* ally = manager->GetPlayer(1)->CreatePlayerTank(40, 2, 40);
+    ally->health = 10;
+    Hit(Shot(TankType::TYPE_GREY, TankType::TYPE_GREY, false), ally);
+    Hit(Shot(TankType::TYPE_GREY, TankType::TYPE_GREY, false), own);
+    EXPECT_DOUBLE_EQ(shooter->GetSpecialStatus().progress, 0);
+    EXPECT_DOUBLE_EQ(manager->GetPlayer(1)->GetSpecialStatus().progress, 0);
+    own->health = 0;
+    Tank enemy; enemy.identity = TankIdentity::Enemy(10); enemy.health = 50;
+    Hit(Shot(TankType::TYPE_GREY, TankType::TYPE_GREY, false), &enemy);
+    EXPECT_DOUBLE_EQ(shooter->GetSpecialStatus().progress, 0);
+}
+
+TEST_F(BulletSpecialTest, ActivationRejectsUnsupportedDeadAndRecoveringContextsWithoutSpending) {
+    auto* player = task.GetPlayerManager()->GetPlayer(1);
+    auto* tank = player->CreatePlayerTank(30, 2, 30);
+    player->GetSpecialController().Grant(1);
+    tank->SetType(TankType::TYPE_GREY, TankType::TYPE_GREY);
+    tank->fireTimer = 10;
+    tank->Special(1);
+    EXPECT_TRUE(world.GetBullets().empty());
+    EXPECT_EQ(player->GetSpecialStatus().state, Special::ActivationState::UnsupportedAttack);
+    tank->SetType(TankType::TYPE_BLUE, TankType::TYPE_GREY);
+    tank->fireTimer = 0;
+    tank->Special(1);
+    EXPECT_EQ(player->GetSpecialStatus().state, Special::ActivationState::WeaponRecovering);
+    EXPECT_TRUE(world.GetBullets().empty());
+    tank->fireTimer = 10; tank->alive = false;
+    tank->Special(1);
+    EXPECT_EQ(player->GetSpecialStatus().state, Special::ActivationState::NoControlledTank);
+    EXPECT_DOUBLE_EQ(player->GetSpecialStatus().progress, 1);
+    tank->alive = true;
+    tank->Special(std::numeric_limits<float>::quiet_NaN());
+    EXPECT_TRUE(world.GetBullets().empty());
+    EXPECT_DOUBLE_EQ(player->GetSpecialStatus().progress, 1);
+    tank->Special(1); // Player two can fire without a living player-one tank.
+    EXPECT_EQ(world.GetBullets().size(), 2u);
+    EXPECT_DOUBLE_EQ(player->GetSpecialStatus().progress, 0);
+}
+
+TEST_F(BulletSpecialTest, PlayerMetricsRecordTimeToUseAndTypedRejections) {
+    auto* player = task.GetPlayerManager()->GetPlayer(0);
+    auto* tank = player->CreatePlayerTank(30, 2, 30);
+    tank->fireTimer = 10;
+    tank->Special(1);
+    EXPECT_EQ(player->GetSpecialMetrics().rejections[static_cast<size_t>(Special::ActivationState::Charging)], 1u);
+    player->GetSpecialController().Grant(1);
+    player->UpdateSpecial(2);
+    tank->Special(1);
+    EXPECT_EQ(player->GetSpecialMetrics().activations, 1u);
+    EXPECT_DOUBLE_EQ(player->GetSpecialMetrics().firstActivationSeconds, 2);
+    EXPECT_DOUBLE_EQ(player->GetSpecialMetrics().readySeconds, 2);
+    tank->Kill();
+    EXPECT_DOUBLE_EQ(player->GetSpecialStatus().progress, 0);
 }

@@ -26,13 +26,11 @@ HUDRenderData HUDDataExtractor::ExtractPlayerHUD(const Tank& player, int playerI
     hudData.energy = player.energy;           // Now properly using energy field (was charge)
     hudData.maxEnergy = player.GetStats().weapon.maxEnergy;     // Now properly using maxEnergy field (was maxCharge)
     hudData.fireCost = player.GetStats().weapon.fireCost;
-    hudData.specialChargeCost = player.GetStats().weapon.specialChargeCost;
     
     // Calculate firing ability (energy-based)
     hudData.canFire = (player.energy >= player.GetStats().weapon.fireCost);
     
-    // Extract combo and special data
-    ExtractComboAndSpecialData(player, playerId, hudData);
+    ExtractSpecialData(player, playerId, hudData);
     
     // Set HUD colors based on player state
     SetHUDColors(player, hudData);
@@ -47,7 +45,6 @@ HUDRenderData HUDDataExtractor::ExtractPlayerHUD(const Tank& player, int playerI
     hudData.showTargeting = true;
     hudData.showHealthBar = true;
     hudData.showEnergyBar = true;
-    hudData.showComboMeter = true;
     hudData.showSpecialMeter = true;
     hudData.showFPSCounter = true;
     
@@ -197,40 +194,8 @@ void HUDDataExtractor::SetHUDColors(const Tank& player, HUDRenderData& hudData) 
     // Targeting line color
     hudData.targetingColor = Vector3(1.0f, 0.0f, 0.0f);
     
-    // Combo and special colors
-    hudData.comboColor = Vector3(1.0f, 2.0f * (hudData.combo / 100.0f), 0.1f);
     hudData.specialColor = Vector3(0.5f,
         hudData.maxSpecialCharge > 0 ? hudData.special / hudData.maxSpecialCharge : 0, 1.0f);
-}
-
-void HUDDataExtractor::ExtractComboAndSpecialData(const Tank& player, int playerId, HUDRenderData& hudData) {
-    // Get player data from PlayerManager instead of TankHandler arrays
-    // Note: This uses the existing array indexing pattern from the original code
-    int arrayIndex = player.identity.GetPlayerIndex(); // Get player index directly
-    
-    // Access PlayerManager singleton for player data
-    PlayerManager* playerMgr = App::GetSingleton().gameTask->GetPlayerManager();
-    auto combos = playerMgr->GetCombos();
-    auto specials = playerMgr->GetSpecialCharges();
-    auto comboNumbers = playerMgr->GetComboNumbers();
-    
-    // Safely access arrays with bounds checking
-    if (arrayIndex >= 0 && arrayIndex < playerMgr->GetNumPlayers()) {
-        if (const auto* owner = playerMgr->GetPlayer(arrayIndex))
-            hudData.maxSpecialCharge = owner->GetRules().specialChargeMax;
-        hudData.combo = combos[arrayIndex];
-        hudData.special = specials[arrayIndex];
-        hudData.comboNumber = comboNumbers[arrayIndex];
-        
-        // Check if special ability is available
-        hudData.hasSpecialAvailable = (hudData.special >= hudData.specialChargeCost);
-    } else {
-        // Default values if array access would be out of bounds
-        hudData.combo = 0.0f;
-        hudData.special = 0.0f;
-        hudData.comboNumber = 0;
-        hudData.hasSpecialAvailable = false;
-    }
 }
 
 void HUDDataExtractor::ExtractPerformanceData(HUDRenderData& hudData) {
@@ -242,4 +207,17 @@ void HUDDataExtractor::ExtractPerformanceData(HUDRenderData& hudData) {
     if (hudData.currentFPS > 999.0f) {
         hudData.currentFPS = 999.0f;
     }
+}
+
+void HUDDataExtractor::ExtractSpecialData(const Tank& tank, int, HUDRenderData& data) {
+    const auto* owner = tank.GetSpecialOwner();
+    if (owner) {
+        data.specialStatus = owner->GetSpecialStatus();
+        data.specialPulse = owner->GetSpecialPresentation().Pulse();
+        data.specialFeedback = owner->GetSpecialPresentation().Feedback();
+        data.specialLabel = Special::SpecialPresentation::StateLabel(data.specialStatus, owner->GetSpecialInputHint());
+        data.specialRule = Special::SpecialPresentation::RuleLabel(data.specialStatus);
+    }
+    data.special = data.specialStatus.progress;
+    data.hasSpecialAvailable = data.specialStatus.state == Special::ActivationState::Ready;
 }

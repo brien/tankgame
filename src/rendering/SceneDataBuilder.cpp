@@ -63,12 +63,10 @@ std::vector<TankRenderData> SceneDataBuilder::ExtractTankData() const {
     
     // Extract player tank data from PlayerManager
     auto playerTankPtrs = playerManager ? playerManager->GetPlayerTanks() : std::array<Tank*, 2>{nullptr, nullptr};
-    auto special = playerManager ? playerManager->GetSpecialCharges() : std::array<float, 2>{0.0f, 0.0f};
     int numPlayers = playerManager ? playerManager->GetNumPlayers() : 0;
     
     auto playerTanks = TankDataExtractor::ExtractPlayerDataFromPointers(
         playerTankPtrs, 
-        special, 
         numPlayers
     );
     

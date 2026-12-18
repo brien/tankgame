@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Tankgame gameplay definitions, version 1",
+  "title": "Tankgame gameplay definitions, version 2",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "schemaVersion": {
       "type": "integer",
-      "const": 1
+      "const": 2
     },
     "definitions": {
       "type": "object",
@@ -99,6 +99,78 @@
           "items": {
             "$ref": "#/$defs/combination"
           }
+        },
+        "charging": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "damagePerActivation"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "const": "damage"
+                  },
+                  "damagePerActivation": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "secondsPerActivation"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "const": "timed"
+                  },
+                  "secondsPerActivation": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "defaultChargingPolicy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "playerChargingPolicies": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         }
       },
       "required": [
@@ -115,7 +187,10 @@
         "gameCube",
         "types",
         "difficulties",
-        "combinations"
+        "combinations",
+        "charging",
+        "defaultChargingPolicy",
+        "playerChargingPolicies"
       ]
     }
   },
@@ -448,24 +523,6 @@
           "minimum": 0,
           "description": "Seconds"
         },
-        "comboDecayPerSecond": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "minimum": 0,
-          "description": "Combo units per second"
-        },
-        "comboChargeFraction": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "minimum": 0,
-          "description": "Dimensionless multiplier or fraction"
-        },
-        "specialChargeMax": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "exclusiveMinimum": 0,
-          "description": "Special charge units"
-        },
         "matchingPickupEnergyFraction": {
           "type": "number",
           "maximum": 3.4028234663852886e+38,
@@ -491,9 +548,6 @@
         "spawnHeight",
         "respawnDelaySeconds",
         "versusRespawnDelaySeconds",
-        "comboDecayPerSecond",
-        "comboChargeFraction",
-        "specialChargeMax",
         "matchingPickupEnergyFraction",
         "otherPickupEnergyFraction",
         "pickupScore"
@@ -526,83 +580,13 @@
           "maximum": 3.4028234663852886e+38,
           "minimum": 0,
           "description": "Projectile input power"
-        },
-        "hitComboDivisor": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "exclusiveMinimum": 0,
-          "description": "Hit-count divisor for combo contribution"
-        },
-        "streakThreshold": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 2147483647,
-          "description": "Integral count or level offset"
-        },
-        "streakComboDivisor": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "exclusiveMinimum": 0,
-          "description": "Streak-count divisor for combo contribution"
-        },
-        "distanceThreshold": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "minimum": 0,
-          "description": "World units"
-        },
-        "distanceComboDivisor": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "exclusiveMinimum": 0,
-          "description": "World units per combo unit"
-        },
-        "bounceBonusMaxAgeSeconds": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "minimum": 0,
-          "description": "Seconds"
-        },
-        "bounceBonusBase": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "minimum": 0,
-          "description": "Combo units"
-        },
-        "bounceAgeDivisor": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "exclusiveMinimum": 0,
-          "description": "Seconds per combo unit"
-        },
-        "killBonus": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "minimum": 0,
-          "description": "Combo units before diminishing returns"
-        },
-        "killComboDivisor": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "exclusiveMinimum": 0,
-          "description": "Combo units in diminishing-return divisor"
         }
       },
       "required": [
         "healthReturnDivisor",
         "energyReturnDivisor",
         "friendlyResourceThresholdMultiplier",
-        "blueSpecialHitPowerBonus",
-        "hitComboDivisor",
-        "streakThreshold",
-        "streakComboDivisor",
-        "distanceThreshold",
-        "distanceComboDivisor",
-        "bounceBonusMaxAgeSeconds",
-        "bounceBonusBase",
-        "bounceAgeDivisor",
-        "killBonus",
-        "killComboDivisor"
+        "blueSpecialHitPowerBonus"
       ]
     },
     "EnemyRules": {
@@ -1126,12 +1110,6 @@
           "minimum": 0,
           "description": "Energy units"
         },
-        "specialChargeCost": {
-          "type": "number",
-          "maximum": 3.4028234663852886e+38,
-          "minimum": 0,
-          "description": "Special charge units"
-        },
         "bounces": {
           "type": "integer",
           "minimum": 0,
@@ -1164,7 +1142,6 @@
         "energyRegen",
         "moveCost",
         "fireCost",
-        "specialChargeCost",
         "bounces",
         "r",
         "g",
@@ -1238,12 +1215,6 @@
               "maximum": 3.4028234663852886e+38,
               "minimum": 0,
               "description": "Energy units"
-            },
-            "specialChargeCost": {
-              "type": "number",
-              "maximum": 3.4028234663852886e+38,
-              "minimum": 0,
-              "description": "Special charge units"
             },
             "bounces": {
               "type": "integer",

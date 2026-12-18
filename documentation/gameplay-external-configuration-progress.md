@@ -1,3 +1,5 @@
+> Historical implementation notes. The current external contract is version 2; see gameplay-configuration-format.md.
+
 # External gameplay configuration implementation progress
 
 Implementation on `feature/external-gameplay-configuration`, approved on

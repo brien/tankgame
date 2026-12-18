@@ -265,3 +265,12 @@ void SoundTask::Stop()
     opened = false;
     musicDiagnosticSamplesRemaining = 0;
 }
+
+void SoundTask::PlaySpecialCue(int playerIndex, bool activated)
+{
+    if (disable || !opened || !active || playerIndex < 0 || playerIndex > 1) return;
+    const int channel = 14 + playerIndex;
+    // Separate channels retain attribution when both players transition together.
+    Mix_SetPanning(channel, playerIndex == 0 ? 255 : 160, playerIndex == 0 ? 160 : 255);
+    Mix_PlayChannel(channel, activated ? fire : energy, 0);
+}

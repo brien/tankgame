@@ -90,12 +90,12 @@ private:
     static void SetHUDColors(const Tank& player, HUDRenderData& hudData);
     
     /**
-     * Calculate combo and special ability values
+     * Calculate special ability values
      * @param player The tank to calculate values for
      * @param playerId The player ID for array indexing
      * @param hudData The HUD data to populate
      */
-    static void ExtractComboAndSpecialData(const Tank& player, int playerId, HUDRenderData& hudData);
+    static void ExtractSpecialData(const Tank& player, int playerId, HUDRenderData& hudData);
     
     /**
      * Extract performance data (FPS, delta time)
