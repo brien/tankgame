@@ -1,6 +1,10 @@
 # Combo system refactor implementation plan
 
-Status: proposed implementation plan, 2026-12-15. No gameplay changes implemented.
+Status: implemented, 2026-12-18. All five implementation stages and acceptance
+gates are complete. Native and browser validation evidence is recorded in
+[`special-system-validation/README.md`](special-system-validation/README.md).
+Human playtesting for balance and new-player comprehension remains follow-up
+work; see [Validation and playtesting](#validation-and-playtesting).
 
 ## Direction
 
