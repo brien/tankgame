@@ -3,6 +3,7 @@
 #endif
 
 #include "VideoTask.h"
+#include "GameSettings.h"
 #include "TankHandler.h"
 #include "App.h"
 #include "rendering/GLFunctions.h"
@@ -10,14 +11,15 @@
 
 #include <SDL2/SDL.h>
 #include <iostream>
+#include <vector>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
 
-int VideoTask::scrWidth = 800;
-int VideoTask::scrHeight = 600;
+int VideoTask::scrWidth = GameSettings::DefaultWidth;
+int VideoTask::scrHeight = GameSettings::DefaultHeight;
 int VideoTask::scrBPP = 32;
-int VideoTask::difficultySetting = 1; // Default to normal difficulty
+int VideoTask::difficultySetting = GameSettings::DefaultDifficulty;
 
 VideoTask::VideoTask()
 {
@@ -25,6 +27,7 @@ VideoTask::VideoTask()
 
 bool VideoTask::Start()
 {
+    GameSettings settings;
 
     if (-1 == SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK))
     {
@@ -58,86 +61,27 @@ bool VideoTask::Start()
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 1);
     SDL_GL_SetAttribute(SDL_GL_BUFFER_SIZE, 1);
 
-    char line[64];
-    char const *settingsFilename = "settings.txt";
-
-    FILE *filein;
-
-    filein = fopen(settingsFilename, "rt");
-
-    if (!filein)
+    std::vector<std::string> settingsDiagnostics;
+    if (!GameSettings::LoadFromFile("settings.txt", settings, settingsDiagnostics))
     {
         Logger::Get().WriteError("VideoTask::Start: Failed to open settings.txt\n");
         Logger::Get().Write("VideoTask::Start: Using default settings\n");
-
-        flags = SDL_WINDOW_OPENGL;
-
-        scrWidth = 1280;
-        scrHeight = 720;
-
-        VideoTask::difficultySetting = 0;
-#ifndef __EMSCRIPTEN__
-        App::GetSingleton().soundTask->disable = false;
-#endif
     }
     else
     {
-        fgets(line, 64, filein);
-        fgets(line, 64, filein);
-
-        if (line[0] == '0')
-        {
-            flags = SDL_WINDOW_OPENGL;
-        }
-        else
-        {
-            flags = SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN;
-        }
-
-#ifndef __EMSCRIPTEN__
-        SDL_ShowCursor(SDL_DISABLE);
-        SDL_SetRelativeMouseMode(SDL_TRUE);
-#endif
-
-        fgets(line, 64, filein);
-        fgets(line, 64, filein);
-
-        scrWidth = (line[0] - 48) * 100;
-        scrWidth += (line[1] - 48) * 10;
-        scrWidth += (line[2] - 48);
-
-        if (line[3] >= 48 && line[3] <= 57)
-        {
-            scrWidth *= 10;
-            scrWidth += (line[3] - 48);
-        }
-
-        fgets(line, 64, filein);
-        fgets(line, 64, filein);
-
-        scrHeight = (line[0] - 48) * 100;
-        scrHeight += (line[1] - 48) * 10;
-        scrHeight += (line[2] - 48);
-
-        if (line[3] >= 48 && line[3] <= 57)
-        {
-            scrHeight *= 10;
-            scrHeight += (line[3] - 48);
-        }
-
-        fgets(line, 64, filein);
-        fgets(line, 64, filein);
-
-        VideoTask::difficultySetting = (line[0] - 48);
-
-        fgets(line, 64, filein);
-        fgets(line, 64, filein);
-
-#ifndef __EMSCRIPTEN__
-        App::GetSingleton().soundTask->disable = (bool)(line[0] - 48);
-#endif
-        fclose(filein);
+        for (const std::string& diagnostic : settingsDiagnostics)
+            Logger::Get().WriteError("VideoTask::Start: %s\n", diagnostic.c_str());
     }
+
+    scrWidth = settings.width;
+    scrHeight = settings.height;
+    VideoTask::difficultySetting = settings.difficulty;
+    flags = SDL_WINDOW_OPENGL | (settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0);
+#ifndef __EMSCRIPTEN__
+    App::GetSingleton().soundTask->disable = !settings.soundEnabled;
+    SDL_ShowCursor(SDL_DISABLE);
+    SDL_SetRelativeMouseMode(SDL_TRUE);
+#endif
 
 #ifdef __EMSCRIPTEN__
     // Browser fullscreen must be requested explicitly from a user gesture.

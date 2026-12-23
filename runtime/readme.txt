@@ -8,8 +8,11 @@ Current gameplay configuration:
   gameplay.json loads automatically. Use --gameplay-config other.json to select
   another file. Loading failures are logged and use built-in defaults. Restart
   after edits.
-  settings.txt controls display/difficulty/sound; levels/*.json controls level
-  metadata and enemy counts. See ../README.md for current build/run instructions.
+  settings.txt controls fullscreen, width, height, difficulty, and sound with
+  named values (for example `fullscreen=0`). The legacy comment/value format
+  is still accepted. Invalid or missing named values use defaults and are
+  logged. Levels/*.json controls level metadata and enemy counts. See ../README.md
+  for current build/run instructions.
 
 Historical readme follows:
 
