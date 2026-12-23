@@ -2,10 +2,12 @@
 
 #include <SDL2/SDL.h>
 #include "ITask.h"
+#include "GameSettings.h"
 
 class VideoTask : public ITask
 {
 public:
+    static GameSettings currentSettings;
     VideoTask();
     ~VideoTask() = default;
 

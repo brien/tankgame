@@ -2,6 +2,7 @@
 #include "App.h"
 #include "GlobalTimer.h"
 #include "GameTask.h"
+#include "VideoTask.h"
 #include "InputTask.h"
 #include "LevelHandler.h"
 #include "TankHandler.h"
@@ -52,6 +53,8 @@ GameTask::GameTask(Gameplay::GameplayDefinitions definitions)
     timer = 0;
     debug = false;
     currentState = GameState::MENU;
+    settingsOpen = false;
+    settingsSelection = 0;
 #ifndef __EMSCRIPTEN__
     SDL_SetRelativeMouseMode(SDL_TRUE);
 #endif
@@ -79,6 +82,7 @@ void GameTask::SetUpMenu()
 
 bool GameTask::Start()
 {
+    settings = VideoTask::currentSettings;
     SetUpMenu();
 
     debug = false;
@@ -163,8 +167,20 @@ void GameTask::HandleMenuState()
 {
     // Menu frames do not advance the simulation.
 
+    if (settingsOpen)
+    {
+        HandleSettingsState();
+        return;
+    }
+
     if (InputTask::KeyDown(SDL_SCANCODE_RETURN) || InputTask::MouseDown(1))
     {
+        if (menuState == 3)
+        {
+            settingsOpen = true;
+            settingsSelection = 0;
+            return;
+        }
         // isInputJoy managed by PlayerManager
         playerManager.SetInputJoystick(false);
         SetUpGame();
@@ -190,7 +206,7 @@ void GameTask::HandleMenuState()
             menuState = 1;
         }
     }
-    if (menuState == 1)
+    else if (menuState == 1)
     {
         if (InputTask::KeyDown(SDL_SCANCODE_LEFT) || InputTask::KeyDown(SDL_SCANCODE_A) || InputTask::GetAxis(0, 0) < -5000)
         {
@@ -201,7 +217,7 @@ void GameTask::HandleMenuState()
             menuState = 2;
         }
     }
-    if (menuState == 2)
+    else if (menuState == 2)
     {
         if (InputTask::KeyDown(SDL_SCANCODE_LEFT) || InputTask::KeyDown(SDL_SCANCODE_A) || InputTask::GetAxis(0, 0) < -5000)
         {
@@ -211,6 +227,15 @@ void GameTask::HandleMenuState()
         {
             menuState = 1;
         }
+        if (InputTask::KeyDown(SDL_SCANCODE_DOWN) || InputTask::KeyDown(SDL_SCANCODE_S) || InputTask::GetAxis(0, 1) > 5000)
+        {
+            menuState = 3;
+        }
+    }
+    else if (menuState == 3 &&
+        (InputTask::KeyDown(SDL_SCANCODE_UP) || InputTask::KeyDown(SDL_SCANCODE_W) || InputTask::GetAxis(0, 1) < -5000))
+    {
+        menuState = 2;
     }
 
     if (InputTask::KeyDown(SDL_SCANCODE_ESCAPE))
@@ -262,6 +287,17 @@ void GameTask::HandlePlayingState()
 
 void GameTask::HandlePausedState()
 {
+    if (settingsOpen)
+    {
+        HandleSettingsState();
+        return;
+    }
+    if (InputTask::KeyDown(SDL_SCANCODE_S))
+    {
+        settingsOpen = true;
+        settingsSelection = 0;
+        return;
+    }
     if (InputTask::KeyDown(SDL_SCANCODE_ESCAPE))
     {
         TransitionToState(GameState::MENU);
@@ -270,6 +306,43 @@ void GameTask::HandlePausedState()
     {
         TransitionToState(GameState::PLAYING);
     }
+}
+
+void GameTask::HandleSettingsState()
+{
+    if (InputTask::KeyDown(SDL_SCANCODE_ESCAPE))
+    {
+        settingsOpen = false;
+        return;
+    }
+
+    const int vertical = InputTask::GetAxis(0, 1);
+    if (InputTask::KeyDown(SDL_SCANCODE_DOWN) || InputTask::KeyDown(SDL_SCANCODE_S) || vertical > 5000)
+        settingsSelection = (settingsSelection + 1) % 5;
+    if (InputTask::KeyDown(SDL_SCANCODE_UP) || InputTask::KeyDown(SDL_SCANCODE_W) || vertical < -5000)
+        settingsSelection = (settingsSelection + 4) % 5;
+
+    const bool left = InputTask::KeyDown(SDL_SCANCODE_LEFT) || InputTask::KeyDown(SDL_SCANCODE_A) || InputTask::GetAxis(0, 0) < -5000;
+    const bool right = InputTask::KeyDown(SDL_SCANCODE_RIGHT) || InputTask::KeyDown(SDL_SCANCODE_D) || InputTask::GetAxis(0, 0) > 5000;
+    const bool activate = InputTask::KeyDown(SDL_SCANCODE_RETURN) || InputTask::MouseDown(1);
+    if (settingsSelection == 0 && (left || right || activate)) settings.fullscreen = !settings.fullscreen;
+    else if (settingsSelection == 1 && (left || right || activate))
+    {
+        const int widths[] = {800, 1024, 1280, 1600, 1920};
+        const int heights[] = {600, 768, 720, 900, 1080};
+        int index = 2;
+        for (int i = 0; i < 5; ++i)
+            if (settings.width == widths[i] && settings.height == heights[i]) index = i;
+        index = (index + (left ? 4 : 1)) % 5;
+        settings.width = widths[index];
+        settings.height = heights[index];
+    }
+    else if (settingsSelection == 2 && (left || right || activate))
+        settings.difficulty = (settings.difficulty + (left ? 2 : 1)) % 3;
+    else if (settingsSelection == 3 && (left || right || activate))
+        settings.soundEnabled = !settings.soundEnabled;
+    else if (settingsSelection == 4 && activate)
+        settingsOpen = false;
 }
 
 void GameTask::HandleGameOverState()

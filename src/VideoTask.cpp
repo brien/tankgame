@@ -20,6 +20,7 @@ int VideoTask::scrWidth = GameSettings::DefaultWidth;
 int VideoTask::scrHeight = GameSettings::DefaultHeight;
 int VideoTask::scrBPP = 32;
 int VideoTask::difficultySetting = GameSettings::DefaultDifficulty;
+GameSettings VideoTask::currentSettings;
 
 VideoTask::VideoTask()
 {
@@ -27,7 +28,8 @@ VideoTask::VideoTask()
 
 bool VideoTask::Start()
 {
-    GameSettings settings;
+    GameSettings& settings = currentSettings;
+    settings = GameSettings();
 
     if (-1 == SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK))
     {

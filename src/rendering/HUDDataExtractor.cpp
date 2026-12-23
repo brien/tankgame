@@ -109,9 +109,9 @@ MenuRenderData HUDDataExtractor::ExtractMenuData(int menuState, bool isVisible) 
     
     // Based on the original menu system, there are 3 options (0, 1, 2)
     // Match GameTask::HandleMenuState: these select modes, not settings/exit.
-    menuData.menuOptions = {"Single player", "Co-op", "Versus"};
-    menuData.optionEnabled = {true, true, true};
-    menuData.numOptions = 3;
+    menuData.menuOptions = {"Single player", "Co-op", "Versus", "Settings"};
+    menuData.optionEnabled = {true, true, true, true};
+    menuData.numOptions = 4;
     
     // Ensure selected option is within bounds
     if (menuData.selectedOption < 0) {
@@ -131,6 +131,35 @@ MenuRenderData HUDDataExtractor::ExtractMenuData(int menuState, bool isVisible) 
     menuData.selectionAnimationTime = 0.0f; // TODO: Add animation if needed
     
     return menuData;
+}
+
+MenuRenderData HUDDataExtractor::ExtractSettingsMenuData(const GameSettings& settings,
+                                                          int selectedOption, bool isVisible)
+{
+    MenuRenderData data = ExtractMenuData(0, isVisible);
+    data.type = MenuType::SETTINGS_MENU;
+    data.selectedOption = std::max(0, std::min(selectedOption, 4));
+    const char* difficulties[] = {"Easy", "Normal", "Hard"};
+    data.menuOptions = {
+        std::string("Fullscreen: ") + (settings.fullscreen ? "On" : "Off"),
+        "Resolution: " + std::to_string(settings.width) + "x" + std::to_string(settings.height),
+        std::string("Difficulty: ") + difficulties[std::max(0, std::min(settings.difficulty, 2))],
+        std::string("Sound: ") + (settings.soundEnabled ? "On" : "Off"),
+        "Back"
+    };
+    data.optionEnabled.assign(data.menuOptions.size(), true);
+    data.numOptions = static_cast<int>(data.menuOptions.size());
+    return data;
+}
+
+MenuRenderData HUDDataExtractor::ExtractPauseMenuData(bool isVisible)
+{
+    MenuRenderData data = ExtractMenuData(0, isVisible);
+    data.type = MenuType::PAUSE_MENU;
+    data.menuOptions = {"Paused", "Enter: Resume", "S: Settings", "Esc: Main menu"};
+    data.optionEnabled.assign(data.menuOptions.size(), true);
+    data.numOptions = static_cast<int>(data.menuOptions.size());
+    return data;
 }
 
 DebugRenderData HUDDataExtractor::ExtractDebugData(bool showDebug) {

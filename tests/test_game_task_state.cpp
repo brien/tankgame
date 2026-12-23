@@ -75,6 +75,12 @@ protected:
         InputTask::keys[SDL_SCANCODE_RETURN] = 0;
     }
 
+    void SelectSettingsMenu() {
+        InputTask::keys[SDL_SCANCODE_RIGHT] = 1; task.Update(); InputTask::keys[SDL_SCANCODE_RIGHT] = 0;
+        InputTask::keys[SDL_SCANCODE_DOWN] = 1; task.Update(); InputTask::keys[SDL_SCANCODE_DOWN] = 0;
+        InputTask::keys[SDL_SCANCODE_DOWN] = 1; task.Update(); InputTask::keys[SDL_SCANCODE_DOWN] = 0;
+    }
+
     GameWorld& World() { return task.gameWorld; }
     void ExpectOwnedPlayers(int count) {
         auto* manager = task.GetPlayerManager();
@@ -221,6 +227,64 @@ TEST_F(GameTaskStateTest, MenuFramesFreezeWorldWhileAllowingSelection) {
     EXPECT_FLOAT_EQ(effect->x, x);
     EXPECT_FLOAT_EQ(effect->time, age);
     ExpectMenu(true);
+}
+
+TEST_F(GameTaskStateTest, SettingsCanBeOpenedAndChangedFromMainMenu) {
+    SelectSettingsMenu();
+    EXPECT_EQ(task.GetMenuState(), 3);
+    InputTask::keys[SDL_SCANCODE_RETURN] = 1;
+    task.Update();
+    InputTask::keys[SDL_SCANCODE_RETURN] = 0;
+    ASSERT_TRUE(task.IsSettingsOpen());
+
+    InputTask::keys[SDL_SCANCODE_RIGHT] = 1;
+    task.Update();
+    InputTask::keys[SDL_SCANCODE_RIGHT] = 0;
+    EXPECT_TRUE(task.GetSettings().fullscreen);
+    const auto renderedSettings = HUDDataExtractor::ExtractSettingsMenuData(
+        task.GetSettings(), task.GetSettingsSelection(), true);
+    EXPECT_EQ(renderedSettings.type, MenuType::SETTINGS_MENU);
+    EXPECT_EQ(renderedSettings.menuOptions[0], "Fullscreen: On");
+
+    for (int row = 1; row <= 3; ++row)
+    {
+        InputTask::keys[SDL_SCANCODE_DOWN] = 1;
+        task.Update();
+        InputTask::keys[SDL_SCANCODE_DOWN] = 0;
+        InputTask::keys[SDL_SCANCODE_RIGHT] = 1;
+        task.Update();
+        InputTask::keys[SDL_SCANCODE_RIGHT] = 0;
+    }
+    EXPECT_EQ(task.GetSettings().width, 1600);
+    EXPECT_EQ(task.GetSettings().height, 900);
+    EXPECT_EQ(task.GetSettings().difficulty, 1);
+    EXPECT_FALSE(task.GetSettings().soundEnabled);
+
+    InputTask::keys[SDL_SCANCODE_ESCAPE] = 1;
+    task.Update();
+    InputTask::keys[SDL_SCANCODE_ESCAPE] = 0;
+    EXPECT_FALSE(task.IsSettingsOpen());
+    EXPECT_FALSE(task.IsGameStarted());
+}
+
+TEST_F(GameTaskStateTest, SettingsCanBeOpenedFromPausedGameAndReturnedToPause) {
+    Play();
+    InputTask::keys[SDL_SCANCODE_ESCAPE] = 1;
+    task.Update();
+    InputTask::keys[SDL_SCANCODE_ESCAPE] = 0;
+    ASSERT_TRUE(task.IsPaused());
+
+    InputTask::keys[SDL_SCANCODE_S] = 1;
+    task.Update();
+    InputTask::keys[SDL_SCANCODE_S] = 0;
+    ASSERT_TRUE(task.IsSettingsOpen());
+    EXPECT_TRUE(task.IsPaused());
+
+    InputTask::keys[SDL_SCANCODE_ESCAPE] = 1;
+    task.Update();
+    InputTask::keys[SDL_SCANCODE_ESCAPE] = 0;
+    EXPECT_FALSE(task.IsSettingsOpen());
+    EXPECT_TRUE(task.IsPaused());
 }
 
 TEST_F(GameTaskStateTest, EscapeStopsSimulationOnTheTransitionFrame) {
