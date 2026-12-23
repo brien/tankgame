@@ -20,6 +20,7 @@ protected:
         ASSERT_TRUE(input.Start());
         std::fill(InputTask::keys, InputTask::keys + InputTask::keyCount, 0);
         app.gameTask = &task;
+        app.videoTask = nullptr;
         app.graphicsTask = &graphics;
         app.soundTask = &sound;
         sound.disable = true;
@@ -259,6 +260,8 @@ TEST_F(GameTaskStateTest, SettingsCanBeOpenedAndChangedFromMainMenu) {
     EXPECT_EQ(task.GetSettings().height, 900);
     EXPECT_EQ(task.GetSettings().difficulty, 1);
     EXPECT_FALSE(task.GetSettings().soundEnabled);
+    EXPECT_EQ(task.GetPlayerManager()->GetDifficulty(), 1);
+    EXPECT_TRUE(sound.disable);
 
     InputTask::keys[SDL_SCANCODE_ESCAPE] = 1;
     task.Update();

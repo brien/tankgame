@@ -62,7 +62,8 @@ public:
      */
     static MenuRenderData ExtractMenuData(int menuState, bool isVisible);
     static MenuRenderData ExtractSettingsMenuData(const GameSettings& settings,
-                                                   int selectedOption, bool isVisible);
+                                                   int selectedOption, bool isVisible,
+                                                   const std::string& status = std::string());
     static MenuRenderData ExtractPauseMenuData(bool isVisible);
     
     /**

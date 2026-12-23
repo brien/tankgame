@@ -134,7 +134,8 @@ MenuRenderData HUDDataExtractor::ExtractMenuData(int menuState, bool isVisible) 
 }
 
 MenuRenderData HUDDataExtractor::ExtractSettingsMenuData(const GameSettings& settings,
-                                                          int selectedOption, bool isVisible)
+                                                          int selectedOption, bool isVisible,
+                                                          const std::string& status)
 {
     MenuRenderData data = ExtractMenuData(0, isVisible);
     data.type = MenuType::SETTINGS_MENU;
@@ -147,6 +148,7 @@ MenuRenderData HUDDataExtractor::ExtractSettingsMenuData(const GameSettings& set
         std::string("Sound: ") + (settings.soundEnabled ? "On" : "Off"),
         "Back"
     };
+    if (!status.empty()) data.menuOptions.push_back(status);
     data.optionEnabled.assign(data.menuOptions.size(), true);
     data.numOptions = static_cast<int>(data.menuOptions.size());
     return data;

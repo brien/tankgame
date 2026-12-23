@@ -3,6 +3,7 @@
 #include "GlobalTimer.h"
 #include "GameTask.h"
 #include "VideoTask.h"
+#include <string>
 #include "InputTask.h"
 #include "LevelHandler.h"
 #include "TankHandler.h"
@@ -83,6 +84,7 @@ void GameTask::SetUpMenu()
 bool GameTask::Start()
 {
     settings = VideoTask::currentSettings;
+    playerManager.SetDifficulty(settings.difficulty);
     SetUpMenu();
 
     debug = false;
@@ -179,6 +181,7 @@ void GameTask::HandleMenuState()
         {
             settingsOpen = true;
             settingsSelection = 0;
+            settingsStatus.clear();
             return;
         }
         // isInputJoy managed by PlayerManager
@@ -296,6 +299,7 @@ void GameTask::HandlePausedState()
     {
         settingsOpen = true;
         settingsSelection = 0;
+        settingsStatus.clear();
         return;
     }
     if (InputTask::KeyDown(SDL_SCANCODE_ESCAPE))
@@ -316,6 +320,7 @@ void GameTask::HandleSettingsState()
         return;
     }
 
+    const GameSettings previous = settings;
     const int vertical = InputTask::GetAxis(0, 1);
     if (InputTask::KeyDown(SDL_SCANCODE_DOWN) || InputTask::KeyDown(SDL_SCANCODE_S) || vertical > 5000)
         settingsSelection = (settingsSelection + 1) % 5;
@@ -343,6 +348,44 @@ void GameTask::HandleSettingsState()
         settings.soundEnabled = !settings.soundEnabled;
     else if (settingsSelection == 4 && activate)
         settingsOpen = false;
+
+    if (settings.fullscreen != previous.fullscreen || settings.width != previous.width ||
+        settings.height != previous.height || settings.difficulty != previous.difficulty ||
+        settings.soundEnabled != previous.soundEnabled)
+        ApplyCurrentSettings(previous);
+}
+
+void GameTask::ApplyCurrentSettings(const GameSettings& previous)
+{
+    playerManager.SetDifficulty(settings.difficulty);
+    std::string error;
+    if (App::GetSingleton().videoTask)
+    {
+        if (!App::GetSingleton().videoTask->ApplySettings(settings, error))
+        {
+            settings = previous;
+            settingsStatus = error;
+            Logger::Get().WriteError("Game settings change failed: %s\n", error.c_str());
+            return;
+        }
+        if (!VideoTask::SaveUserSettings(settings, error))
+        {
+            settingsStatus = "Applied; save failed";
+            Logger::Get().WriteError("Game settings save failed: %s\n", error.c_str());
+        }
+        else
+        {
+            settingsStatus = "Saved";
+        }
+    }
+    else
+    {
+        VideoTask::currentSettings = settings;
+        VideoTask::difficultySetting = settings.difficulty;
+        if (App::GetSingleton().soundTask)
+            App::GetSingleton().soundTask->disable = !settings.soundEnabled;
+        settingsStatus = "Applied";
+    }
 }
 
 void GameTask::HandleGameOverState()

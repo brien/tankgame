@@ -27,6 +27,7 @@ public:
     bool IsSettingsOpen() const { return settingsOpen; }
     int GetSettingsSelection() const { return settingsSelection; }
     const GameSettings& GetSettings() const { return settings; }
+    const std::string& GetSettingsStatus() const { return settingsStatus; }
     
     // Access to player management
     PlayerManager* GetPlayerManager() { return &playerManager; }
@@ -44,6 +45,7 @@ private:
     void HandlePlayingState();
     void HandlePausedState();
     void HandleSettingsState();
+    void ApplyCurrentSettings(const GameSettings& previous);
     void HandleGameOverState();
 
     void SetUpGame();
@@ -62,6 +64,7 @@ private:
     bool settingsOpen;
     int settingsSelection;
     GameSettings settings;
+    std::string settingsStatus;
     bool versus;
     int timer;
 };

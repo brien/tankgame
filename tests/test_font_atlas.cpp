@@ -122,12 +122,12 @@ TEST(UITextTest, MenuLegendMatchesModesAndTracksSelection) {
     for (int selected = 0; selected < 3; ++selected) {
         const auto menu = HUDDataExtractor::ExtractMenuData(selected, true);
         const auto lines = TextRenderer::MenuLines(menu, 801, 601);
-        ASSERT_EQ(lines.size(), 3u);
-        const char* names[] = {"Single player", "Co-op", "Versus"};
-        for (int i = 0; i < 3; ++i) {
+        ASSERT_EQ(lines.size(), 4u);
+        const char* names[] = {"Single player", "Co-op", "Versus", "Settings"};
+        for (int i = 0; i < 4; ++i) {
             EXPECT_EQ(lines[i].text, std::string(i == selected ? "> " : "  ") + names[i]);
             EXPECT_FLOAT_EQ(lines[i].color.y, i == selected ? menu.selectedColor.y : menu.normalColor.y);
-            EXPECT_LT(lines[i].y + 18, 72);
+            EXPECT_LT(lines[i].y + 18, i < 3 ? 72 : 92);
         }
     }
 }
@@ -140,11 +140,11 @@ TEST(UITextTest, MenuLegendHandlesHiddenDisabledAndIncompleteSnapshots) {
     EXPECT_TRUE(TextRenderer::MenuLines(menu, 801, 0).empty());
     menu.optionEnabled[1] = false;
     auto lines = TextRenderer::MenuLines(menu, 801, 301);
-    ASSERT_EQ(lines.size(), 3u);
+    ASSERT_EQ(lines.size(), 4u);
     EXPECT_FLOAT_EQ(lines[1].color.y, menu.disabledColor.y);
     menu.numOptions = 9;
     menu.optionEnabled.clear();
-    EXPECT_EQ(TextRenderer::MenuLines(menu, 801, 301).size(), 3u);
+    EXPECT_EQ(TextRenderer::MenuLines(menu, 801, 301).size(), 4u);
     menu.selectedOption = -1;
     lines = TextRenderer::MenuLines(menu, 801, 301);
     EXPECT_EQ(lines[0].text, "  Single player");

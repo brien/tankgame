@@ -79,6 +79,30 @@ TEST_F(VideoStartupTest, RefreshesDrawablePixelsAfterWindowResize)
     EXPECT_EQ(glGetError(), static_cast<GLenum>(GL_NO_ERROR));
 }
 
+TEST_F(VideoStartupTest, AppliesWindowedSettingsAtRuntime)
+{
+    const GameSettings original = VideoTask::currentSettings;
+    GameSettings changed = original;
+    changed.fullscreen = false;
+    changed.width = 1024;
+    changed.height = 768;
+    changed.difficulty = 2;
+    changed.soundEnabled = false;
+    std::string error;
+    ASSERT_TRUE(video.ApplySettings(changed, error)) << error;
+
+    int width = 0, height = 0;
+    SDL_GetWindowSize(SDL_GL_GetCurrentWindow(), &width, &height);
+    EXPECT_EQ(width, 1024);
+    EXPECT_EQ(height, 768);
+    EXPECT_EQ(VideoTask::difficultySetting, 2);
+    EXPECT_TRUE(sound.disable);
+
+    GameSettings restore = original;
+    restore.fullscreen = false;
+    ASSERT_TRUE(video.ApplySettings(restore, error)) << error;
+}
+
 // Exercise the actual submission boundary, including quad triangulation and
 // line topology, independently of the selected game renderer.
 

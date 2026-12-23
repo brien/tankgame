@@ -144,6 +144,66 @@ bool VideoTask::Start()
     return true;
 }
 
+bool VideoTask::ApplySettings(const GameSettings& requested, std::string& error)
+{
+    GameSettings settings = requested;
+    settings.ValidateAndNormalize();
+    if (window)
+    {
+        const Uint32 targetFullscreen = settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0;
+        const Uint32 currentFullscreen = SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN;
+        SDL_DisplayMode currentMode;
+        SDL_zero(currentMode);
+        SDL_GetWindowDisplayMode(window, &currentMode);
+        const bool displayModeChanged = currentMode.w != settings.width || currentMode.h != settings.height;
+        if (settings.fullscreen && displayModeChanged)
+        {
+            SDL_DisplayMode mode;
+            SDL_zero(mode);
+            mode.w = settings.width;
+            mode.h = settings.height;
+            if (SDL_SetWindowDisplayMode(window, &mode) != 0)
+            {
+                error = std::string("Unable to select display mode: ") + SDL_GetError();
+                return false;
+            }
+        }
+        if ((currentFullscreen != 0) != settings.fullscreen ||
+            (settings.fullscreen && displayModeChanged))
+        {
+            if (SDL_SetWindowFullscreen(window, targetFullscreen) != 0)
+            {
+                error = std::string("Unable to change fullscreen mode: ") + SDL_GetError();
+                return false;
+            }
+        }
+        if (!settings.fullscreen)
+            SDL_SetWindowSize(window, settings.width, settings.height);
+    }
+
+    currentSettings = settings;
+    scrWidth = settings.width;
+    scrHeight = settings.height;
+    difficultySetting = settings.difficulty;
+    if (App::GetSingleton().soundTask)
+        App::GetSingleton().soundTask->disable = !settings.soundEnabled;
+    error.clear();
+    return true;
+}
+
+bool VideoTask::SaveUserSettings(const GameSettings& settings, std::string& error)
+{
+    char* preferenceDirectory = SDL_GetPrefPath("tankgame", "tankgame");
+    if (!preferenceDirectory)
+    {
+        error = std::string("Unable to locate writable settings directory: ") + SDL_GetError();
+        return false;
+    }
+    const std::string path = std::string(preferenceDirectory) + "settings.txt";
+    SDL_free(preferenceDirectory);
+    return settings.SaveToFile(path, error);
+}
+
 void VideoTask::Update()
 {
     SDL_GL_SwapWindow(window);

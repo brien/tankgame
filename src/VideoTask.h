@@ -3,6 +3,7 @@
 #include <SDL2/SDL.h>
 #include "ITask.h"
 #include "GameSettings.h"
+#include <string>
 
 class VideoTask : public ITask
 {
@@ -16,6 +17,8 @@ public:
     static int difficultySetting; // 0=easy, 1=normal, 2=hard (read from settings file)
 
     bool Start();
+    bool ApplySettings(const GameSettings& settings, std::string& error);
+    static bool SaveUserSettings(const GameSettings& settings, std::string& error);
     void Update();
     void Stop();
 

@@ -301,7 +301,8 @@ std::unique_ptr<UIRenderData> SceneDataBuilder::ExtractUIData() const {
         if (App::GetSingleton().gameTask->IsSettingsOpen())
             uiData.menu = HUDDataExtractor::ExtractSettingsMenuData(
                 App::GetSingleton().gameTask->GetSettings(),
-                App::GetSingleton().gameTask->GetSettingsSelection(), true);
+                App::GetSingleton().gameTask->GetSettingsSelection(), true,
+                App::GetSingleton().gameTask->GetSettingsStatus());
         else if (isPaused)
             uiData.menu = HUDDataExtractor::ExtractPauseMenuData(true);
         return std::make_unique<UIRenderData>(std::move(uiData));
