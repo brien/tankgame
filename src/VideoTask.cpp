@@ -73,6 +73,20 @@ bool VideoTask::Start()
             Logger::Get().WriteError("VideoTask::Start: %s\n", diagnostic.c_str());
     }
 
+    char* preferenceDirectory = SDL_GetPrefPath("tankgame", "tankgame");
+    if (preferenceDirectory)
+    {
+        const std::string userSettingsPath = std::string(preferenceDirectory) + "settings.txt";
+        SDL_free(preferenceDirectory);
+        if (GameSettings::LoadFromFile(userSettingsPath, settings, settingsDiagnostics))
+            for (const std::string& diagnostic : settingsDiagnostics)
+                Logger::Get().WriteError("VideoTask::Start: user %s\n", diagnostic.c_str());
+    }
+    else
+    {
+        Logger::Get().WriteError("VideoTask::Start: SDL_GetPrefPath failed: %s\n", SDL_GetError());
+    }
+
     scrWidth = settings.width;
     scrHeight = settings.height;
     VideoTask::difficultySetting = settings.difficulty;

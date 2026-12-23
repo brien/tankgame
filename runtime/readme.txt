@@ -11,7 +11,11 @@ Current gameplay configuration:
   settings.txt controls fullscreen, width, height, difficulty, and sound with
   named values (for example `fullscreen=0`). The legacy comment/value format
   is still accepted. Invalid or missing named values use defaults and are
-  logged. Levels/*.json controls level metadata and enemy counts. See ../README.md
+  logged. At startup, values in the writable SDL user preference directory
+  override this packaged file; settings are saved there by the in-game menu.
+  Browser builds use SDL's writable preference path; persistence across page
+  reloads depends on the browser filesystem setup. Levels/*.json controls level
+  metadata and enemy counts. See ../README.md
   for current build/run instructions.
 
 Historical readme follows:

@@ -103,7 +103,6 @@ bool GameSettings::ValidateAndNormalize()
 bool GameSettings::LoadFromFile(const std::string& path, GameSettings& settings,
                                 std::vector<std::string>& diagnostics)
 {
-    settings = GameSettings();
     diagnostics.clear();
     std::ifstream file(path.c_str());
     if (!file) return false;
@@ -155,5 +154,28 @@ bool GameSettings::LoadFromFile(const std::string& path, GameSettings& settings,
     }
     for (std::size_t i = 0; i < sizeof(knownKeys) / sizeof(knownKeys[0]); ++i)
         if (!seen[i]) diagnostics.push_back("Missing setting '" + std::string(knownKeys[i]) + "'; using default");
+    return true;
+}
+
+bool GameSettings::SaveToFile(const std::string& path, std::string& error) const
+{
+    std::ofstream file(path.c_str(), std::ios::out | std::ios::trunc);
+    if (!file)
+    {
+        error = "Unable to open settings file for writing: " + path;
+        return false;
+    }
+    file << "# Tankgame user settings\n"
+         << "fullscreen=" << (fullscreen ? 1 : 0) << '\n'
+         << "width=" << width << '\n'
+         << "height=" << height << '\n'
+         << "difficulty=" << difficulty << '\n'
+         << "sound_enabled=" << (soundEnabled ? 1 : 0) << '\n';
+    if (!file)
+    {
+        error = "Failed while writing settings file: " + path;
+        return false;
+    }
+    error.clear();
     return true;
 }

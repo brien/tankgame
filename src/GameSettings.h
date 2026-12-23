@@ -31,4 +31,5 @@ struct GameSettings
     // invalid individual values retain their defaults and add diagnostics.
     static bool LoadFromFile(const std::string& path, GameSettings& settings,
                              std::vector<std::string>& diagnostics);
+    bool SaveToFile(const std::string& path, std::string& error) const;
 };

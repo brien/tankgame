@@ -133,3 +133,37 @@ TEST(GameSettingsTest, ReportsMissingFile)
     EXPECT_FALSE(GameSettings::LoadFromFile("/tmp/tankgame-settings-no-such-file", settings, diagnostics));
     EXPECT_EQ(settings.width, GameSettings::DefaultWidth);
 }
+
+TEST(GameSettingsTest, UserFileOverridesOnlyValuesItContains)
+{
+    const SettingsFile file("width=1920\nsound_enabled=0\n");
+    GameSettings settings;
+    settings.height = 900;
+    std::vector<std::string> diagnostics;
+    ASSERT_TRUE(GameSettings::LoadFromFile(file.path, settings, diagnostics));
+    EXPECT_EQ(settings.width, 1920);
+    EXPECT_EQ(settings.height, 900);
+    EXPECT_FALSE(settings.soundEnabled);
+}
+
+TEST(GameSettingsTest, SavesAndReloadsSettings)
+{
+    const SettingsFile file("");
+    GameSettings settings;
+    settings.fullscreen = true;
+    settings.width = 1600;
+    settings.height = 900;
+    settings.difficulty = 2;
+    settings.soundEnabled = false;
+    std::string error;
+    ASSERT_TRUE(settings.SaveToFile(file.path, error)) << error;
+
+    GameSettings loaded;
+    std::vector<std::string> diagnostics;
+    ASSERT_TRUE(GameSettings::LoadFromFile(file.path, loaded, diagnostics));
+    EXPECT_TRUE(loaded.fullscreen);
+    EXPECT_EQ(loaded.width, 1600);
+    EXPECT_EQ(loaded.height, 900);
+    EXPECT_EQ(loaded.difficulty, 2);
+    EXPECT_FALSE(loaded.soundEnabled);
+}
