@@ -51,11 +51,6 @@ void ApplyValue(GameSettings& settings, const std::string& key,
         valid = ParseBoolean(value, boolean);
         if (valid) settings.soundEnabled = boolean;
     }
-    else if (key == "sound_disabled")
-    {
-        valid = ParseBoolean(value, boolean);
-        if (valid) settings.soundEnabled = !boolean;
-    }
     else
     {
         diagnostics.push_back("Unknown setting '" + key + "'");
@@ -116,26 +111,6 @@ bool GameSettings::LoadFromFile(const std::string& path, GameSettings& settings,
         return true;
     }
 
-    // The historical file stores five values after their comment lines.
-    // Detect that format by its first meaningful line and retain its order.
-    std::size_t firstMeaningful = 0;
-    while (firstMeaningful < lines.size() && (lines[firstMeaningful].empty() || IsComment(lines[firstMeaningful])))
-        ++firstMeaningful;
-    if (firstMeaningful == lines.size() || lines[firstMeaningful].find('=') == std::string::npos)
-    {
-        const char* keys[] = {"fullscreen", "width", "height", "difficulty", "sound_disabled"};
-        std::size_t valueIndex = 0;
-        for (const std::string& current : lines)
-        {
-            if (current.empty() || IsComment(current)) continue;
-            if (valueIndex < sizeof(keys) / sizeof(keys[0]))
-                ApplyValue(settings, keys[valueIndex++], current, diagnostics);
-        }
-        if (valueIndex < sizeof(keys) / sizeof(keys[0]))
-            diagnostics.push_back("Legacy settings file is missing one or more values");
-        return true;
-    }
-
     const char* knownKeys[] = {"fullscreen", "width", "height", "difficulty", "sound_enabled"};
     bool seen[5] = {false, false, false, false, false};
     for (const std::string& current : lines)
@@ -144,7 +119,7 @@ bool GameSettings::LoadFromFile(const std::string& path, GameSettings& settings,
         const std::size_t separator = current.find('=');
         if (separator == std::string::npos)
         {
-            diagnostics.push_back("Expected key=value setting: " + current);
+            diagnostics.push_back("Expected named setting in key=value form: " + current);
             continue;
         }
         const std::string key = Trim(current.substr(0, separator));

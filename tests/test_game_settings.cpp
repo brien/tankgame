@@ -86,19 +86,19 @@ TEST(GameSettingsTest, LoadsNamedValues)
     EXPECT_TRUE(diagnostics.empty());
 }
 
-TEST(GameSettingsTest, LoadsLegacySettingsFile)
+TEST(GameSettingsTest, RejectsLegacyPositionalFormatAndKeepsDefaults)
 {
     const SettingsFile file("//Fullscreen\n1\n//Width\n1600\n//Height\n900\n"
                             "//Difficulty\n1\n//Disable Sound?\n1\n");
     GameSettings settings;
     std::vector<std::string> diagnostics;
     ASSERT_TRUE(GameSettings::LoadFromFile(file.path, settings, diagnostics));
-    EXPECT_TRUE(settings.fullscreen);
-    EXPECT_EQ(settings.width, 1600);
-    EXPECT_EQ(settings.height, 900);
-    EXPECT_EQ(settings.difficulty, 1);
-    EXPECT_FALSE(settings.soundEnabled);
-    EXPECT_TRUE(diagnostics.empty());
+    EXPECT_FALSE(settings.fullscreen);
+    EXPECT_EQ(settings.width, GameSettings::DefaultWidth);
+    EXPECT_EQ(settings.height, GameSettings::DefaultHeight);
+    EXPECT_EQ(settings.difficulty, GameSettings::DefaultDifficulty);
+    EXPECT_TRUE(settings.soundEnabled);
+    EXPECT_GE(diagnostics.size(), 5u);
 }
 
 TEST(GameSettingsTest, KeepsDefaultsForMissingOrInvalidValuesIndependently)
@@ -123,7 +123,7 @@ TEST(GameSettingsTest, ReportsUnknownKeysAndMalformedLines)
     EXPECT_EQ(settings.width, 800);
     ASSERT_GE(diagnostics.size(), 2u);
     EXPECT_NE(diagnostics[0].find("Unknown setting"), std::string::npos);
-    EXPECT_NE(diagnostics[1].find("Expected key=value"), std::string::npos);
+    EXPECT_NE(diagnostics[1].find("Expected named setting"), std::string::npos);
 }
 
 TEST(GameSettingsTest, ReportsMissingFile)
