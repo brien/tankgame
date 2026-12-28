@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <SDL2/SDL.h>
 
 #include "GameSettings.h"
 
@@ -15,7 +16,17 @@ public:
     explicit SettingsFile(const std::string& contents)
     {
         std::ostringstream name;
-        name << "/tmp/tankgame-settings-" << this << ".txt";
+        char* preferenceDirectory = SDL_GetPrefPath("tankgame", "settings-tests");
+        if (preferenceDirectory)
+        {
+            name << preferenceDirectory;
+            SDL_free(preferenceDirectory);
+        }
+        else
+        {
+            name << "." << SDL_GetPlatform() << "-";
+        }
+        name << "tankgame-settings-" << this << ".txt";
         path = name.str();
         std::ofstream file(path.c_str());
         file << contents;
