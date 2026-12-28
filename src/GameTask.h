@@ -3,6 +3,7 @@
 #include "ITask.h"
 #include "GameWorld.h"
 #include "PlayerManager.h"
+#include "GameSettings.h"
 
 class GameTask : public ITask
 {
@@ -23,6 +24,10 @@ public:
     bool IsPaused() const { return currentState == GameState::PAUSED; }
     bool IsVersusMode() const { return versus; }
     int GetMenuState() const { return menuState; }
+    bool IsSettingsOpen() const { return settingsOpen; }
+    int GetSettingsSelection() const { return settingsSelection; }
+    const GameSettings& GetSettings() const { return settings; }
+    const std::string& GetSettingsStatus() const { return settingsStatus; }
     
     // Access to player management
     PlayerManager* GetPlayerManager() { return &playerManager; }
@@ -39,6 +44,8 @@ private:
     void HandleMenuState();
     void HandlePlayingState();
     void HandlePausedState();
+    void HandleSettingsState();
+    void ApplyCurrentSettings(const GameSettings& previous);
     void HandleGameOverState();
 
     void SetUpGame();
@@ -54,6 +61,10 @@ private:
     bool debug;
     bool gameOver;
     int menuState;
+    bool settingsOpen;
+    int settingsSelection;
+    GameSettings settings;
+    std::string settingsStatus;
     bool versus;
     int timer;
 };

@@ -290,7 +290,7 @@ std::unique_ptr<UIRenderData> SceneDataBuilder::ExtractUIData() const {
     // Use the comprehensive UI data extraction method
     bool gameStarted = App::GetSingleton().gameTask->IsGameStarted();
     bool isPaused = App::GetSingleton().gameTask->IsPaused();
-    bool showMenu = !gameStarted; // Includes returning to the menu after gameplay
+    bool showMenu = !gameStarted || isPaused || App::GetSingleton().gameTask->IsSettingsOpen();
     int menuState = App::GetSingleton().gameTask->GetMenuState();
     bool showDebug = App::GetSingleton().gameTask->IsDebugMode();
     
@@ -298,6 +298,13 @@ std::unique_ptr<UIRenderData> SceneDataBuilder::ExtractUIData() const {
     if (playerManager) {
         UIRenderData uiData = HUDDataExtractor::ExtractCompleteUIData(
             *playerManager, gameStarted, isPaused, showMenu, menuState, showDebug);
+        if (App::GetSingleton().gameTask->IsSettingsOpen())
+            uiData.menu = HUDDataExtractor::ExtractSettingsMenuData(
+                App::GetSingleton().gameTask->GetSettings(),
+                App::GetSingleton().gameTask->GetSettingsSelection(), true,
+                App::GetSingleton().gameTask->GetSettingsStatus());
+        else if (isPaused)
+            uiData.menu = HUDDataExtractor::ExtractPauseMenuData(true);
         return std::make_unique<UIRenderData>(std::move(uiData));
     }
     

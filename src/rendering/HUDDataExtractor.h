@@ -2,6 +2,7 @@
 #define HUDDATAEXTRACTOR_H
 
 #include "HUDData.h"
+#include "../GameSettings.h"
 #include "RenderData.h"
 #include <array>
 
@@ -60,6 +61,10 @@ public:
      * @return Menu render data
      */
     static MenuRenderData ExtractMenuData(int menuState, bool isVisible);
+    static MenuRenderData ExtractSettingsMenuData(const GameSettings& settings,
+                                                   int selectedOption, bool isVisible,
+                                                   const std::string& status = std::string());
+    static MenuRenderData ExtractPauseMenuData(bool isVisible);
     
     /**
      * Extract debug data

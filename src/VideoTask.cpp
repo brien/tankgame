@@ -3,6 +3,7 @@
 #endif
 
 #include "VideoTask.h"
+#include "GameSettings.h"
 #include "TankHandler.h"
 #include "App.h"
 #include "rendering/GLFunctions.h"
@@ -10,14 +11,16 @@
 
 #include <SDL2/SDL.h>
 #include <iostream>
+#include <vector>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
 
-int VideoTask::scrWidth = 800;
-int VideoTask::scrHeight = 600;
+int VideoTask::scrWidth = GameSettings::DefaultWidth;
+int VideoTask::scrHeight = GameSettings::DefaultHeight;
 int VideoTask::scrBPP = 32;
-int VideoTask::difficultySetting = 1; // Default to normal difficulty
+int VideoTask::difficultySetting = GameSettings::DefaultDifficulty;
+GameSettings VideoTask::currentSettings;
 
 VideoTask::VideoTask()
 {
@@ -25,6 +28,8 @@ VideoTask::VideoTask()
 
 bool VideoTask::Start()
 {
+    GameSettings& settings = currentSettings;
+    settings = GameSettings();
 
     if (-1 == SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK))
     {
@@ -58,86 +63,41 @@ bool VideoTask::Start()
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 1);
     SDL_GL_SetAttribute(SDL_GL_BUFFER_SIZE, 1);
 
-    char line[64];
-    char const *settingsFilename = "settings.txt";
-
-    FILE *filein;
-
-    filein = fopen(settingsFilename, "rt");
-
-    if (!filein)
+    std::vector<std::string> settingsDiagnostics;
+    if (!GameSettings::LoadFromFile("settings.txt", settings, settingsDiagnostics))
     {
         Logger::Get().WriteError("VideoTask::Start: Failed to open settings.txt\n");
         Logger::Get().Write("VideoTask::Start: Using default settings\n");
-
-        flags = SDL_WINDOW_OPENGL;
-
-        scrWidth = 1280;
-        scrHeight = 720;
-
-        VideoTask::difficultySetting = 0;
-#ifndef __EMSCRIPTEN__
-        App::GetSingleton().soundTask->disable = false;
-#endif
     }
     else
     {
-        fgets(line, 64, filein);
-        fgets(line, 64, filein);
-
-        if (line[0] == '0')
-        {
-            flags = SDL_WINDOW_OPENGL;
-        }
-        else
-        {
-            flags = SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN;
-        }
-
-#ifndef __EMSCRIPTEN__
-        SDL_ShowCursor(SDL_DISABLE);
-        SDL_SetRelativeMouseMode(SDL_TRUE);
-#endif
-
-        fgets(line, 64, filein);
-        fgets(line, 64, filein);
-
-        scrWidth = (line[0] - 48) * 100;
-        scrWidth += (line[1] - 48) * 10;
-        scrWidth += (line[2] - 48);
-
-        if (line[3] >= 48 && line[3] <= 57)
-        {
-            scrWidth *= 10;
-            scrWidth += (line[3] - 48);
-        }
-
-        fgets(line, 64, filein);
-        fgets(line, 64, filein);
-
-        scrHeight = (line[0] - 48) * 100;
-        scrHeight += (line[1] - 48) * 10;
-        scrHeight += (line[2] - 48);
-
-        if (line[3] >= 48 && line[3] <= 57)
-        {
-            scrHeight *= 10;
-            scrHeight += (line[3] - 48);
-        }
-
-        fgets(line, 64, filein);
-        fgets(line, 64, filein);
-
-        VideoTask::difficultySetting = (line[0] - 48);
-
-        fgets(line, 64, filein);
-        fgets(line, 64, filein);
-
-#ifndef __EMSCRIPTEN__
-        App::GetSingleton().soundTask->disable = (bool)(line[0] - 48);
-#endif
-        fclose(filein);
+        for (const std::string& diagnostic : settingsDiagnostics)
+            Logger::Get().WriteError("VideoTask::Start: %s\n", diagnostic.c_str());
     }
+
+    char* preferenceDirectory = SDL_GetPrefPath("tankgame", "tankgame");
+    if (preferenceDirectory)
+    {
+        const std::string userSettingsPath = std::string(preferenceDirectory) + "settings.txt";
+        SDL_free(preferenceDirectory);
+        if (GameSettings::LoadFromFile(userSettingsPath, settings, settingsDiagnostics))
+            for (const std::string& diagnostic : settingsDiagnostics)
+                Logger::Get().WriteError("VideoTask::Start: user %s\n", diagnostic.c_str());
+    }
+    else
+    {
+        Logger::Get().WriteError("VideoTask::Start: SDL_GetPrefPath failed: %s\n", SDL_GetError());
+    }
+
+    scrWidth = settings.width;
+    scrHeight = settings.height;
+    VideoTask::difficultySetting = settings.difficulty;
+    flags = SDL_WINDOW_OPENGL | (settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0);
+#ifndef __EMSCRIPTEN__
+    App::GetSingleton().soundTask->disable = !settings.soundEnabled;
+    SDL_ShowCursor(SDL_DISABLE);
+    SDL_SetRelativeMouseMode(SDL_TRUE);
+#endif
 
 #ifdef __EMSCRIPTEN__
     // Browser fullscreen must be requested explicitly from a user gesture.
@@ -182,6 +142,66 @@ bool VideoTask::Start()
     Logger::Get().Write("VideoTask::Start: graphics context ready at %dx%d.\n", scrWidth, scrHeight);
 
     return true;
+}
+
+bool VideoTask::ApplySettings(const GameSettings& requested, std::string& error)
+{
+    GameSettings settings = requested;
+    settings.ValidateAndNormalize();
+    if (window)
+    {
+        const Uint32 targetFullscreen = settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0;
+        const Uint32 currentFullscreen = SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN;
+        SDL_DisplayMode currentMode;
+        SDL_zero(currentMode);
+        SDL_GetWindowDisplayMode(window, &currentMode);
+        const bool displayModeChanged = currentMode.w != settings.width || currentMode.h != settings.height;
+        if (settings.fullscreen && displayModeChanged)
+        {
+            SDL_DisplayMode mode;
+            SDL_zero(mode);
+            mode.w = settings.width;
+            mode.h = settings.height;
+            if (SDL_SetWindowDisplayMode(window, &mode) != 0)
+            {
+                error = std::string("Unable to select display mode: ") + SDL_GetError();
+                return false;
+            }
+        }
+        if ((currentFullscreen != 0) != settings.fullscreen ||
+            (settings.fullscreen && displayModeChanged))
+        {
+            if (SDL_SetWindowFullscreen(window, targetFullscreen) != 0)
+            {
+                error = std::string("Unable to change fullscreen mode: ") + SDL_GetError();
+                return false;
+            }
+        }
+        if (!settings.fullscreen)
+            SDL_SetWindowSize(window, settings.width, settings.height);
+    }
+
+    currentSettings = settings;
+    scrWidth = settings.width;
+    scrHeight = settings.height;
+    difficultySetting = settings.difficulty;
+    if (App::GetSingleton().soundTask)
+        App::GetSingleton().soundTask->disable = !settings.soundEnabled;
+    error.clear();
+    return true;
+}
+
+bool VideoTask::SaveUserSettings(const GameSettings& settings, std::string& error)
+{
+    char* preferenceDirectory = SDL_GetPrefPath("tankgame", "tankgame");
+    if (!preferenceDirectory)
+    {
+        error = std::string("Unable to locate writable settings directory: ") + SDL_GetError();
+        return false;
+    }
+    const std::string path = std::string(preferenceDirectory) + "settings.txt";
+    SDL_free(preferenceDirectory);
+    return settings.SaveToFile(path, error);
 }
 
 void VideoTask::Update()

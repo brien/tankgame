@@ -8,8 +8,15 @@ Current gameplay configuration:
   gameplay.json loads automatically. Use --gameplay-config other.json to select
   another file. Loading failures are logged and use built-in defaults. Restart
   after edits.
-  settings.txt controls display/difficulty/sound; levels/*.json controls level
-  metadata and enemy counts. See ../README.md for current build/run instructions.
+  settings.txt contains named fullscreen, width, height, difficulty, and
+  sound values (for example `fullscreen=0`). Invalid or missing values use
+  defaults and are logged. From the main menu, select Settings; while paused,
+  press S. Use arrows or WASD to navigate, left/right to change a value, and
+  Escape to return. Changes apply immediately and save to SDL's writable user
+  preference directory. Browser persistence across page reloads depends on the
+  browser filesystem setup. Levels/*.json controls level metadata and enemy
+  counts. See ../README.md
+  for current build/run instructions.
 
 Historical readme follows:
 
